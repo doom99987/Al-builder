@@ -1710,7 +1710,9 @@
 
     // Real, but not scoreable as a number here.
     'Wicked Crown':   { kind: 'note', note: 'turns your Physical moves into Dark. That is priced — the scorer reads the converted type, so Dark-gated buffs (Corvolus\'s Cast Amplify) reach them and Physical ones stop. The Poison immunity and -15% incoming DoT are not priced' },
-    'Grain Of Balance': { kind: 'note', note: 'takes 25% of your highest stat and grants half of it to your other stats (a quarter before the 2026-09 patch)' },
+    // Applied in the site's own stat maths since 2026-11-23 (builder.js § GRAIN
+    // OF BALANCE, mirrored by model.js grainOfBalance), so it is onSite now.
+    'Grain Of Balance': { kind: 'onSite', note: 'takes 25% off your highest stat (rounded down) and shares half of that evenly between the other four stats - in the site\'s own stat maths' },
     'Dust Storm':       { kind: 'note', note: '10% chance to phase through an attack' },
     'Shattered Clock Hand': { kind: 'note', note: '30% chance to cut cooldowns on Strike' },
     // Not priced: needsStatus tests ONE enemy status at a time (optimize.js 731), so
@@ -3607,7 +3609,7 @@
     'Forest Charm': { kind: 'dmgPct', value: 25, uptime: 1, elements: /nature/i, note: '+25% to Nature attacks, everywhere - all of it on Nature moves and nothing on the rest. The +15% \'while in the forest\' half is zone-gated and is not counted: the engine has no idea where you are fighting.' },
     'Gilded Pouch': { kind: 'note', note: 'No passive text exists for this item - it is a plain 3 Luck stat stick and the stat block is already scored. The name suggests a gold effect; that is unstated and would be out of combat anyway, so nothing is priced.' },
     'Band of Crushing Force': { kind: 'multi', effects: [{ kind: 'dmgPct', value: 25 }, { kind: 'dmgPct', value: 10 }], uptime: 0.35, note: '+25% against a blocking enemy, and +10% until the end of your next turn once an enemy blocks a hit of yours - both fire on the same event, so they share one assumed block rate. The 15% desert damage reduction printed in game does not work.' },
-    'Grain Of Balance': { kind: 'note', note: 'Takes 25% off your highest stat and grants half of the points lost to your other stats (a quarter before the 2026-09 patch); the patch does not say whether that half is shared by the other four or given to each. Either way it takes from the stat a focused build is built on, so it only suits an all-round spread. Not priced: the engine has no stat-redistribution kind, so it is scored as a plain 3 Luck stat stick; Gilded Pouch is the same 3 Luck with no trade-off.' },
+    'Grain Of Balance': { kind: 'note', note: 'Takes 25% off your highest stat (rounded down) and shares half of the points lost evenly between the other four (owner, 2026-11-23). The shift itself is in the stat maths (model.js grainOfBalance, as the site does), so a build wearing it is scored on its real totals. It takes from the stat a focused build is built on, so it only suits an all-round spread.' },
     'Madseer\'s Codex': { kind: 'note', elements: /magic|fire|ice|hex/i, party: true, note: 'On Magic, Fire, Ice and Hex attacks: an unstated chance to apply one random status from Poisoned, Cursed, Blinded, Crippled, Weakened, Vulnerable. Not priced: the chance is never given. It also makes your QTEs HARDER, which is a cost - more failed blocks and dodges.' },
     'Imbued Chains': { kind: 'bugged', uptime: 0, note: 'Currently bugged - the passive does nothing in game. Worn only for its Speed 4.' },
     'Delicate Purse': { kind: 'note', note: 'A random amount of gold at the end of an encounter, reduced by damage taken during it. Economy, not combat - never scored. Worn for the Luck 3.' },

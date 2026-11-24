@@ -62,6 +62,7 @@ const WANTED = [
     'CRIT_DMG_BASE', 'STAT_IDENTITY_RATIO', 'END_HEAL_DIVISOR', 'LUCK_CRIT_RATIO',
     'DULLAHAN_POINTS_PER_10_LEVELS', 'CRYSTALLINE_SPIKE_FLAT', 'CRYSTALLINE_SPIKE_SPEND_FLAT',
     'MASTERY_TOTAL_POINTS', 'MAX_WEAPON_TIER', 'CORRUPTION_MAX_PHASE',
+    'GRAIN_OF_BALANCE', 'GRAIN_TAKE_FRACTION', 'GRAIN_GIVE_FRACTION',
   ]],
   // Captured as source and run below, not shipped. Re-implementing the site's
   // damage-text parser would mean two copies of a dozen regexes drifting apart

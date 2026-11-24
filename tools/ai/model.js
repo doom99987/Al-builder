@@ -177,7 +177,7 @@
     // The context is a snapshot, so it is only valid while the build is
     // unchanged. Anything that mutates a build must take a fresh one.
     function statContext(build) {
-      return {
+      const C = {
         armour:   armourOf(build),
         gf:       gearFlat(build),
         mastery:  masteryFlat(build),
@@ -185,6 +185,35 @@
         lvlBonus: levelStatBonus(build.level),
         pct:      pctSources(build),
       };
+      const grain = grainOfBalance(build, C);
+      if (grain) for (const [k, v] of Object.entries(grain)) C.gf[k] = (C.gf[k] || 0) + v;
+      return C;
+    }
+
+    // Grain Of Balance: 25% off the highest stat, half of it shared evenly by
+    // the other four, both rounded down. Mirrors grainOfBalanceContribution() /
+    // grainOfBalanceSplit() in builder.js (§ GRAIN OF BALANCE): "highest" is the
+    // stat-row total before buffs, ties to the first in STATS order. Folded into
+    // the gear flats, as the site folds it into gearStatContributions().
+    function grainOfBalance(build, C) {
+      const name = D.GRAIN_OF_BALANCE || 'Grain Of Balance';
+      if (!(build.gear || []).some(g => g && g.name === name)) return null;
+      const take = D.GRAIN_TAKE_FRACTION ?? 0.25, give = D.GRAIN_GIVE_FRACTION ?? 0.5;
+      const totals = {};
+      for (const k of STATS) {
+        const pctBase = ((build.invested || {})[k] || 0) + (C.race[k] ?? 0) + C.lvlBonus;
+        const pct = (INNATE_PCT[k] ?? 0) + (STAT_PCT_KEYS.has(k) ? ((C.armour.pct || {})[k] ?? 0) : 0);
+        totals[k] = Math.round(pctBase * (1 + pct / 100)) + (C.armour[k] ?? 0) + (C.mastery[k] ?? 0) + (C.gf[k] ?? 0);
+      }
+      let top = STATS[0];
+      for (const k of STATS) if (totals[k] > totals[top]) top = k;
+      const taken = Math.floor(totals[top] * take);
+      if (taken <= 0) return null;
+      const others = STATS.filter(k => k !== top);
+      const each = Math.floor(taken * give / others.length);
+      const out = { [top]: -taken };
+      if (each) for (const k of others) out[k] = each;
+      return out;
     }
 
     // ── the core: getTotalStat ────────────────────────────────────────────────

@@ -1044,7 +1044,64 @@ function gearStatContributions() {
       tierPts,
     });
   });
+  const grain = grainOfBalanceContribution(out);
+  if (grain) out.push(grain);
   return out;
+}
+
+// § GRAIN OF BALANCE
+// "Takes 25% off your highest stat and grants half of the stat points lost to
+// your other stats." The owner's reading (2026-11-23): the half is shared
+// evenly by the other four stats, and both amounts round down to whole points.
+// With 170 SPD that is -42 SPD and +5 to each of STR / ARC / END / LCK.
+//
+// It rides in gearStatContributions() as one more entry, so the stat rows,
+// updatePecents(), _buildStatDetail() and getTotalStat() all get it from the
+// one place gear stats are summed. "Highest" is measured on the stat-row total
+// before any buff (invested + race + level, the stat % on that, then armour,
+// mastery and every gear's stats); ties go to the first in STR, ARC, END, SPD,
+// LCK order. tools/ai/model.js grainOfBalance() mirrors this - keep them equal.
+const GRAIN_OF_BALANCE      = "Grain Of Balance";
+const GRAIN_TAKE_FRACTION   = 0.25;  // of the highest stat
+const GRAIN_GIVE_FRACTION   = 0.5;   // of what was taken, shared by the others
+function grainOfBalanceContribution(parts) {
+  if (!hasGearEquipped(GRAIN_OF_BALANCE)) return null;
+  const gear = {};
+  parts.forEach(c => Object.entries(c.stats).forEach(([k, v]) => { gear[k] = (gear[k] || 0) + v; }));
+  const lvl = Math.min(Max_Lvl, Math.max(Min_Lvl, +lvlInput.value || Min_Lvl));
+  const lvlBonus = levelStatBonus(lvl);
+  const mastery = getMasteryStatBonuses();
+  const armour = armourItems?.[document.getElementById("armour-main")?.value] || {};
+  const armourPct = armour.pct || {};
+  const INNATE = { str: 15, arc: 15 };
+  const PCT_KEYS = new Set(["str", "arc", "spd"]);
+  const totals = {};
+  GEAR_ALLOC_STATS.forEach(k => {
+    const row = document.querySelector(`.stat-row[data-stat="${k}"] .stat-val`);
+    const pctBase = (row ? +row.value : 0) + (raceBase[k] ?? 0) + lvlBonus;
+    const pct = (INNATE[k] ?? 0) + (PCT_KEYS.has(k) ? (armourPct[k] ?? 0) : 0);
+    totals[k] = Math.round(pctBase * (1 + pct / 100)) + (armour[k] ?? 0) + (mastery[k] ?? 0) + (gear[k] ?? 0);
+  });
+  return grainOfBalanceSplit(totals);
+}
+// The arithmetic alone, given the five pre-Grain totals.
+function grainOfBalanceSplit(totals) {
+  let top = GEAR_ALLOC_STATS[0];
+  GEAR_ALLOC_STATS.forEach(k => { if (totals[k] > totals[top]) top = k; });
+  const taken = Math.floor(totals[top] * GRAIN_TAKE_FRACTION);
+  if (taken <= 0) return null;
+  const others = GEAR_ALLOC_STATS.filter(k => k !== top);
+  const each = Math.floor(taken * GRAIN_GIVE_FRACTION / others.length);
+  const stats = { [top]: -taken };
+  if (each) others.forEach(k => { stats[k] = each; });
+  return {
+    name: GRAIN_OF_BALANCE + " (balance)", slot: -9, grain: true,
+    tier: 0, fixed: true,
+    stats,
+    baseFor: k => stats[k] || 0,
+    tierFor: () => 0,
+    tierPts: 0,
+  };
 }
 
 // Updates the "points remaining" counter displayed below the stat rows.
@@ -1514,7 +1571,7 @@ function _buildStatDetail(statKey) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const rows = sources.length
-    ? sources.map(s => `<div class="stat-detail-row${s.sub ? ' stat-detail-sub' : ''}"><span class="stat-detail-label">${esc(s.label)}</span><span class="stat-detail-val">+${s.val}</span></div>`).join('')
+    ? sources.map(s => `<div class="stat-detail-row${s.sub ? ' stat-detail-sub' : ''}"><span class="stat-detail-label">${esc(s.label)}</span><span class="stat-detail-val">${s.val < 0 ? '−' + (-s.val) : '+' + s.val}</span></div>`).join('')
     : '<div class="stat-detail-empty">No active bonuses</div>';
 
   const totalRow = `<div class="stat-detail-row stat-detail-total"><span class="stat-detail-label">Total</span><span class="stat-detail-val stat-detail-total-val">${displayTotal}</span></div>`;
