@@ -5480,6 +5480,12 @@
     { name: "Metrom's Vessel",   note: 'Tier 1 only', t1: true  },
   ];
 
+  // `count` turns a row into a counter: each click adds one, done at `count`,
+  // and the click after that resets it to 0.
+  const PETENT_SHADOW = [
+    { name: 'Kill 3 different shadow enemies', note: '', t1: false, count: 3 },
+  ];
+
   const PETENT_LOCATIONS = [
     { name: 'Caldera',                note: '',                         t1: false },
     { name: 'Crossing',               note: '',                         t1: false },
@@ -5556,6 +5562,7 @@
     const d = ptActiveTab(meta).data;
     if (!d.locs) d.locs = {}; if (!d.mobs) d.mobs = {}; if (!d.bosses) d.bosses = {};
     if (!d.quests) d.quests = {}; if (!d.voidTrials) d.voidTrials = {}; if (!d.final) d.final = {};
+    if (!d.shadow) d.shadow = {};
     return d;
   }
   function ptSetData(meta, d) { ptActiveTab(meta).data = d; }
@@ -5635,9 +5642,12 @@
     });
   }
 
-  function ptMakeRow(label, note, val, onClick) {
-    const cls  = val === 1 ? 'vt-state-green' : '';
-    const icon = val === 1 ? '✓' : '○';
+  function ptMakeRow(label, note, val, onClick, count) {
+    const max  = count || 1;
+    const done = val >= max;
+    const cls  = done ? 'vt-state-green' : '';
+    const icon = done ? '✓' : '○';
+    if (max > 1) note = (note ? note + ' · ' : '') + `${Math.min(val, max)}/${max}`;
     const row  = _ptDoc.createElement('button');
     row.className = `vt-artifact-row ${cls}`;
     row.innerHTML = `<span class="vt-artifact-icon">${icon}</span><span class="vt-artifact-name">${label}${note ? `<span class="pt-mob-note"> (${note})</span>` : ''}</span>`;
@@ -5664,11 +5674,12 @@
     g.className = 'pt-loc-grid';
     visible.forEach((item, idx) => {
       const key = questKeys ? `${idx}:${item.name}` : item.name;
+      const max = item.count || 1;
       g.appendChild(ptMakeRow(item.name, item.note, (dataObj[sectionKey] || {})[key] || 0, () => {
         const m = ptGetMeta(); const d = ptGetData(m);
-        d[sectionKey][key] = ((d[sectionKey][key] || 0) + 1) % 2;
+        d[sectionKey][key] = ((d[sectionKey][key] || 0) + 1) % (max + 1);
         ptSetData(m, d); ptSaveMeta(m); ptRender();
-      }));
+      }, max));
     });
     grid.appendChild(g);
   }
@@ -5685,6 +5696,7 @@
 
     ptAddSection(grid, 'Mob Kills — You need the last hit', PETENT_MOBS,       data, 'mobs',       tier, null,  false);
     ptAddSection(grid, 'Boss Kills — Last hit not required', PETENT_BOSSES,     data, 'bosses',     tier, null,  false);
+    ptAddSection(grid, 'Shadow Kills',                       PETENT_SHADOW,     data, 'shadow',     tier, null,  false);
     ptAddSection(grid, 'Locations',                          PETENT_LOCATIONS,  data, 'locs',       tier, null,  false);
     ptAddSection(grid, 'Void Trials',                        PETENT_VOID_TRIALS,data, 'voidTrials', tier,
       'Hold out a void key before jumping into a void to enter the trials.', false);
