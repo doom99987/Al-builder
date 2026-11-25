@@ -567,10 +567,17 @@ function gearShapeLabel(vals) {
   return vals.length === 1 ? "Mono " + vals[0] : (vals.length === 2 ? "Duo " : "Quad ") + vals.join("/");
 }
 
-// Gears show three trait slots but only two accept a trait today. Two constants
-// rather than a bare 2 so unlocking the third is a one-number change.
+// Gears show three trait slots but only one accepts a trait today: the
+// 2026-11-24 patch lowered gear orb slots from 2 to 1 (an orb left in the
+// second slot stays on the gear in game but gives nothing). Two constants
+// rather than a bare number so unlocking a slot is a one-number change.
 const TRAIT_SLOTS          = 3;
-const TRAIT_SLOTS_UNLOCKED = 2;
+const TRAIT_SLOTS_UNLOCKED = 1;
+// Same trait on more than TRAIT_FULL_COPIES orbs: each further copy gives
+// TRAIT_EXTRA_COPY_SHARE of its value (2026-11-24 patch: "After 2 of the same
+// orb type, it is 75% less effective").
+const TRAIT_FULL_COPIES       = 2;
+const TRAIT_EXTRA_COPY_SHARE  = 0.25;
 // Traits come from orbs, and the changelog is explicit that T1 and T2 "are the
 // final values" — there is no T3 or T4.
 const MAX_TRAIT_TIER       = 2;
@@ -634,8 +641,8 @@ function traitValue(id, tier) {
 // trait slots they carry and which traits may fill them. One config object per
 // kind keeps every difference in a single place.
 //
-// Artifacts carry 2 slots, both usable — the changelog's "four gear slots plus
-// one artifact. So ten copies is the absolute ceiling" is 4x2 + 1x2 = 10.
+// Artifacts carry 2 slots, both usable. Since the 2026-11-24 patch a gear holds
+// one orb, so the ceiling is 4x1 + 1x2 = 6 copies of a trait (it was 10).
 // `gearOnly` traits cannot roll onto an artifact.
 //
 // Weapons use the same tier/shape model but stop at T4 (T6 for the series in
@@ -912,7 +919,11 @@ function equippedTraitTotals() {
   const out = {};
   Object.entries(per).forEach(([id, vals]) => {
     const def = gearTraits[id];
-    let total = def.noStack ? Math.max.apply(null, vals) : vals.reduce((a, b) => a + b, 0);
+    // The best TRAIT_FULL_COPIES copies count in full, every further copy at
+    // TRAIT_EXTRA_COPY_SHARE (2026-11-24 patch).
+    const sorted = vals.slice().sort((a, b) => b - a);
+    let total = def.noStack ? sorted[0]
+      : sorted.reduce((a, v, i) => a + (i < TRAIT_FULL_COPIES ? v : v * TRAIT_EXTRA_COPY_SHARE), 0);
     if (def.cap != null) total = Math.min(def.cap, total);
     out[id] = { total, copies: vals.length, capped: def.cap != null && total === def.cap };
   });
@@ -1117,7 +1128,8 @@ let permuthStat = ''; // chosen stat for Permuth (Venia mark) +40% buff: 'str'|'
 // comment below already warns about for dmgBonusActive.
 let agesPagesSpend = false;
 
-// Ivory enchant: "Gaining energy increases all your stats by 4% for 3 turns."
+// Ivory enchant: "Gaining energy increases all your stats by 3% for 3 turns."
+// (4% until the 2026-11-24 patch.)
 // No hard cap in game; realistically 12-16 stacks.
 //
 // Declared here rather than with the other damage-calculator state because the
@@ -1134,8 +1146,9 @@ let ivoryNrgStacks = 0;
 function ivoryStatMult() {
   if (!(ivoryNrgStacks > 0)) return 1;
   const picker = document.getElementById("enchant-picker");
-  return (picker && picker.value === "Ivory") ? 1 + ivoryNrgStacks * 0.04 : 1;
+  return (picker && picker.value === "Ivory") ? 1 + ivoryNrgStacks * IVORY_STAT_PCT / 100 : 1;
 }
+const IVORY_STAT_PCT = 3;
 
 // Midas enchant: each proc gives +5% LCK for 2 turns, up to +20% (4 stacks).
 // Declared up here for the same dead-zone reason as the Ivory stack count:
@@ -1454,7 +1467,7 @@ function updatePecents() {
       displayTotal += coagNailStacks * 1.5;
     }
     if (permuthStat === stat && markPicker?.value === 'Venia') displayTotal = Math.round(displayTotal * 1.4);
-    // Ivory: "Gaining energy increases all your stats by 4% for 3 turns."
+    // Ivory: "Gaining energy increases all your stats by 3% for 3 turns."
     // getTotalStat() applies this after Permuth, so it has to be applied in the
     // same place and the same way here — otherwise the stat shown to the player
     // is smaller than the one the damage calculator is using.
@@ -1547,7 +1560,7 @@ function _buildStatDetail(statKey) {
     // +20% rounds to nothing, and every other source here follows the same rule
     // rather than printing a "+0" row.
     if (ivoryTotal !== displayTotal) {
-      sources.push({ label: `Ivory NRG ×${ivoryNrgStacks} (+${ivoryNrgStacks * 4}%)`,
+      sources.push({ label: `Ivory NRG ×${ivoryNrgStacks} (+${ivoryNrgStacks * IVORY_STAT_PCT}%)`,
                      val: ivoryTotal - displayTotal });
     }
     displayTotal = ivoryTotal;
@@ -1698,9 +1711,10 @@ const markMoves = {
         moveType: "Magic",
         category: "Buff",
         // % of max HP by stars spent - no base heal, no stat scaling. 2-4 stars
-        // from the game text; 1 star at 10% from the owner.
-        healingPctHpByStars: { 1: 10, 2: 20, 3: 33, 4: 40 },
-        effect: "Use 2–4 stars to restore 20%, 33%, or 40% of your max HP. Grants 2 energy if used at max stars. Affected by both Incoming and Outgoing heal stats.",
+        // from the 2026-11-24 patch (20/33/40 -> 5/10/15). 1 star was 10% from
+        // the owner, half the old 2-star figure; 2.5 keeps that ratio, unconfirmed.
+        healingPctHpByStars: { 1: 2.5, 2: 5, 3: 10, 4: 15 },
+        effect: "Use 2–4 stars to restore 5%, 10%, or 15% of your max HP. Grants 2 energy if used at max stars. Affected by both Incoming and Outgoing heal stats.",
         image: "https://trello.com/1/cards/67c2f3cfa9460f3f089beb7a/attachments/69789bb279be04ca19c84ad2/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260127160357.png"
       }
     ]
@@ -1805,7 +1819,7 @@ const enchantItems = {
   },
   "Ivory": {
     level: null,
-    effect: "Gaining energy increases all your stats by 4% for 3 turns."
+    effect: "Gaining energy increases all your stats by 3% for 3 turns. 7.5% chance to gain extra energy."
   },
   "Storm (mod)": {
     level: null,
@@ -2292,8 +2306,12 @@ const corruptionForms = {
       { name: "Subject",   text: "Strike or Magic Missile marks your target as your Subject. Only one at a time; marking a new one releases the old." },
       { name: "Mandate",   text: "Builds on your Subject as you trade damage with it. The first 2 stacks are guaranteed; beyond that it is a chance roll that improves with Corrupt Power." },
       { name: "Meditate",  text: "Swaps your stance and harvests all Mandate on your Subject into your own pool — the only pool your abilities spend from." },
-      { name: "Tyrant",    text: "Entering converts harvested Mandate into a Shield. A move costing 2+ NRG spends 1 Mandate to apply or refresh Condemned, making the target take more damage from everyone, not just you. Attacking builds Recoil; a non-attack action reduces it." },
-      { name: "Regent",    text: "Guarding redirects part of the damage your Subjects deal to allies onto you, and grants a shared party Damage Reduction pool. A move costing 2+ NRG spends 1 Mandate to cast King's Rally, giving the party a Rally stack. Spending Rally on an attack against your Subject grants a shield; otherwise it is a small passive heal each turn. Guarding costs 1 Mandate and cuts Recoil; a successful block cuts it further." },
+      { name: "Tyrant",    text: "Entering converts harvested Mandate into a Shield. A move costing 2+ NRG spends 1 Mandate to apply or refresh Condemned. Attacking builds Recoil; a non-attack action reduces it." },
+      { name: "Condemned", text: "Grants 10% bonus true damage against the target, plus 10% per 75 Corrupt Power on you, up to 50%. Each extra Condemn on the same enemy is half as effective (10% at 1, 5% at 2, 2.5% at 3...). It used to make the target take 20% more damage." },
+      { name: "Regent",    text: "Guarding redirects part of the damage your Subjects deal to allies onto you, and grants a shared party Damage Reduction pool. A move costing 2+ NRG spends 1 Mandate to cast King's Rally. Guarding costs 1 Mandate and cuts Recoil; a successful block cuts it further." },
+      { name: "King's Rally", text: "Gives each ally 1 Rally: their next attack grants a shield equal to 10% of the damage dealt (+5% per 75 Corrupt Power on you, up to +30%) and spends the Rally. The shield is capped at 50% of the attacker's HP. Also heals all allies for 2.5% of their HP for 4 turns after casting." },
+      { name: "Of the People", text: "On allies: each Mandate on you sends 15% of the damage your Subject deals them to you instead, up to 60%. On yourself (King's Sacrifice): each Mandate makes you take 2.5% less damage, and 10% of the damage taken by your allies goes to you instead, up to 60% redirected." },
+      { name: "Declare",   text: "In Regent form you can declare yourself as Subject. Condemned and Subject icons show your soul color." },
       { name: "Corrupt Power", text: "Gained from spending Mandate in either stance, and passively each turn split across your Subjects." },
     ],
   },
@@ -2301,7 +2319,7 @@ const corruptionForms = {
     subtitle: "Two stances — Dark Wing and White Wing. You always start in Dark Wing.",
     variants: ["Base", "Flower and Decay", "Bone and Blood", "Fire and Ice", "Sun and Moon", "Sword"],
     mechanics: [
-      { name: "Dark / Light Force", text: "Two separate resources; neither carries over if you leave the form. Gaining Corrupt Power also grants Force 1:1 into your current stance. Attacking grants Force to whichever your stance builds. From the owner's tests (2026-10-21): a hit grants Light Force equal to 5% of the damage it deals, plus 8 on a crit (about 2 on a non-crit, unconfirmed), and Corrupt Power equal to half the Light Force gained." },
+      { name: "Dark / Light Force", text: "Two separate resources; neither carries over if you leave the form. Gaining Corrupt Power also grants Force 1:1 into your current stance. Attacking grants Force to whichever your stance builds. Since the 2026-11-24 patch each hit grants Light Force equal to the move's base damage x (1 + Crit Tier), and Light Force is capped at 500 (owner's earlier tests: Corrupt Power equal to half the Light Force gained)." },
       { name: "Dark Wing",  text: "Inflicting Bleeding, Burning or Poisoned also creates a Shadow copy of that status on yourself for White Wing to spend. Failing to apply a status grants Corrupt Power. Light Force gives Crit Chance on your next attack: about 30–40% of the Light Force (owner's tests, 2026-10-21 - it is no longer converted 1:1, and probably not 50%)." },
       { name: "White Wing", text: "Daybreak rerolls any status about to hit you, with odds scaling off Light Force, and deflecting one grants Light Force. Successfully applying a status grants Corrupt Power. As a bonus action, spend 50 Dark Force to trigger a Conversion." },
       { name: "Conversion — Burning",  text: "Detonate + Shadowflamed. Instantly procs all Burning and Ghostflamed on the target (Burning 0.5% + 0.2% of max HP per stack, capped at 20 stacks; Ghostflamed a flat 3.5% of max HP), then applies Shadowflamed for 3 turns: +30% damage to both on that target." },
@@ -2319,7 +2337,8 @@ const corruptionForms = {
       { name: "N-Consume",  text: "Spends your Notches so that your next attack or support skill procs the Notch effect below, whatever its NRG cost." },
       { name: "On damage",  text: "Consuming Notches on an attack deals bonus damage — 10% at 1 Notch, scaling to 30% at your cap — and converts part of it into a temporary Shield (5% to 25%, same scaling)." },
       { name: "On support", text: "Consuming Notches on a support skill grants lifesteal on your next hit (2% to 8%, same scaling), expiring after 3 turns if unused." },
-      { name: "Refunds",    text: "Consuming Notches also cuts Recoil by 10-30%, refunds 1 NRG per Notch, and grants 15 Corrupt Power per Notch." },
+      { name: "Refunds",    text: "Consuming Notches also cuts Recoil by 10-30%, grants 2 NRG per Notch consumed, and grants 15 Corrupt Power per Notch." },
+      { name: "Saved NRG",  text: "Your NRG count is kept when you generate a Notch (5/3 becomes 2/3), including NRG over the 6 NRG cap (7/3 becomes 1/3 after generating 2 Notches)." },
       { name: "Holding cost", text: "Holding Notches costs Recoil every turn, scaling with how full the stack is relative to your cap and ramping up to +50% over 3 turns. You also gain 15 Corrupt Power per Notch held, each turn." },
     ],
   },
@@ -3335,7 +3354,7 @@ const gearMoves = {
     mkPassive("Crystalline Spike", "Always grants +1 Flat Damage. Once per turn while in a Corruption Form, spending 60 Corrupt Power raises this to +8 Flat Damage for that attack."),
   ]},
   "Shadow Gauntlets": { learns: [
-    mkPassive("Shadow Gauntlets", "Always grants +3% Lifesteal. Once per turn while in a Corruption Form, spending 45 Corrupt Power raises this to +25% Lifesteal for that attack."),
+    mkPassive("Shadow Gauntlets", "Always grants +1% Lifesteal. Once per turn while in a Corruption Form, spending 45 Corrupt Power raises this to +25% Lifesteal for that attack."),
   ]},
   "Infected Skin": { learns: [
     mkPassive("Infected Skin", "Always grants +10 DR. Once per turn while in a Corruption Form, spending 50 Corrupt Power raises this to +165 DR for that attack."),
@@ -3361,16 +3380,16 @@ const gearMoves = {
     mkPassive("7 Leafed Everthistle", "Increase drop rate and gold by 1.85x at the end of the fight."),
   ]},
   "Shattered Clock Hand": { learns: [
-    mkPassive("Shattered Clock Hand", "When using Strike, you have a 30% chance to decrease all your move cooldowns by 1 turn."),
+    mkPassive("Shattered Clock Hand", "Every 2 Strikes, all your move cooldowns are reduced by 1 turn."),
   ]},
   "The Biggest Pebble": { learns: [
     { slot: "", level: 1, type: "Active", name: "Pebble", quote: "", cost: 0, cooldown: 4, effect: "Throw the rock, increasing the chance to escape from the fight by 300%." },
   ]},
   "Arbusta Tear": { learns: [
-    { slot: "", level: 1, type: "Active", name: "Arbusta's Fragrance", quote: "", cost: 0, cooldown: 7, effect: "Increase your aggro for 4 turns when used.", image: "https://trello.com/1/cards/67c3fd496f7b29feb166cd72/attachments/697ec9244cff4a03226d59af/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260131203232.png" },
+    { slot: "", level: 1, type: "Active", name: "Arbusta's Fragrance", quote: "", cost: 0, cooldown: 7, effect: "Grants you a 50% aggro buff for 4 turns when used.", image: "https://trello.com/1/cards/67c3fd496f7b29feb166cd72/attachments/697ec9244cff4a03226d59af/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260131203232.png" },
   ]},
   "Parasitic Leech": { learns: [
-    mkPassive("Parasitic Leech", "Heal all teammates for 2% of the damage you deal to opponents. This healing is classified as a proper heal (not lifesteal), meaning it scales with your Outgoing Healing stat and the Incoming Healing of whoever is being healed."),
+    mkPassive("Parasitic Leech", "Only works on Strike: heal all teammates for 4% of the damage you deal to opponents with Strike. This healing is classified as a proper heal (not lifesteal), meaning it scales with your Outgoing Healing stat and the Incoming Healing of whoever is being healed."),
   ]},
   "Spore Root": { learns: [
     mkPassive("Spore Root", "Apply 2 Poison and have a 30% chance to apply 2 Weakened when blocking a melee attack."),
@@ -3379,7 +3398,7 @@ const gearMoves = {
     mkPassive("Forest Charm", "Increase your damage by 15% while in the forest.\n\nGive a 25% damage buff for Nature elemental attacks. (Nature element buff works everywhere)"),
   ]},
   "Elemental Infuser": { learns: [
-    { slot: "", level: 1, type: "Active", name: "From Sky to Soul", quote: "", cost: 3, cooldown: 10, moveType: "Physical", effect: "Suffuse your soul with elemental essence. Applies 3 Vulnerable to yourself for 3 turns. Magic, Fire, Ice, and Hex abilities deal increasing damage over the next 3 turns (10% / 20% / 30%).\n\nNote: The buff is currently bugged and does not scale.", image: "https://trello.com/1/cards/696ab334c45d0880564f11ad/attachments/697eca8f8218c2bff4726102/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260131203726.png" },
+    { slot: "", level: 1, type: "Active", name: "From Sky to Soul", quote: "", cost: 3, cooldown: 10, moveType: "Physical", effect: "Suffuse your soul with elemental essence. Applies 3 Vulnerable to yourself for 3 turns. Magic, Fire, Ice, and Hex abilities deal increasing damage over the next 3 turns (10% / 20% / 30%).\n\nFixed in the 2026-11-24 patch: the buff now works as described.", image: "https://trello.com/1/cards/696ab334c45d0880564f11ad/attachments/697eca8f8218c2bff4726102/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260131203726.png" },
   ]},
   "Crystalized Star": { learns: [
     mkPassive("Crystalized Star", "You gain a flat +10 Luck buff every successful crit for 2 effective turns. (5 stacks max)"),
@@ -3462,7 +3481,7 @@ const gearMoves = {
     { slot: "", level: 1, type: "Active", name: "Godspeed", quote: "", cost: 0, cooldown: 12, moveType: "Magic", effect: "Increases your speed by a flat +30. Gives 1 energy per dodge while active and removes block/dodge bar fatigue.\n\nSpeculation: May increase movement speed outside of battle.", image: "https://trello.com/1/cards/67c488f6dfe5361a2078144b/attachments/697eca6a77fb9f0ee85ce040/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260131203343.png" },
   ]},
   "Phantom Ooze": { learns: [
-    { slot: "", level: 1, type: "Active", name: "Gluttony", quote: "", cost: 0, cooldown: 14, moveType: "Physical", effect: "Consumes up to 10 negative status effect stacks on yourself and applies 1 Cursemaw per stack consumed. Cursemaw reduces DR by (stacks × 5%) while it lasts.\n\nConsumption priority: Sundered > Poisoned > Bleeding > Weakened > Vulnerable." },
+    { slot: "", level: 1, type: "Active", name: "Gluttony", quote: "", cost: 0, cooldown: 14, moveType: "Physical", effect: "Consumes up to 10 negative status effect stacks on yourself and applies 1 Cursemaw per stack consumed. Cursemaw grants DR up of (stacks × 5%) while it lasts (it was DR down before the 2026-11-24 patch).\n\nConsumption priority: Sundered > Poisoned > Bleeding > Weakened > Vulnerable." },
   ]},
 
   // Volcano
@@ -3473,7 +3492,7 @@ const gearMoves = {
     mkPassive("Magma Charm", "Give 10% resistance to fire attacks and increase movement speed by 15%."),
   ]},
   "Vulcan Knuckle": { learns: [
-    mkPassive("Vulcan Knuckle", "Increase fire elemental move damage by 15%. Gives a 15% defence buff while in the Volcano and changes Strike type to Fire element."),
+    mkPassive("Vulcan Knuckle", "Increase fire elemental move damage by 20%. Gives a 15% defence buff while in the Volcano and changes Strike type to Fire element."),
   ]},
   "Dragon Memoir": { learns: [
     mkPassive("Dragon Memoir", "Your first Strike or Magic Missile applies 2 stacks of Bleed. After this, your next 3 Strikes or Magic Missiles apply 2 stacks of Fractured. After those 3, it applies only 2 Bleed on Strike or Magic Missile for the rest of the fight."),
@@ -3488,7 +3507,7 @@ const gearMoves = {
   // Bosses/Minibosses
   "Gelat Band": { learns: [
     mkPassive("Gelat Band", "Allows you to speak with the King Slime statue."),
-    { slot: "", level: 1, type: "Active", name: "Slime Creation", quote: "", cost: 1, cooldown: 10, moveType: "Poison", scaling: "ARC/3", effect: "Summon a Slime when used. The Slime has 35 base HP.", image: "https://trello.com/1/cards/67d41c0244a2d23e350b851e/attachments/697ed2ef8e457c3cafdf421b/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260201091316.png" },
+    { slot: "", level: 1, type: "Active", name: "Slime Creation", quote: "", cost: 1, cooldown: 10, moveType: "Poison", scaling: "ARC/2", effect: "Summon a Slime when used. The Slime has 35 base HP, scaling with ARC/2.", image: "https://trello.com/1/cards/67d41c0244a2d23e350b851e/attachments/697ed2ef8e457c3cafdf421b/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260201091316.png" },
     { slot: "Slime", level: 1, type: "Active", name: "Smack", quote: "", cost: 0, cooldown: 0, moveType: "Physical", damage: 14, scaling: "ARC/50", effect: "Le slime does the spin and wow that hurt!", image: "https://trello.com/1/cards/67d41c0244a2d23e350b851e/attachments/697ed2ece01efac571adf148/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260201091038.png" },
     { slot: "Slime", level: 1, type: "Active", name: "Acid Spit", quote: "", cost: 2, cooldown: 4, moveType: "Poison", damage: 4, scaling: "ARC/75", effect: "Shoots off a ball of acid, inflicting 2 stacks of Poison.", image: "https://trello.com/1/cards/67d41c0244a2d23e350b851e/attachments/697ed2eebbe76e185c06a42d/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260201091230.png" },
   ]},
@@ -3499,7 +3518,7 @@ const gearMoves = {
     mkPassive("Ptera's Heart", "At the start of combat, apply 3 Poison to yourself and all enemies on the field. At the start of your turn, apply 1 Poison to yourself and all enemies on the field."),
   ]},
   "DeathBeak Dagger": { learns: [
-    mkPassive("DeathBeak Dagger", "Whenever you crit, throw a dagger at the enemy dealing damage equal to BaseDMG × CritDMG × 0.15, or × 0.25 if the triggering attack applies any status effect.\n\nBaseDMG refers to the base damage of the triggering move. CritDMG is your critical damage multiplier.\n\nThe dagger works with multihits. It cannot crit, is non-lethal, and is not affected by your buffs. It can be affected by status effects on the enemy and by your enchant. If your attack crits but is dodged, the dagger will still trigger."),
+    mkPassive("DeathBeak Dagger", "Whenever you crit, throw a dagger at the enemy dealing damage equal to BaseDMG × CritDMG × 0.15, or × 0.25 if the triggering attack applies any status effect.\n\nBaseDMG refers to the base damage of the triggering move. CritDMG is your critical damage multiplier.\n\nThe dagger works with multihits. It cannot crit, is non-lethal, and is not affected by your buffs. It can be affected by status effects on the enemy and by your enchant. If your attack crits but is dodged, the dagger will still trigger.\n\nThe dagger has a proc coefficient of 0.2, so it can proc effects."),
   ]},
   "Blazing Perforator": { learns: [
     mkPassive("Blazing Perforator", "Converts burn damage into healing, but only at half the magnitude. Does not work on Ghostflame."),
@@ -3993,7 +4012,7 @@ const scrollMoves = {
   },
   "Immolation": {
     learns: [
-      { level: 1, type: "Active", name: "Immolation", quote: "", cost: 2, cooldown: 999, moveType: "Fire", category: "Buff", effect: "Gain a 10% damage buff (defense buff is bugged). Take 0.1 damage per turn, increasing by 0.1 each turn. Cannot kill you; leaves you at 0.1 HP." }
+      { level: 1, type: "Active", name: "Immolation", quote: "", cost: 2, cooldown: 999, moveType: "Fire", category: "Buff", effect: "Gain 1 Heat at the start of your turn, up to 5. Each Heat gives a 5% damage buff but makes you take 0.5% of your max HP as damage. While Immolation is active, attacks that hit you take 40% of their base damage back and give the attacker 2 Burning." }
     ]
   },
   "Lesser Absorb": {
@@ -4180,7 +4199,7 @@ const covenantMoves = {
     learns: [
       { level: 1,  type: "Active",  name: "Bless",            quote: "", cost: 1, cooldown: 5, moveType: "Holy", scaling: "Unknown", effect: "Clears basic debuffs (burn, vulnerable, ?) on a target, and heals them for 2% per type of debuff cleansed." },
       { level: 5,  type: "Passive", name: "Supporting Light", quote: "", effect: "After buffing a target, recover some hp and gain a boost to damage reduction for 2 turns." },
-      { level: 10, type: "Active",  name: "Holy Light",       quote: "", cost: 2, cooldown: 5, moveType: "Holy", scaling: "END/100", effect: "5% DR buff and a 0.5% regen for 4 turns upon usage. Also grants the targeted person a 20 HP shield that scales with Endurance. Dodging an attack will still reduce the shield." },
+      { level: 10, type: "Active",  name: "Holy Light",       quote: "", cost: 2, cooldown: 5, moveType: "Holy", scaling: "END/10", effect: "5% DR buff and regen for 4 turns upon usage. Also grants the targeted person a shield. No longer scales with % of max HP; it scales with Endurance at END/10. Dodging an attack will still reduce the shield." },
       { level: 15, type: "Passive", name: "Spreading Grace",  quote: "", effect: "Meditating gives one other person in the party +1 energy as well, and getting hit during your meditation creates a burst of healing for your team that recovers (?) hp." },
       { level: 20, type: "Passive", name: "N/A",              quote: "", effect: "Grants the ability to teleport/host and fight Seraphon." }
     ]
@@ -4346,7 +4365,7 @@ let healCalcMoveList = [];
 // Cursed status on either end of a heal (Support section switches): self halves
 // your outgoing healing, target halves the healing it receives.
 const healCursedActive = { self: false, target: false };
-let utorStars = 1; // 1-4: Astra stars Utor spends (10/20/33/40% of max HP)
+let utorStars = 1; // 1-4: Astra stars Utor spends (2.5/5/10/15% of max HP)
 let energyCount = 0;
 let darkCoreCount = 0;
 let playerHpPct = 100; // 1-100: current player HP% — used by Bloody Berserker, Stellian Core
@@ -4359,14 +4378,16 @@ let poisedSlayerStacks = 1;  // 1-5: Poised Slayer block/dodge stacks (+5% damag
 const POISED_SLAYER_CAP = 50;  // Poised Slayer's damage buff can not exceed 50%
 let swiftFighterStacks = 1;  // 1-2: Swift Fighter dodges (20% SPD, capped at 30%)
 let runicShieldStacks = 1;   // 1+: number of Runic Shield block procs (additive 10% per stack, Holy only)
-let bloodlustStacks = 1;     // 1-20: Berserker Bloodlust stacks (+5% damage each, +10% each in Rage; added together)
+let bloodlustStacks = 1;     // 1-11: Berserker Bloodlust stacks (capped at 11 since 2026-11-24) (+5% damage each, +10% each in Rage; added together)
 let bloodlustRage = false;   // Berserker: in Rage (toggled by Rage Empower), so each Bloodlust stack is +10% instead of +5%
-let enhancedBloodlustStacks = 1; // 1-10: Drauga Enhanced Bloodlust kills (+15% damage and +15% Speed each, added together)
+let enhancedBloodlustStacks = 1; // 1-4: Drauga Enhanced Bloodlust kills (+15% damage and +15% Speed each, added together; capped at 4 since 2026-11-24)
 let looterStacks = 1;        // 1+: Looter kill stacks (15.75% LCK + 20% SPD per stack)
 let hourglassStacks = 1; // 1-5: Sands Of Time stacks (20% per stack, capped at 5)
 let boreasStacks = 1; // 1-5: Boreas Frost Stacks (7% dmg + 4% DR per stack, max 5 = +35% dmg / 20% DR)
 let vydeerCritStacks = 0; // 0-10: Vydeer Crit Buildup turns (1.5% crit per turn, max 15%)
 let vydeerSenseConsumed = 1; // 1-10: Sense consumed by Vydeer's Soul Reversal (+10% dmg per Sense, party-wide until your next turn)
+let vydeerSenseHeld = 1;     // 1-10: Sense you hold (+7.5% dmg per Sense, 2026-11-24)
+let immolationHeat = 1;      // 1-5: Immolation Heat (+5% dmg per Heat, 2026-11-24 rework)
 let castAmplifyStacks = 1; // 1-4 (or 1-5 if Corvolus): Cast Amplify stacks (+20% each, added together)
 const statusEffectsActive = { vulnerable: false, hexed: false, sundered: false, fractured: false, poisoned: false, overheat: false };
 const teamBuffsActive = { mg: false, rallying: false, lesserEmp: false, castAmplify: false, blizzard: false, arcaneRitual: false, surprisePkg: false };
@@ -4376,8 +4397,7 @@ let exposeActive = false;
 let _flourishSpdAmt = 25; // 25 normally, 48 with Flourish Proficiency mastery
 let ramiIdolStacks = 1;    // 1-2: Ramizcan Idol block/parry stacks (+15% each; it stacks twice since 2026-10-18)
 let vaingLocketTurn = 1;   // 1-3: Vainglorious Locket current turn (10%→5%→0%)
-let sinisterGazeReflect = false;      // Sinister Gaze: enemy has your Bulk Up defense debuff
-let sinisterGazeBloodProf = false;    // Sinister Gaze: enemy has your Blood Eruption Prof damage debuff
+let sinisterGazeDebuffs = 0;   // 0-3: debuffs on you when casting Sinister Gaze (+35% each, 2026-11-24)
 let overcoreActive = false;      // Overcore (Darkwraith rm1): crits one tier higher (+1 crit mult) at max darkcores
 let unendingFlowStacks = 1;    // 1-10: Blade Dancer Unending Flow consecutive hits (5% additive per stack, max 50%)
 let rendingBarrageStacks = 1;  // 1-10: Impaler Rending Barrage Prof combined bleed stacks (2.5% per stack)
@@ -4408,15 +4428,15 @@ const AMPLIFY_TYPES = ["Magic", "Holy", "Fire", "Nature", "Ice", "Dark"];
 // default: out of form is the ordinary case and the one people compare against.
 //
 // Only the form selected in the Corruption picker is offered. Where the game
-// states a number it is used as written; where it does not — Condemned, and how
-// much Crit Chance Light Force gives (30-40% of it, owner's tests) — the control is a
+// states a number it is used as written; where it does not — how much Crit
+// Chance Light Force gives (30-40% of it, owner's tests) — the control is a
 // slider you set yourself
 // rather than a figure presented as fact.
 const corruptionBuffsActive = { notch: false, condemned: false, lightForce: false };
 let notchSpent     = 5;   // 1..cap  Notch consumed by this hit
 let notchCap       = 5;   // 1..12   your max energy, which is also the Notch cap
-let condemnedPct   = 10;  // 0..50   UNSTATED by the game — placeholder, set it yourself
-let lightForceAmt   = 0;   // 0..400  your Light Force
+let condemnedPct   = 10;  // 10..50  bonus true damage: 10, +10 per 75 Corrupt Power, max 50 (2026-11-24)
+let lightForceAmt   = 0;   // 0..500  your Light Force (capped at 500 since 2026-11-24)
 let lightForceRatio = 35;  // 30..40  Crit Chance per Light Force, in % (owner's tests: 30-40%, not 1:1)
 function lightForceCritPct() { return lightForceAmt * lightForceRatio / 100; }
 
@@ -4894,11 +4914,11 @@ function buildOvercritLines(finalDmg, critMult, ccOverride = null, trueFlat = 0)
   return out;
 }
 
-// Drauga race passive: Vampiric Crits — heal 15% of crit damage
+// Drauga race passive: Vampiric Crits — heal 10% of crit damage (2026-11-24 patch)
 function draugaCritHealLine(critDmg) {
   if (racePicker.value !== "Drauga (6%)") return '';
-  const heal = critDmg * 0.15;
-  return `<br><span class="dc-drauga-heal-line">🩸 Vampiric Crits: ${critDmg.toFixed(1)} × 15% = <b>+${heal.toFixed(1)} HP</b></span>`;
+  const heal = critDmg * 0.10;
+  return `<br><span class="dc-drauga-heal-line">🩸 Vampiric Crits: ${critDmg.toFixed(1)} × 10% = <b>+${heal.toFixed(1)} HP</b></span>`;
 }
 
 // Mastery lifesteal heal lines shown below the final damage result.
@@ -4929,16 +4949,17 @@ function buildLifestealHealLines(finalDmg, m, critMult = null, trueFlat = 0) {
     out += _lsLine('⚔️', 'The Big Sword', 0.075, finalDmg);
   if (sc === "Saint (Or)" && masteryState["cm1"])
     out += _lsLine('✨', 'All For One', 0.20, finalDmg, 1.40);
-  // Heresy: what the hit grants (owner's tests, 2026-10-21). Light Force = 5% of
-  // the damage dealt + 8 on a crit (about 2 on a non-crit, unconfirmed); Corrupt
-  // Power = half the Light Force. Here because every damage path ends with this.
+  // Heresy: what a hit grants (2026-11-24 patch): Light Force = the move's base
+  // damage x (1 + Crit Tier), per hit, capped at 500 held. Corrupt Power = half
+  // the Light Force (owner's tests, 2026-10-21). Here because every damage path
+  // ends with this.
   if (typeof corruptionPicker !== "undefined" && corruptionPicker?.value === "Heresy") {
-    const dealt = finalDmg + trueFlat;
-    const lf = dealt * 0.05 + 2;
-    let h = `🕊️ Heresy: <b>+${lf.toFixed(1)} Light Force</b> <span class="dc-bonus-tag">[5% of ${dealt.toFixed(1)} + 2]</span> · <b>+${(lf / 2).toFixed(1)} Corrupt Power</b>`;
+    const base = parseFloat(String(m && m.damage !== undefined ? m.damage : "")) || 0;
+    const lf = base;
+    let h = `🕊️ Heresy: <b>+${+lf.toFixed(2)} Light Force</b> a hit <span class="dc-bonus-tag">[base ${base} × (1 + 0)]</span> · <b>+${+(lf / 2).toFixed(2)} Corrupt Power</b>`;
     if (critMult !== null) {
-      const lfc = (finalDmg * critMult + trueFlat) * 0.05 + 8;
-      h += `  <span class="dc-bonus-tag">|</span>  crit: <b>+${lfc.toFixed(1)} Light Force</b> · <b>+${(lfc / 2).toFixed(1)} Corrupt Power</b>`;
+      const lfc = base * 2;
+      h += `  <span class="dc-bonus-tag">|</span>  crit: <b>+${+lfc.toFixed(2)} Light Force</b> <span class="dc-bonus-tag">[base × (1 + 1); × 3 at crit tier 2]</span> · <b>+${+(lfc / 2).toFixed(2)} Corrupt Power</b>`;
     }
     out += `<br><span class="dc-lifesteal-line">${h}</span>`;
   }
@@ -5117,7 +5138,7 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
   }
 
   // Stinger (Ranger (Or) 4th Learn): two-part attack
-  // Stab: Physical, ARC/75, base 5 | Arrows: Poison, ARC/70 + SPD/80, base 10
+  // Stab: Physical, ARC/65, base 5 | Arrows: Poison, ARC/65 + SPD/80, base 10 (2026-11-24)
   // Each part takes the Multi sum of its own type: the element-gated buffs, the
   // enchant, Blight, Blizzard and the 110 milestone of that type (STR for a
   // Physical stab, ARC for the Poison arrows). Neither part takes Flat (as
@@ -5129,19 +5150,19 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
 
     // Stab (Physical)
     const _stabEffType   = getEffectiveMoveType("Physical");
-    const _stabRaw       = 5 * (1 + _arcVal / 75);
+    const _stabRaw       = 5 * (1 + _arcVal / 65);
     const _stabMulti     = getDmgMulti(m, _stabEffType, _energyAfter);
     const _stabTotalMult = _stabMulti.mult;
     const _stabFinal     = _stabRaw * _stabTotalMult;
 
     // Arrows (Poison)
     const _arrEffType   = getEffectiveMoveType("Poison");
-    const _arrRaw       = 10 * (1 + _arcVal / 70 + _spdVal / 80);
+    const _arrRaw       = 10 * (1 + _arcVal / 65 + _spdVal / 80);
     const _arrMulti     = getDmgMulti(m, _arrEffType, _energyAfter);
     const _arrTotalMult = _arrMulti.mult;
     const _arrFinal     = _arrRaw * _arrTotalMult;
 
-    let _stingFormula = `Stab (${_stabEffType}): 5(1 + ARC(${_arcVal})/75) = <b>${_stabRaw.toFixed(1)}</b>`;
+    let _stingFormula = `Stab (${_stabEffType}): 5(1 + ARC(${_arcVal})/65) = <b>${_stabRaw.toFixed(1)}</b>`;
     if (_stabTotalMult !== 1) _stingFormula += ` × ${_stabTotalMult.toFixed(2)} <span class="dc-bonus-tag">${buildBonusTag(_stabMulti)}</span> = <b>${_stabFinal.toFixed(1)}</b>`;
 
     // Status / boss mults on stab
@@ -5152,7 +5173,7 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
     if (_stabBMult !== 1) _stingFormula += ` × ${_stabBMult.toFixed(2)} <span class="dc-bonus-tag">[${_stabBLabel}]</span> = <b>${(_stabFinalS * _stabBMult).toFixed(1)}</b>`;
     const _stabFinalB = _stabFinalS * _stabBMult;
 
-    _stingFormula += `<br><span class="dc-avg-line">Arrows (Poison): 10(1 + ARC(${_arcVal})/70 + SPD(${_spdVal})/80) = <b>${_arrRaw.toFixed(1)}</b>`;
+    _stingFormula += `<br><span class="dc-avg-line">Arrows (Poison): 10(1 + ARC(${_arcVal})/65 + SPD(${_spdVal})/80) = <b>${_arrRaw.toFixed(1)}</b>`;
     if (_arrTotalMult !== 1) _stingFormula += ` × ${_arrTotalMult.toFixed(2)} <span class="dc-bonus-tag">${buildBonusTag(_arrMulti)}</span> = <b>${_arrFinal.toFixed(1)}</b>`;
     const { mult: _arrSMult, label: _arrSLabel } = getStatusMultiplier(_arrEffType);
     if (_arrSMult !== 1) _stingFormula += ` × ${_arrSMult.toFixed(2)} <span class="dc-bonus-tag">[${_arrSLabel}]</span> = <b>${(_arrFinal * _arrSMult).toFixed(1)}</b>`;
@@ -5274,6 +5295,18 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
   if (m.name === "Holy Crash" && masteryState["lm2"] && getActiveMasteryData()?.nodes?.lm2?.name === "Holy Crash Proficiency") {
     baseDmgNum = 20;
   }
+  // Carnage (2026-11-24): each energy consumed past 3 adds 0.2 to every hit's base.
+  if (m.energyScaling && m.energyScaling.baseAdd && baseDmgNum !== null) {
+    baseDmgNum = +(baseDmgNum + m.energyScaling.baseAdd * Math.max(0, energyCount - m.energyScaling.past)).toFixed(4);
+  }
+  // Head Splitter Proficiency (Berserker cm2): STR/75 instead of STR/90 (2026-11-24).
+  if (m.name === "Head Splitter" && masteryState["cm2"] && superPicker.value === "Berserker (Ch)") {
+    _activeScalings = [{ stat: "str", scaling: 75, label: "STR" }];
+  }
+  // Darkwraith: Barrage gains ARC/80 scaling (2026-11-24).
+  if (m.name === "Barrage" && superPicker.value === "Darkwraith (Ch)") {
+    _activeScalings = [...(_activeScalings || []), { stat: "arc", scaling: 80, label: "ARC" }];
+  }
   if (m.name === "Strike" && superPicker.value === "Arbiter (N)") {
     baseDmgNum = 10;
     _activeScalings = [{ stat: "arc", scaling: 150, label: "ARC" }];
@@ -5311,12 +5344,12 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
   const flatStr = _flatDmg ? ` + ${_flatDmg} <span class="dc-bonus-tag">[flat]</span>` : "";
   let formula = `${typeTag}${baseDmgNum}(1 + ${scalingStr})${flatStr} = <b>${dmgPerHit.toFixed(1)}</b>`;
 
-  // Crucible (Citadel (Or) 1st Learn): 3-hit — hit 1 (9 base STR/65), hits 2-3 (3.6 base STR/90 + forced Vulnerable)
+  // Crucible (Citadel (Or) 1st Learn): 3-hit — hit 1 (10.5 base STR/65 since 2026-11-24), hits 2-3 (3.6 base STR/90 + forced Vulnerable)
   // All three hits share the Multi sum; the forced Vulnerable on hits 2-3 is a
   // target status. No Flat, as before; True Flat on each of the three hits.
   if (m.name === "Crucible" && superPicker.value === "Citadel (Or)") {
     const strVal  = getTotalStat('str');
-    const h1Raw   = 9   * (1 + strVal / 65);
+    const h1Raw   = 10.5 * (1 + strVal / 65);
     const h23Raw  = 3.6 * (1 + strVal / 90);
     const _vuln   = getVulnerableMult();
     const h1      = h1Raw  * totalMult;
@@ -5333,7 +5366,7 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
     const total     = (h1Final + h23Final * 2) * bMult;
     const _tfC      = trueFlat * 3;
 
-    formula = `${typeTag}Hit 1: 9(1 + STR(${strVal})/65) = <b>${h1Raw.toFixed(1)}</b>`;
+    formula = `${typeTag}Hit 1: 10.5(1 + STR(${strVal})/65) = <b>${h1Raw.toFixed(1)}</b>`;
     if (totalMult !== 1) formula += ` × ${totalMult.toFixed(2)} <span class="dc-bonus-tag">${buildBonusTag(_out)}</span> = <b>${h1.toFixed(1)}</b>`;
     if (sMult !== 1) formula += ` × ${sMult.toFixed(2)} <span class="dc-bonus-tag">[${sLabel}]</span> = <b>${h1Final.toFixed(1)}</b>`;
 
@@ -5433,7 +5466,7 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
   // The move's own "+X% vs a burning target" (Blaze +25, Blaze Proficiency's
   // second +15, Blazing Barrage Proficiency +20) joins its Multi sum on a side
   // line: the figure above does not assume the target is Burning (as before).
-  // Slash Barrage's +30 vs bleeding sits in the main sum, as it always applied.
+  // Slash Barrage's +50 vs bleeding sits in the main sum, as it always applied.
   // Every step of the side line is printed, as on the main one: a status,
   // the resistance or True Flat folded into a bare "→ N" is a factor nobody
   // can see (§4).
@@ -5698,8 +5731,15 @@ function collectDmgBonusPassives() {
   }
 
   // Vydeer Soul Reversal — manually added (10% per Sense consumed; the text gives
-  // no flat figure parseDmgBonus can read). The autododge half is not modelled.
+  // no flat figure parseDmgBonus can read). The autododge half is not modelled,
+  // nor is its proc-chance buff (2026-11-24).
+  // Sense Stacks (2026-11-24): +7.5% damage per Sense held, priced by its counter.
   if (raceName === "Vydeer (1%)") {
+    const ssKey = "passive:Sense Stacks";
+    if (!seen.has(ssKey)) {
+      seen.add(ssKey);
+      rawEntries.push({ key: ssKey, name: "Sense Stacks", bonus: 7.5, kind: "passive", desc: "Each Sense stack you hold grants a 7.5% damage buff." });
+    }
     const srKey = "buff:Soul Reversal";
     if (!seen.has(srKey)) {
       seen.add(srKey);
@@ -5716,7 +5756,7 @@ function collectDmgBonusPassives() {
     const fstsKey = "buff:From Sky to Soul";
     if (!seen.has(fstsKey)) {
       seen.add(fstsKey);
-      rawEntries.push({ key: fstsKey, name: "From Sky to Soul", bonus: 10, kind: "buff", desc: "Elemental Infuser (3 energy, 10 turn cooldown): Magic, Fire, Ice and Hex abilities deal more damage for 3 turns, and you take 3 Vulnerable. Listed as 10% / 20% / 30%, but the buff is bugged and does not scale, so it counts as 10%." });
+      rawEntries.push({ key: fstsKey, name: "From Sky to Soul", bonus: 10, kind: "buff", desc: "Elemental Infuser (3 energy, 10 turn cooldown): Magic, Fire, Ice and Hex abilities deal more damage for 3 turns, and you take 3 Vulnerable. Listed as 10% / 20% / 30% over the 3 turns and working since the 2026-11-24 patch; this row counts the first turn, 10%." });
     }
   }
 
@@ -5821,7 +5861,7 @@ function collectDmgBonusPassives() {
     const eblKey = "passive:Enhanced Bloodlust";
     if (!seen.has(eblKey)) {
       seen.add(eblKey);
-      rawEntries.push({ key: eblKey, name: "Enhanced Bloodlust", bonus: 15 * enhancedBloodlustStacks, kind: "passive", desc: "Each kill: +15% damage and +15% Speed for the rest of the fight. Stacks with multiple kills (added together)." });
+      rawEntries.push({ key: eblKey, name: "Enhanced Bloodlust", bonus: 15 * enhancedBloodlustStacks, kind: "passive", desc: "Each kill: +15% damage and +15% Speed for the rest of the fight. Stacks with multiple kills (added together), up to 4 kills." });
     }
   }
 
@@ -6083,6 +6123,8 @@ function dmgRowPct(p, moveType = null, energyAfter = null) {
   if (p.name === "Enhanced Bloodlust")    return 15 * enhancedBloodlustStacks;
   if (p.name === "Frost Stacks")          return 7 * boreasStacks;
   if (p.name === "Soul Reversal")         return 10 * vydeerSenseConsumed;
+  if (p.name === "Sense Stacks")          return 7.5 * vydeerSenseHeld;
+  if (p.name === "Immolation")            return 5 * immolationHeat;
   if (p.name === "Unending Flow")         return 5 * unendingFlowStacks;
   if (p.name === "Rending Barrage")       return 2.5 * rendingBarrageStacks;
   if (p.name === "Demonic Presence")      return 5 * demonicPresenceStacks;
@@ -6223,11 +6265,11 @@ function changeNotchCap(delta) {
   renderDmgBonusSection(); recalcOpenDetails();
 }
 function setCondemnedPct(v) {
-  condemnedPct = Math.min(50, Math.max(0, +v || 0));
+  condemnedPct = Math.min(50, Math.max(10, Math.round((+v || 0) / 10) * 10));
   renderDmgBonusSection(); recalcOpenDetails();
 }
 function setLightForceAmt(v) {
-  lightForceAmt = Math.min(400, Math.max(0, Math.round(+v || 0)));
+  lightForceAmt = Math.min(500, Math.max(0, Math.round(+v || 0)));
   renderDmgBonusSection(); updatePecents(); recalcOpenDetails();
 }
 function changeLightForceRatio(delta) {
@@ -6255,12 +6297,10 @@ function changeVaingLocketTurn(delta) {
   renderDmgBonusSection(); recalcOpenDetails();
 }
 
-function toggleSinisterGaze() {
-  sinisterGazeReflect = !sinisterGazeReflect;
-  renderDmgBonusSection(); recalcOpenDetails();
-}
-function toggleSinisterGazeBloodProf() {
-  sinisterGazeBloodProf = !sinisterGazeBloodProf;
+// Sinister Gaze (2026-11-24): +35% damage per debuff on you, up to 3 debuffs.
+// It no longer shares your debuffs, so nothing reaches the target any more.
+function changeSinisterGazeDebuffs(delta) {
+  sinisterGazeDebuffs = Math.min(3, Math.max(0, sinisterGazeDebuffs + delta));
   renderDmgBonusSection(); recalcOpenDetails();
 }
 
@@ -6415,7 +6455,7 @@ function bloodlustPct() {
 }
 
 function changeBloodlustStacks(delta) {
-  bloodlustStacks = Math.min(20, Math.max(1, bloodlustStacks + delta));
+  bloodlustStacks = Math.min(11, Math.max(1, bloodlustStacks + delta));
   renderDmgBonusSection(); recalcOpenDetails();
 }
 
@@ -6425,7 +6465,19 @@ function toggleBloodlustRage() {
 }
 
 function changeEnhancedBloodlustStacks(delta) {
-  enhancedBloodlustStacks = Math.min(10, Math.max(1, enhancedBloodlustStacks + delta));
+  enhancedBloodlustStacks = Math.min(4, Math.max(1, enhancedBloodlustStacks + delta));
+  renderDmgBonusSection(); recalcOpenDetails();
+}
+
+// Vydeer: each Sense you hold is +7.5% damage (2026-11-24). No stated cap; 10 is a UI limit.
+function changeVydeerSenseHeld(delta) {
+  vydeerSenseHeld = Math.min(10, Math.max(1, vydeerSenseHeld + delta));
+  renderDmgBonusSection(); recalcOpenDetails();
+}
+
+// Immolation after the 2026-11-24 rework: +5% damage per Heat, up to 5 Heat.
+function changeImmolationHeat(delta) {
+  immolationHeat = Math.min(5, Math.max(1, immolationHeat + delta));
   renderDmgBonusSection(); recalcOpenDetails();
 }
 
@@ -6628,9 +6680,11 @@ function getCritDmgMultEffective() {
   return overcoreActive ? base + 1 : base;
 }
 
-// Energy bonus for energy-scaling moves.
+// Energy bonus for energy-scaling moves. A move whose energy raises its BASE
+// damage instead (Carnage since 2026-11-24: +0.2 base a hit per energy past 3)
+// carries `baseAdd` and no `perEnergy`; it is priced in the base, not here.
 function getEnergyBonusPct(move) {
-  if (!move.energyScaling || energyCount <= 0) return 0;
+  if (!move.energyScaling || !move.energyScaling.perEnergy || energyCount <= 0) return 0;
   const extra = Math.max(0, energyCount - move.energyScaling.past);
   return extra * move.energyScaling.perEnergy;
 }
@@ -6705,8 +6759,10 @@ function milestoneDmgLabel(m, moveType) {
 // - Blaze +25 vs burning, Blazing Barrage Proficiency (Monk lm2) +20 vs
 //   burning: only on the side line that prices a burning target
 //   (opts.vsBurning); the main figure does not assume Burning;
-// - Slash Barrage +30 vs bleeding: always, as it always applied (the figure
-//   assumes a bleeding target, and the label says so).
+// - Slash Barrage +50 vs bleeding (x1.5 since 2026-11-24): always, as it
+//   always applied (the figure assumes a bleeding target, and the label says so).
+// - Burst Combo +35 vs Vulnerable (2026-11-24): while Vulnerable is ticked.
+// - Sinister Gaze +35 per debuff on you, up to 3 (2026-11-24).
 function getMoveInnateTerms(m, opts) {
   const terms = [];
   const vsBurning = !!(opts && opts.vsBurning);
@@ -6718,7 +6774,11 @@ function getMoveInnateTerms(m, opts) {
   if (vsBurning && m.name === "Blazing Barrage" && masteryState["lm2"] && sc === "Monk (Or)") {
     terms.push({ label: "BB Prof. vs burning", pct: 20 });
   }
-  if (m.name === "Slash Barrage") terms.push({ label: "Slash Barrage vs bleeding", pct: 30 });
+  if (m.name === "Slash Barrage") terms.push({ label: "Slash Barrage vs bleeding", pct: 50 });
+  if (m.name === "Burst Combo" && statusEffectsActive.vulnerable) terms.push({ label: "Burst Combo vs Vulnerable", pct: 35 });
+  if (m.name === "Sinister Gaze" && sinisterGazeDebuffs > 0) {
+    terms.push({ label: `Sinister Gaze (${sinisterGazeDebuffs} debuff${sinisterGazeDebuffs === 1 ? "" : "s"} on you)`, pct: 35 * Math.min(3, sinisterGazeDebuffs) });
+  }
   return terms;
 }
 
@@ -6860,10 +6920,9 @@ function refreshSelfDestructBoxes() {
 
 // The target's statuses: damage-TAKEN amplifiers on the enemy, which stay
 // multiplicative under §12 (owner) - with each other and with the Multi sum.
-// Vulnerable (x1.25 with Brawler's Crusher), Hexed, Fractured (Physical/Magic),
-// Tyranny's Condemned and the two Sinister Gaze reflections. Bulk Up's
-// reflected defence debuff compounds, 1.2^n: its own text says "Defense
-// decrease is multiplicative".
+// Vulnerable (x1.25 with Brawler's Crusher), Hexed, Fractured (Physical/Magic)
+// and Tyranny's Condemned. (Sinister Gaze stopped sharing your debuffs in the
+// 2026-11-24 patch, so its two reflections are gone.)
 // `skipBasic` leaves out Vulnerable, Hexed and Fractured: the Frosted AOE only
 // ever took the statuses that used to ride the buff product.
 function getStatusMultiplier(moveType, opts) {
@@ -6887,22 +6946,16 @@ function getStatusMultiplier(moveType, opts) {
   if (teamBuffsActive.mg || dmgBonusPassives.some(p => p.key === MG_SCROLL_KEY && dmgBonusActive[p.key])) {
     mult *= 2; labels.push("MG Def −50% ×2");
   }
-  // Tyranny: Condemned makes the target "take more damage from everyone".
+  // Tyranny: Condemned grants bonus true damage (2026-11-24): 10%, +10% per 75
+  // Corrupt Power, max 50%. Extra on top of the hit, so it scales the hit.
   if (corruptionPicker?.value === "Tyranny" && corruptionBuffsActive.condemned) {
-    const c = 1 + condemnedPct / 100; mult *= c; labels.push(`Condemned ×${c.toFixed(2)}`);
+    const c = 1 + condemnedPct / 100; mult *= c; labels.push(`Condemned +${condemnedPct}% true ×${c.toFixed(2)}`);
   }
   // Wraith: Haunted makes the target "take 3% more damage" a stack (cap 5). A
   // status on the target, so it multiplies like Condemned.
   if (enchantPicker?.value === 'Wraith' && hauntedStacks > 0) {
     const h = 1 + 0.03 * Math.min(5, hauntedStacks); mult *= h; labels.push(`Haunted ×${h.toFixed(2)}`);
   }
-  // Sinister Gaze: the enemy received your Bulk Up defence debuff(s).
-  if (sinisterGazeReflect && dmgBonusPassives.some(p => p.name === "Bulk Up" && dmgBonusActive[p.key])) {
-    // At most 2 shared stacks on one target (2026-10-18).
-    const g = Math.pow(1.20, Math.min(2, bulkUpStacks)); mult *= g; labels.push(`Gaze: Bulk Up ×${g.toFixed(2)}`);
-  }
-  // Sinister Gaze: the enemy received your Blood Eruption Prof damage debuff.
-  if (sinisterGazeBloodProf) { mult *= 1.20; labels.push("Gaze: Blood Eruption ×1.20"); }
   // Spiked Steel Ball: its proc is a separate hit for 35% of the attack's damage,
   // added onto the final value (owner, 2026-10-21) - x1.35 of the hit, outside
   // the Multi sum. Not a status, but it scales the whole hit the same way. The
@@ -7105,6 +7158,8 @@ function renderDmgBonusSection() {
     const isBoreas           = p.name === "Frost Stacks";
     const isVydeerCritBuildup = p.name === "Crit Buildup";
     const isSoulReversal      = p.name === "Soul Reversal";
+    const isSenseStacks       = p.name === "Sense Stacks";
+    const isImmolation        = p.name === "Immolation";
     const isCrusher         = p.name === "Crusher";
     const isFlamingOverdrive  = p.name === "Flaming Overdrive";
     const isRamiIdol          = p.name === "Ramizcan Idol";
@@ -7318,6 +7373,26 @@ function renderDmgBonusSection() {
           <button class="dc-energy-btn" onclick="changeVydeerCritStacks(-1)">−</button>
           <span class="dc-energy-val">${vydeerCritStacks}</span>
           <button class="dc-energy-btn" onclick="changeVydeerCritStacks(1)">+</button>
+        </div>
+      </div>`;
+    }
+    if (isSenseStacks) {
+      html += `<div class="dc-energy-section" style="margin:4px 0 6px 0">
+        <span class="dc-energy-label">Sense held (+7.5% each)</span>
+        <div class="dc-energy-counter">
+          <button class="dc-energy-btn" onclick="changeVydeerSenseHeld(-1)">−</button>
+          <span class="dc-energy-val">${vydeerSenseHeld}</span>
+          <button class="dc-energy-btn" onclick="changeVydeerSenseHeld(1)">+</button>
+        </div>
+      </div>`;
+    }
+    if (isImmolation) {
+      html += `<div class="dc-energy-section" style="margin:4px 0 6px 0">
+        <span class="dc-energy-label">Heat (+5% each, max 5)</span>
+        <div class="dc-energy-counter">
+          <button class="dc-energy-btn" onclick="changeImmolationHeat(-1)">−</button>
+          <span class="dc-energy-val">${immolationHeat}</span>
+          <button class="dc-energy-btn" onclick="changeImmolationHeat(1)">+</button>
         </div>
       </div>`;
     }
@@ -7613,7 +7688,7 @@ function renderDmgBonusSection() {
     // from the one the stats panel and getTotalStat are using.
     const _ivoryMult = ivoryStatMult().toFixed(2);
     html += `<h3 class="dc-bonus-title" style="margin-top:12px">Enchant</h3><div class="dc-bonus-list">`;
-    html += `<div class="dc-bonus-row${ivoryNrgStacks > 0 ? ' dc-bonus-on' : ''}" title="Each NRG gained gives +4% to all stats for 3 turns. No hard cap — realistically reaches 12–16 stacks.">
+    html += `<div class="dc-bonus-row${ivoryNrgStacks > 0 ? ' dc-bonus-on' : ''}" title="Each NRG gained gives +3% to all stats for 3 turns. No hard cap — realistically reaches 12–16 stacks.">
       <div class="dc-bonus-check">${ivoryNrgStacks > 0 ? '✓' : ''}</div>
       <span class="dc-bonus-name">NRG Stacks (${ivoryNrgStacks})</span>
       <span class="dc-bonus-pct">×${_ivoryMult} all stats</span>
@@ -7621,7 +7696,7 @@ function renderDmgBonusSection() {
     <div class="dc-energy-section" style="margin:4px 0 6px 0">
       <span class="dc-energy-label">Stacks: <span>${ivoryNrgStacks}</span></span>
       <input type="range" class="dc-rage-slider" min="0" max="16" value="${ivoryNrgStacks}" oninput="setIvoryStacks(this.value)">
-      <span class="dc-rage-slider-hint">+${ivoryNrgStacks * 4}% to all stats</span>
+      <span class="dc-rage-slider-hint">+${ivoryNrgStacks * IVORY_STAT_PCT}% to all stats</span>
     </div>`;
     html += `</div>`;
   }
@@ -7885,18 +7960,18 @@ function renderDmgBonusSection() {
 
     if (_corrForm === "Tyranny") {
       const _on = corruptionBuffsActive.condemned;
-      html += `<div class="dc-bonus-row${_on ? " dc-bonus-on" : ""}" data-corr-key="condemned" title="A move costing 2+ NRG spends 1 Mandate to apply Condemned, making the target take more damage from everyone. The game does not state how much.">
+      html += `<div class="dc-bonus-row${_on ? " dc-bonus-on" : ""}" data-corr-key="condemned" title="A move costing 2+ NRG spends 1 Mandate to apply Condemned: 10% bonus true damage, +10% per 75 Corrupt Power on you, up to 50%.">
         <div class="dc-bonus-check">${_on ? "✓" : ""}</div>
         <span class="dc-bonus-name">Condemned</span>
         <span class="dc-bonus-pct">×${(1 + condemnedPct / 100).toFixed(2)}</span>
       </div>`;
       if (_on) {
         html += `<div class="dc-rage-slider-row" style="margin:4px 0 2px 0">
-          <span class="dc-rage-slider-label">Condemned: <b>${condemnedPct}%</b> <span style="color:#c58b5a">untested</span></span>
-          <input type="range" class="dc-rage-slider" min="0" max="50" step="1" value="${condemnedPct}" oninput="setCondemnedPct(this.value)">
+          <span class="dc-rage-slider-label">Condemned: <b>+${condemnedPct}%</b> true damage <span style="color:#8b8b8b">(${(condemnedPct - 10) / 10 * 75}+ Corrupt Power)</span></span>
+          <input type="range" class="dc-rage-slider" min="10" max="50" step="10" value="${condemnedPct}" oninput="setCondemnedPct(this.value)">
         </div>
         <div class="dc-bonus-note" style="font-size:11px;color:#8b8b8b;margin:0 0 6px 2px">
-          The game never states this figure. Set it to whatever you measure — and note it raises damage from everyone, not just you.
+          10% bonus true damage, plus 10% for every 75 Corrupt Power on you, up to 50%. A second Condemn on the same enemy is half as effective.
         </div>`;
       }
     }
@@ -7912,7 +7987,7 @@ function renderDmgBonusSection() {
       if (_on) {
         html += `<div class="dc-rage-slider-row" style="margin:4px 0 2px 0">
           <span class="dc-rage-slider-label">Light Force: <b>${lightForceAmt}</b> → <b>+${_lfCrit}%</b> crit rate</span>
-          <input type="range" class="dc-rage-slider" min="0" max="400" step="1" value="${lightForceAmt}" oninput="setLightForceAmt(this.value)">
+          <input type="range" class="dc-rage-slider" min="0" max="500" step="1" value="${lightForceAmt}" oninput="setLightForceAmt(this.value)">
         </div>
         <div class="dc-energy-section" style="margin:4px 0 6px 0">
           <span class="dc-energy-label">Crit per Light Force <span style="color:#aaa;font-size:11px">(owner's tests: 30–40%)</span></span>
@@ -7923,7 +7998,7 @@ function renderDmgBonusSection() {
           </div>
         </div>
         <div class="dc-bonus-note" style="font-size:11px;color:#8b8b8b;margin:0 0 6px 2px">
-          Not 1:1 any more: about 30–40% of your Light Force (the exact share is not known). A hit grants Light Force equal to 5% of its damage, plus 8 on a crit (about 2 otherwise) — each move's workings show it. Crossing 100 crit chance is a whole overcrit tier.
+          Not 1:1 any more: about 30–40% of your Light Force (the exact share is not known). Each hit grants Light Force equal to the move's base damage × (1 + Crit Tier), capped at 500 — each move's workings show it. Crossing 100 crit chance is a whole overcrit tier.
         </div>`;
       }
     }
@@ -7966,30 +8041,21 @@ function renderDmgBonusSection() {
     }
   }
 
+  // --- Sinister Gaze (Amorus racial): +35% per debuff on you, up to 3 ---
   {
     const _isAmorus = racePicker.value === "Amorus (Ob)";
-    const _bulkUpOn = dmgBonusPassives.some(p => p.name === "Bulk Up" && dmgBonusActive[p.key]);
-    const _bloodProfOn = superPicker.value === "Impaler (Ch)" && masteryState["rm2"];
-    if (!_isAmorus && sinisterGazeReflect) sinisterGazeReflect = false;
-    if (!_isAmorus && sinisterGazeBloodProf) sinisterGazeBloodProf = false;
-    if (_isAmorus && (_bulkUpOn || _bloodProfOn)) {
-      html += `<h3 class="dc-bonus-title" style="margin-top:12px">Sinister Gaze</h3><div class="dc-bonus-list">`;
-      if (_bulkUpOn) {
-        const _sgMult = Math.pow(1.20, Math.min(2, bulkUpStacks)).toFixed(2);
-        html += `<div class="dc-bonus-row${sinisterGazeReflect ? " dc-bonus-on" : ""}" data-sinister-gaze title="You shared your Bulk Up defense debuff(s) to the enemy via Sinister Gaze — enemy takes more damage. At most 2 shared stacks on one target.">
-          <div class="dc-bonus-check">${sinisterGazeReflect ? "✓" : ""}</div>
-          <span class="dc-bonus-name">Defense debuff reflected</span>
-          <span class="dc-bonus-pct">×${_sgMult}</span>
-        </div>`;
-      }
-      if (_bloodProfOn) {
-        html += `<div class="dc-bonus-row${sinisterGazeBloodProf ? " dc-bonus-on" : ""}" data-sinister-gaze-blood title="Blood Eruption Proficiency: your 20% damage debuff is reflected to the enemy via Sinister Gaze — enemy takes 20% more damage.">
-          <div class="dc-bonus-check">${sinisterGazeBloodProf ? "✓" : ""}</div>
-          <span class="dc-bonus-name">Blood Eruption debuff reflected</span>
-          <span class="dc-bonus-pct">×1.20</span>
-        </div>`;
-      }
-      html += `</div>`;
+    if (!_isAmorus && sinisterGazeDebuffs) sinisterGazeDebuffs = 0;
+    if (_isAmorus) {
+      html += `<h3 class="dc-bonus-title" style="margin-top:12px">Sinister Gaze</h3><div class="dc-bonus-list">
+        <div class="dc-energy-section" style="margin:4px 0 6px 0" title="Each debuff on you gives Sinister Gaze +35% damage, up to 3 debuffs (+105%). Sinister Gaze only.">
+          <span class="dc-energy-label">Debuffs on you (+35% each, max 3)</span>
+          <div class="dc-energy-counter">
+            <button class="dc-energy-btn" onclick="changeSinisterGazeDebuffs(-1)">−</button>
+            <span class="dc-energy-val">${sinisterGazeDebuffs}</span>
+            <button class="dc-energy-btn" onclick="changeSinisterGazeDebuffs(1)">+</button>
+          </div>
+        </div>
+      </div>`;
     }
   }
 
@@ -8109,14 +8175,6 @@ function renderDmgBonusSection() {
         exposeActive = !exposeActive;
         renderDmgBonusSection(); recalcOpenDetails();
       });
-      return;
-    }
-    if ('sinisterGaze' in row.dataset) {
-      row.addEventListener("click", () => toggleSinisterGaze());
-      return;
-    }
-    if ('sinisterGazeBlood' in row.dataset) {
-      row.addEventListener("click", () => toggleSinisterGazeBloodProf());
       return;
     }
     if ('overcore' in row.dataset) {
@@ -8272,7 +8330,7 @@ function renderDmgCalc() {
     const sclStr  = m.scaling  ? `<span class="dc-stat">Scl: ${m.scaling}</span>` : "";
     const costStr = m.cost     !== undefined ? `<span class="dc-stat">Cost: ${m.cost}</span>` : "";
     const cdStr   = m.cooldown !== undefined ? `<span class="dc-stat">CD: ${m.cooldown}</span>` : "";
-    const eneStr  = m.energyScaling ? `<span class="dc-stat dc-energy-badge">+${m.energyScaling.perEnergy}%/E (past ${m.energyScaling.past})</span>` : "";
+    const eneStr  = m.energyScaling ? `<span class="dc-stat dc-energy-badge">${m.energyScaling.perEnergy ? `+${m.energyScaling.perEnergy}%` : `+${m.energyScaling.baseAdd} base`}/E (past ${m.energyScaling.past})</span>` : "";
     const summonLabel = m.category === "Summon"
       ? `<span class="dc-stat" style="color:#888">[Summon]</span>`
       : isSummonMove(m) ? `<span class="dc-stat" style="color:#888">[${m.slot}]</span>` : "";
@@ -8512,32 +8570,34 @@ const MASTERY_TOTAL_POINTS = 35;
 
 // Class-specific branch names and node descriptions, keyed by base class name.
 const masteryClassData = {
+  // Paladin's tree. 2026-11-24 patch: left is Strength, middle Endurance and
+  // right Speed (it was Speed / Strength / Endurance).
   "Warrior": {
-    branches: { red: "Speed", green: "Strength", blue: "Endurance" },
-    branchStats: { shared: "lck", red: "spd", green: "str", blue: "end" },
+    branches: { red: "Strength", green: "Endurance", blue: "Speed" },
+    branchStats: { shared: "lck", red: "str", green: "end", blue: "spd" },
     nodes: {
       s1:  { name: "Luck Node" }, s2:  { name: "Luck Node" },
       s3:  { name: "Luck Node" }, s4:  { name: "Luck Node" },
-      l1:  { name: "Speed Node" }, l2:  { name: "Speed Node" },
-      l3:  { name: "Speed Node" }, l4:  { name: "Speed Node" },
-      l5:  { name: "Speed Node" }, l6:  { name: "Speed Node" },
-      l7:  { name: "Speed Node" }, l8:  { name: "Speed Node" },
-      l9:  { name: "Speed Node" },
+      l1:  { name: "Strength Node" }, l2:  { name: "Strength Node" },
+      l3:  { name: "Strength Node" }, l4:  { name: "Strength Node" },
+      l5:  { name: "Strength Node" }, l6:  { name: "Strength Node" },
+      l7:  { name: "Strength Node" }, l8:  { name: "Strength Node" },
+      l9:  { name: "Strength Node" },
       lm1: { name: "Holy Shield",               desc: "Guarding for someone will now grant an additional 15% TDR.\nTDR = True Damage Resistance (defense)." },
-      lm2: { name: "Holy Crash Proficiency",    desc: "Taunt is now guaranteed on all targets hit — both main and adjacent. Holy Crash base damage is increased to 20 (18 without this node)." },
-      c1:  { name: "Strength Node" }, c2a: { name: "Strength Node" },
-      c2b: { name: "Strength Node" }, c3a: { name: "Strength Node" },
-      c4:  { name: "Strength Node" }, c5a: { name: "Strength Node" },
-      c5b: { name: "Strength Node" },
+      lm2: { name: "Holy Crash Proficiency",    desc: "Taunt is now guaranteed on all targets hit — both main and adjacent. Holy Crash base damage is increased to 20 (18 without this node). Also gives all allies Shield HP based on the damage it deals." },
+      c1:  { name: "Endurance Node" }, c2a: { name: "Endurance Node" },
+      c2b: { name: "Endurance Node" }, c3a: { name: "Endurance Node" },
+      c4:  { name: "Endurance Node" }, c5a: { name: "Endurance Node" },
+      c5b: { name: "Endurance Node" },
       cm1: { name: "High Endurance",            desc: "Removes the dodge window penalty when you have a shield equipped.\nNote: Still has old effect — while below 30% HP, gain 30% DR (bypasses DR ignorance)." },
-      cm2: { name: "Pure Resonation Proficiency", desc: "Now grants Shield HP equal to 5% of your max HP for Pure Resonation's duration.\nShield HP also scales on Endurance at a rate of END/200." },
-      r1:  { name: "Endurance Node" }, r2:  { name: "Endurance Node" },
-      r3:  { name: "Endurance Node" }, r4:  { name: "Endurance Node" },
-      r5:  { name: "Endurance Node" }, r6:  { name: "Endurance Node" },
-      r7:  { name: "Endurance Node" }, r8:  { name: "Endurance Node" },
-      r9:  { name: "Endurance Node" },
+      cm2: { name: "Pure Resonation Proficiency", desc: "Grants you regen equal to 2.5% of your max HP and all allies regen equal to 0.5% of their max HP. Everyone in the party also gains 1 Resist." },
+      r1:  { name: "Speed Node" }, r2:  { name: "Speed Node" },
+      r3:  { name: "Speed Node" }, r4:  { name: "Speed Node" },
+      r5:  { name: "Speed Node" }, r6:  { name: "Speed Node" },
+      r7:  { name: "Speed Node" }, r8:  { name: "Speed Node" },
+      r9:  { name: "Speed Node" },
       rm1: { name: "Runic Shield",              desc: "Blocking attacks will raise your ATKP +.10 for (1T). This can stack.\nNote: +.10 ATKP = 10% dmg buff. Only affects Holy type moves. Dodging does not trigger this." },
-      rm2: { name: "Sacred Call Proficiency",   desc: "Grants the target of Sacred Call 5 Energized.\nNote: Buff lasts 4 turns." },
+      rm2: { name: "Sacred Call Proficiency",   desc: "You take 25% less damage from the damage Sacred Call redirects to you." },
     }
   },
   "Blade Dancer (N)": {
@@ -8588,7 +8648,7 @@ const masteryClassData = {
       c4:  { name: "Strength Node" }, c5a: { name: "Strength Node" },
       c5b: { name: "Strength Node" },
       cm1: { name: "Berserkin Time",             desc: "Increased bloodlust's dmg increase per stack from 10% to 15% and makes it give a damage resistance and regen buff per stack.\nEvery stack of bloodlust now grants 5% DR, this stacks additively up to 16 times totaling 80% DR.\nYou additionally get +1 regen per bloodlust stack, capping at +10 passive regen at 10 stacks.\nYour bloodlust damage now diminishes after 5+ stacks and remains this way indefinitely for the fight. This heal can be affected by outgoing healing and Blessing of Life from Way of Life." },
-      cm2: { name: "Head Splitter Proficiency",  desc: "Now deals adjacent damage and deals 30% extra damage to low health targets. Adjacent enemies now take damage. Grants 1 Bloodlust stack on use.\nThis attack becomes fully AoE, dealing full damage to all other enemies and applying 2 vulnerable to all enemies.\nOther enemies hit can be crit or have factors such as inferno triggered on them.\nThis grants you a permanent Bloodlust stack." },
+      cm2: { name: "Head Splitter Proficiency",  desc: "Head Splitter's scaling becomes STR/75. Now deals adjacent damage and deals 30% extra damage to low health targets. Adjacent enemies now take damage. Grants 1 Bloodlust stack on use.\nThis attack becomes fully AoE, dealing full damage to all other enemies and applying 2 vulnerable to all enemies.\nOther enemies hit can be crit or have factors such as inferno triggered on them.\nThis grants you a permanent Bloodlust stack." },
       r1:  { name: "Endurance Node" }, r2:  { name: "Endurance Node" },
       r3:  { name: "Endurance Node" }, r4:  { name: "Endurance Node" },
       r5:  { name: "Endurance Node" }, r6:  { name: "Endurance Node" },
@@ -8616,7 +8676,7 @@ const masteryClassData = {
       c4:  { name: "Arcane Node" }, c5a: { name: "Arcane Node" },
       c5b: { name: "Arcane Node" },
       cm1: { name: "Elemental Defense",           desc: "When hit by an Arcane, Nature or Fire attack, you have a 50% chance to gain +1 NRG. This can only happen once per attack.\nActually triggers on Holy, Fire, Magic or Nature type attacks. This can happen more than once per attack." },
-      cm2: { name: "Lightning Crash Proficiency", desc: "Your lightning turns purple, guaranteed stuns and becomes more violent and damaging if the target is burning.\nGrants a 20% damage increase against burning opponents." },
+      cm2: { name: "Lightning Crash Proficiency", desc: "Your lightning turns purple, guaranteed stuns and becomes more violent and damaging if the target is burning.\nGrants a 35% damage increase against burning opponents." },
       r1:  { name: "Endurance Node" }, r2:  { name: "Endurance Node" },
       r3:  { name: "Endurance Node" }, r4:  { name: "Endurance Node" },
       r5:  { name: "Endurance Node" }, r6:  { name: "Endurance Node" },
@@ -8757,7 +8817,7 @@ const masteryClassData = {
       c4:  { name: "Endurance Node" }, c5a: { name: "Endurance Node" },
       c5b: { name: "Endurance Node" },
       cm1: { name: "Toxic Vitality",              desc: "Auto dodging an attack now causes you to fire off a poison dagger at your attacker, dealing a small amount of damage and inflicting 3 poisoned." },
-      cm2: { name: "Poison Fan Proficiency",      desc: "If the target is already poisoned, it deals 10% more damage and applies 10 poison." },
+      cm2: { name: "Poison Fan Proficiency",      desc: "If the target is already poisoned, it deals 15% more damage and applies 10 poison." },
       r1:  { name: "Strength Node" }, r2:  { name: "Strength Node" },
       r3:  { name: "Strength Node" }, r4:  { name: "Strength Node" },
       r5:  { name: "Strength Node" }, r6:  { name: "Strength Node" },
@@ -10342,8 +10402,9 @@ function loadBuildState(state) {
   demonicPresenceStacks = 1;
   ramiIdolStacks = 1;
   vaingLocketTurn = 1;
-  sinisterGazeReflect = false;
-  sinisterGazeBloodProf = false;
+  sinisterGazeDebuffs = 0;
+  vydeerSenseHeld = 1;
+  immolationHeat = 1;
   overcoreActive = false;
   overheatStacks = 1;
   crusherStacks = 1;
@@ -10509,7 +10570,7 @@ if (shareBuildBtn) {
 
 function _cmpCombatSave() {
   return {
-    v: { energyCount, playerHpPct, absRadTurn, bulkUpStacks, verdantArcherStacks, poisedSlayerStacks, swiftFighterStacks, runicShieldStacks, bloodlustStacks, bloodlustRage, enhancedBloodlustStacks, looterStacks, hourglassStacks, boreasStacks, vydeerCritStacks, vydeerSenseConsumed, unendingFlowStacks, rendingBarrageStacks, demonicPresenceStacks, ramiIdolStacks, vaingLocketTurn, sinisterGazeReflect, sinisterGazeBloodProf, overcoreActive, overheatStacks, crusherStacks, oppressionCount, shatteringDebuffCount, reversingDebuffCount, karmaStacks, crystalStarStacks, frozenDiademColdActive, frozenDiademIceActive, tearBloodCrystalActive, flamingOverdriveStacks, selectedBoss, bossCorrupted, notchSpent, notchCap, condemnedPct, lightForceAmt, lightForceRatio, luckyHornsSpend, bloomingEyeSpend, stealthStrikeInvisible, crystallineSpikeSpend, castAmplifyStacks, darkCoreCount, enchantReaperEnemyHp, ivoryNrgStacks, midasLckStacks, lifesongStacks, ghoststeelStacks, hauntedStacks, coagNailStacks, ssbProcChance, vasticLckProcActive, vasticProcCount, vasticLckProcs, goldRushGold, candyRegenPct, hauntedClothBlind, curseConsumeCount },
+    v: { energyCount, playerHpPct, absRadTurn, bulkUpStacks, verdantArcherStacks, poisedSlayerStacks, swiftFighterStacks, runicShieldStacks, bloodlustStacks, bloodlustRage, enhancedBloodlustStacks, looterStacks, hourglassStacks, boreasStacks, vydeerCritStacks, vydeerSenseConsumed, unendingFlowStacks, rendingBarrageStacks, demonicPresenceStacks, ramiIdolStacks, vaingLocketTurn, sinisterGazeDebuffs, vydeerSenseHeld, immolationHeat, overcoreActive, overheatStacks, crusherStacks, oppressionCount, shatteringDebuffCount, reversingDebuffCount, karmaStacks, crystalStarStacks, frozenDiademColdActive, frozenDiademIceActive, tearBloodCrystalActive, flamingOverdriveStacks, selectedBoss, bossCorrupted, notchSpent, notchCap, condemnedPct, lightForceAmt, lightForceRatio, luckyHornsSpend, bloomingEyeSpend, stealthStrikeInvisible, crystallineSpikeSpend, castAmplifyStacks, darkCoreCount, enchantReaperEnemyHp, ivoryNrgStacks, midasLckStacks, lifesongStacks, ghoststeelStacks, hauntedStacks, coagNailStacks, ssbProcChance, vasticLckProcActive, vasticProcCount, vasticLckProcs, goldRushGold, candyRegenPct, hauntedClothBlind, curseConsumeCount },
     o: { statusEffectsActive: Object.assign({}, statusEffectsActive),
          healCursedActive: Object.assign({}, healCursedActive),
          statBuffsActive: Object.assign({}, statBuffsActive),
@@ -10549,8 +10610,9 @@ function _cmpCombatRestore(s) {
   demonicPresenceStacks = s.v.demonicPresenceStacks;
   ramiIdolStacks = s.v.ramiIdolStacks;
   vaingLocketTurn = s.v.vaingLocketTurn;
-  sinisterGazeReflect = s.v.sinisterGazeReflect;
-  sinisterGazeBloodProf = s.v.sinisterGazeBloodProf;
+  sinisterGazeDebuffs = s.v.sinisterGazeDebuffs ?? 0;
+  vydeerSenseHeld = s.v.vydeerSenseHeld ?? 1;
+  immolationHeat = s.v.immolationHeat ?? 1;
   overcoreActive = s.v.overcoreActive;
   overheatStacks = s.v.overheatStacks;
   crusherStacks = s.v.crusherStacks;

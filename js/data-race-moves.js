@@ -234,7 +234,7 @@ const raceMoves = {
         category: "Attack",
         damage: 10,
         scaling: "SPD/LCK",
-        effect: "Places a trap under the user, this trap will trigger whenever the enemy uses a melee attack on the target. It will disappear after 3 turns or when it is used up to two times.",
+        effect: "Places a trap under the user or an ally; it triggers whenever an enemy uses a melee attack on that target. It disappears after 3 turns or after triggering twice. Its hits can trigger effects (proc coefficient 3).",
         image: "https://trello.com/1/cards/67c264bd0c479136d4ba5738/attachments/69760ea422e960cdae5d3198/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260125173743.png"
       },
       {
@@ -274,6 +274,11 @@ const raceMoves = {
         level: 1,
         name: "Sharp Scales",
         description: "Start the battle off with 4 turns of Thorns."
+      },
+      {
+        level: 1,
+        name: "Deadly Venom",
+        description: "Poison deals 1.1 true damage per stack instead of 1. Does not increase further with more than one Ophimar in the party."
       }
     ],
     learns: [
@@ -282,13 +287,13 @@ const raceMoves = {
         level: 5,
         type: "Active",
         name: "Blacktongue",
-        quote: "Deal additional damage equal to Poison stacks, then decay Poison by 1. Repeats per stack.",
+        quote: "Coat your attacks in venom for 3 turns.",
         cost: 0,
         cooldown: 10,
         moveType: "Poison",
         category: "Utility",
         duration: 3,
-        effect: "Your next attack on an enemy applies 3 turns of Blacktongue: deal additional damage equal to Poison stacks, then decay Poison by 1. Repeats per stack."
+        effect: "Grants you a 3-turn buff: every hit applies 1 Poison, and has a chance to deal a bonus hit with 5 base damage. The chance is 10 + 30 × (1 − 0.7^x)%, where x is the number of unique status effects on your target (10% at none, about 19% at 1, 25% at 2, 30% at 3, up to 40%)."
       },
       {
         slot: "Level 20",
@@ -313,7 +318,7 @@ const raceMoves = {
       {
         level: 1,
         name: "Vampiric Crits",
-        description: "Crits will heal you for 15% of the attack's damage."
+        description: "Crits will heal you for 10% of the attack's damage."
       },
       {
         level: 1,
@@ -342,7 +347,7 @@ const raceMoves = {
         type: "Passive",
         name: "Enhanced Bloodlust",
         quote: "Gain more benefits from the blood of your enemies.",
-        effect: "Each kill grants a 15% damage buff and a 15% speed buff for the rest of the fight. Stacks with multiple kills."
+        effect: "Each kill grants a 15% damage buff and a 15% speed buff for the rest of the fight. Stacks with multiple kills, up to 4 kills."
       },
       {
         slot: "3rd Learn",
@@ -420,7 +425,7 @@ const raceMoves = {
       {
         level: 1,
         name: "Outgoing Healing",
-        description: "You gain 15% more outgoing healing."
+        description: "You gain 20% more outgoing healing."
       },
       {
         level: 1,
@@ -493,9 +498,9 @@ const raceMoves = {
         cooldown: 6,
         moveType: "Fire",
         category: "Attack",
-        damage: 5,
+        damage: 8,
         scaling: "STR/80 + ARC/80",
-        effect: "Applies 3 ghostflame upon hit.",
+        effect: "Applies 3 ghostflame upon hit. Proc coefficient 3.",
         image: "https://trello.com/1/cards/67c264cf33024a462dad5164/attachments/697609209c82b34b34f24e62/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260125171410.png"
       },
       {
@@ -503,14 +508,14 @@ const raceMoves = {
         level: 30,
         type: "Active",
         name: "Lifeless Skull",
-        quote: "Fire out a blazing skull dealing high damage, has a chance of igniting ghostflame.",
+        quote: "Fire out a blazing skull dealing high damage, igniting ghostflame.",
         cost: 2,
         cooldown: 5,
         moveType: "Fire",
         category: "Attack",
-        damage: 13,
+        damage: 14,
         scaling: "STR/80 + ARC/80",
-        effect: "Has a chance to apply 2 ghostflame.",
+        effect: "Always applies 3 ghostflame.",
         image: "https://trello.com/1/cards/67c264cf33024a462dad5164/attachments/6976097131e3c40624596cdb/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260125171536.png"
       }
     ]
@@ -536,6 +541,11 @@ const raceMoves = {
         level: 1,
         name: "Sense (Exclusive Status)",
         description: "Gain 1 Sense when you dodge, at most once per turn. If you would be hit while above 4 Sense, you lose 4 Sense and autododge that attack, even if you guarded or blocked it. When you autododge the attack you still receive the statuses."
+      },
+      {
+        level: 1,
+        name: "Sense Stacks",
+        description: "Each Sense stack you hold grants a 7.5% damage buff."
       }
     ],
     learns: [
@@ -550,7 +560,7 @@ const raceMoves = {
         moveType: "Physical",
         category: "Buff",
         duration: 3,
-        effect: "For 3 turns, whenever dodging grants you Sense, gain 1 additional Sense.",
+        effect: "For 3 turns, whenever dodging grants you Sense, gain 1 additional Sense. Activating it also gives you a 40% aggro buff for 1 turn.",
         image: "https://trello.com/1/cards/68c4e8377457fe90caa1db35/attachments/69760bab3d9b18365e6e1df7/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260125172442.png"
       },
       {
@@ -578,7 +588,7 @@ const raceMoves = {
         moveType: "Physical",
         category: "Buff",
         duration: 1,
-        effect: "Consumes all of your Sense. Until your next turn, all allies gain a Damage buff and an Autododge chance of 10% per Sense consumed (10X%, where X is the Sense consumed).",
+        effect: "Consumes all of your Sense. Until your next turn, all allies gain a Damage buff and an Autododge chance of 10% per Sense consumed (10X%, where X is the Sense consumed). You also gain +4% proc chance on everything per Sense consumed for 2 turns (4X%).",
         image: "https://trello.com/1/cards/68c4e8377457fe90caa1db35/attachments/69760ba864721dee19643e29/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260125172408.png"
       }
     ]
@@ -708,15 +718,15 @@ const raceMoves = {
         level: 5,
         type: "Active",
         name: "Sinister Gaze",
-        quote: "Stare at your enemy with your cursed eye to deal damage and copy their stat buffs while sharing your negative status effects.",
+        quote: "Stare at your enemy with your cursed eye to deal damage, empowered by the debuffs on you.",
         cost: 2,
-        cooldown: 12,
+        cooldown: 8,
         moveType: "Hex",
         category: "Attack/Buff",
         duration: "2 turns",
         damage: 7,
         scaling: "STR/80 + ARC/80",
-        effect: "Deal damage to a target, copying their stat buffs (damage up, defense up) and sharing your negative status effects. Stat debuff sharing stacks at most 2 times on the same target.",
+        effect: "Deal damage to a target. Each debuff on you gives Sinister Gaze 35% more damage, up to 3 debuffs. It no longer cleanses or shares your debuffs, and no longer copies the target's buffs.",
         image: "https://trello.com/1/cards/67c264d744c6e0a59cc1cf57/attachments/697610a1b88b078367369dc0/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260125174518.png"
       },
       {
@@ -739,7 +749,7 @@ const raceMoves = {
         category: "Attack",
         damage: 15,
         scaling: "STR/80 + ARC/80",
-        effect: "Target an enemy, dealing damage and applying 1 hex, and also damages adjacent enemies for non-lethal damage.",
+        effect: "Target an enemy, dealing damage and applying 1 hex, and also damages adjacent enemies for non-lethal damage. Cannot be dodged or blocked.",
         image: "https://trello.com/1/cards/67c264d744c6e0a59cc1cf57/attachments/697610a311515c77d6c25756/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260125174611.png"
       }
     ]
@@ -1001,7 +1011,7 @@ const raceMoves = {
       {
         level: 1,
         name: "Flaming Touch",
-        description: "Your hits have a 15% chance to apply 2 stacks of Burning to the target."
+        description: "Your hits have an 8% chance to apply 2 stacks of Burning to the target."
       }
     ],
     learns: [
@@ -1016,7 +1026,7 @@ const raceMoves = {
         moveType: "Nature",
         category: "Attack",
         damage: "3x4",
-        effect: "Single-Target | Utility | Nature or Fire (switches each time you meditate).\n\nNature: burns lightly and heals your weakest ally with every hit. Fire: burns heavily with every hit. Scaling is not stated."
+        effect: "Single-Target | Utility | Nature or Fire (switches each time you meditate).\n\nNature: burns lightly and heals your weakest ally with every hit. Fire: burns heavily with every hit. Applies 2 Burning (3 before the 2026-11-24 patch). Scaling is not stated."
       },
       {
         slot: "2nd Learn",
@@ -1032,7 +1042,7 @@ const raceMoves = {
         type: "Passive",
         name: "Nature's Grace",
         quote: "Using Nature moves regenerates your party.",
-        effect: "Using Nature moves heals your party for 3% HP. This heal scales off STR/75 and ARC/75."
+        effect: "Using Nature moves heals your party for 2.5% HP. This heal does not scale."
       },
       {
         slot: "4th Learn",

@@ -33,7 +33,7 @@ const classMoves = {
         type: "Passive",
         name: "Agile",
         quote: "",
-        effect: "Sprint speed is increased."
+        effect: "Sprint speed is increased. Also grants a 5% chance to automatically clear the Dodge QTE."
       },
       {
         slot: "3rd Learn",
@@ -89,7 +89,7 @@ const classMoves = {
         cooldown: 6,
         moveType: "Nature",
         category: "Attack",
-        damage: 11,
+        damage: 10.5,
         scaling: "ARC/60 + SPD/80",
         effect: "Provides a flat 25 speed and 25% defense buff while in this stance, also increases the chances of enemies to hit you (currently bugged).\n\nYou attack on your next turn, not the turn the move was initially used on."
       },
@@ -118,8 +118,8 @@ const classMoves = {
         moveType: "Poison",
         category: "Attack",
         damage: "5 + 10",
-        scaling: "ARC/70 + SPD/80",
-        effect: "The opening stab is considered a strike (Melee, Single-target, Physical, ARC/75 scaling). The second part hits adjacent enemies for the same damage and can execute.\n\nApplies 2 poison and 2 vulnerable to the main target."
+        scaling: "ARC/65 + SPD/80",
+        effect: "The opening stab is considered a strike (Melee, Single-target, Physical, ARC/65 scaling). The second part hits adjacent enemies for the same damage and can execute.\n\nApplies 2 poison and 2 vulnerable to the main target."
       },
       {
         slot: "5th Learn",
@@ -152,7 +152,7 @@ const classMoves = {
         category: "Utility",
         damage: 5,
         scaling: "SPD/40 + LCK/30",
-        effect: "Place down a trap that triggers if an enemy attempts to use a melee attack, inflicting 4 poison.",
+        effect: "Place down a trap that triggers if an enemy attempts to use a melee attack, inflicting 4 poison. Can be placed on allies. Proc coefficient 3.",
         image: "https://trello.com/1/cards/67b32950fc6607f34e915105/attachments/69803cecc61533e927661e28/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202105727.png"
       },
       {
@@ -175,7 +175,7 @@ const classMoves = {
         type: "Passive",
         name: "Blader",
         quote: "",
-        effect: "You deal 20% extra damage and have a (?) chance to apply bleed on your attacks (insanely low).",
+        effect: "You deal 20% extra damage and have a 1 in 3 chance to apply bleed on your attacks.",
         image: "https://trello.com/1/cards/67b32950fc6607f34e915105/attachments/69803ceef21339e53a69e1b9/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202105703.png"
       },
       {
@@ -196,9 +196,9 @@ const classMoves = {
         cooldown: 5,
         moveType: "Physical",
         category: "Attack",
-        damage: 17,
-        scaling: "STR/75",
-        effect: "Deals 30% more damage if the enemy is bleeding.",
+        damage: "7x3",
+        scaling: "STR/65",
+        effect: "Hits 3 times. Deals 50% more damage if the enemy is bleeding.",
         image: "https://trello.com/1/cards/67b32950fc6607f34e915105/attachments/69803cead7b17c27b5bb2103/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202105745.png"
       }
     ]
@@ -234,7 +234,7 @@ const classMoves = {
         type: "Passive",
         name: "Poisoner",
         quote: "",
-        effect: "Your attacks apply 2T Poison, which is increased to 5T when doing a Critical Hit."
+        effect: "Your attacks always apply 2T Poison; a Critical Hit applies 4T instead."
       },
       {
         slot: "4th Learn",
@@ -243,7 +243,7 @@ const classMoves = {
         name: "Poison Fan",
         quote: "",
         cost: 2,
-        cooldown: 5,
+        cooldown: 7,
         moveType: "Poison",
         category: "Attack",
         damage: "3.5x4",
@@ -262,8 +262,8 @@ const classMoves = {
         moveType: "Physical",
         category: "Attack",
         damage: 10,
-        scaling: "STR/75",
-        effect: "Increases damage dealt by 100% if invisible while attacking. Applies 2 Cursed if the target is poisoned. Always procs the target's Poison once (currently bugged and does not work).",
+        scaling: "STR/65",
+        effect: "Proc coefficient 2. Increases damage dealt by 100% if invisible while attacking. Applies 2 Cursed if the target is poisoned. Always procs the target's Poison once (currently bugged and does not work).",
         image: "https://trello.com/1/cards/67b32956205bcc638e52a56b/attachments/69800f95a11c466dc31c150c/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202074318.png"
       }
     ]
@@ -335,7 +335,7 @@ const classMoves = {
         moveType: "Holy",
         category: "Buff",
         duration: 3,
-        effect: "Increases the target's damage by 10% and defense by 10%, applies 2 Resist and grants 10 Thorns. Grants a mulligan (currently bugged). Damage/defense buff lasts only 2 turns if used on yourself. Thorns currently last permanently.",
+        effect: "Redirects all damage the targeted ally takes to you, and heals the ally for 10% of the damage you take.\n\nSacred Call Proficiency: you take 25% less damage from the redirected hits.",
         image: "https://trello.com/1/cards/67b3293ad5daa6959942a4cf/attachments/69803e0aa848e68718ed62dd/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202110206.png"
       },
       {
@@ -351,7 +351,7 @@ const classMoves = {
         duration: 3,
         damage: 15,
         scaling: "STR/100 + END/100",
-        effect: "Provides all allies a 20% damage resistance buff and 2.5% of the target's max HP as a regen buff. Applies 3 Weakened. (Difficulty: 6 bars at base)",
+        effect: "Grants all allies a shield equal to 7.5% of your max HP. Damage an ally's shield takes is redirected to you until the shield is gone.\n\nPure Resonance Proficiency: you gain regen equal to 2.5% of your max HP, all allies gain regen equal to 0.5% of their max HP, and everyone in the party gains 1 Resist.",
         image: "https://trello.com/1/cards/67b3293ad5daa6959942a4cf/attachments/69803e08ace609edb4662958/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202110148.png"
       },
       {
@@ -374,7 +374,7 @@ const classMoves = {
         category: "Attack",
         damage: 18,
         scaling: "STR/75 + END/150",
-        effect: "Deals full AOE damage. Applies 3 turns of Taunt onto the main target. Has a 50% chance to apply 2 Taunt to adjacent targets. (Difficulty: 6 bars at base)",
+        effect: "Deals full AOE damage. Applies 3 turns of Taunt onto the main target. Has a 50% chance to apply 2 Taunt to adjacent targets. (Difficulty: 6 bars at base)\n\nHoly Crash Proficiency: grants all allies Shield HP based on the damage it deals.",
         image: "https://trello.com/1/cards/67b3293ad5daa6959942a4cf/attachments/69803e0d0cd179680a4400b4/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202110223.png"
       },
       {
@@ -383,7 +383,7 @@ const classMoves = {
         type: "Passive",
         name: "Shield Training",
         quote: "Block better at the cost of moving slower. Guarding causes you to absorb damage from your teammates.",
-        effect: "Guarding reduces the damage the next ally takes by 50%. A small portion of that damage is redirected to you. Any effects your shield can apply on block will also apply when taking damage while guarding for a teammate. (Not required to equip a shield.)"
+        effect: "You guard for every attack used on your team, but each one is guarded less: 50% on the 1st, 35% on the 2nd, 20% on the 3rd, 5% on the 4th, and none from the 5th. Against AoE attacks it drops by 25% instead (50%, 25%, then none from the 3rd). Any effects your shield can apply on block also apply when guarding for a teammate. (Not required to equip a shield.)"
       },
       {
         slot: "6th Learn",
@@ -432,7 +432,7 @@ const classMoves = {
         category: "Attack",
         damage: "1.75x12",
         scaling: "STR/75 + SPD/75",
-        effect: "The \"heavy strike\" does not exist.\n\nSingle-Target | Melee | Unblockable and Undodgeable"
+        effect: "The \"heavy strike\" does not exist. Proc coefficient 0.75.\n\nSingle-Target | Melee | Unblockable and Undodgeable"
       },
       {
         slot: "4th Learn",
@@ -493,10 +493,10 @@ const classMoves = {
         cooldown: 7,
         moveType: "Dark",
         category: "Attack",
-        damage: "1x20",
+        damage: "1.25x20",
         scaling: "STR/100",
-        effect: "Consumes all current energy to increase damage by 20% per energy consumed past 1 energy.\n\nApplies 3 sunder on the last hit if you are at max energy.\n\nEnemy-Wide | Melee | Sure Hit",
-        energyScaling: { perEnergy: 20, past: 1 }
+        effect: "Consumes all current energy. Each energy consumed past 3 raises every hit's base damage by 0.2.\n\nApplies 3 sunder on the last hit if you are at max energy.\n\nEnemy-Wide | Melee | Sure Hit",
+        energyScaling: { baseAdd: 0.2, past: 3 }
       },
       {
         slot: "3rd Learn",
@@ -504,7 +504,7 @@ const classMoves = {
         type: "Passive",
         name: "Bloodlust",
         quote: "Gain Bloodlust when attacking or being attacked. You lose it every turn unless you are in Rage.",
-        effect: "Gain Bloodlust when you attack or are attacked. Bloodlust is a status: each stack makes you deal 5% more damage, and while you are below 50% HP it heals you.\n\nYou lose your Bloodlust every turn unless you are in Rage (toggled with Rage Empower). While in Rage, each Bloodlust stack grants 10% more damage instead of 5%.\n\nStacks add together (e.g. 4 stacks = +20% damage, or +40% in Rage)."
+        effect: "Gain Bloodlust when you attack or are attacked. Bloodlust is a status (up to 11 stacks): each stack makes you deal 5% more damage, and while you are below 50% HP it heals you.\n\nYou lose your Bloodlust every turn unless you are in Rage (toggled with Rage Empower). While in Rage, each Bloodlust stack grants 10% more damage instead of 5%.\n\nStacks add together (e.g. 4 stacks = +20% damage, or +40% in Rage)."
       },
       {
         slot: "4th Learn",
@@ -517,8 +517,8 @@ const classMoves = {
         moveType: "Physical",
         category: "Attack",
         damage: 16,
-        scaling: "STR/50",
-        effect: "Grants a 10% damage buff for 1 turn. Bypasses 50% of an enemy's resistances. Applies 2 vulnerable.\n\nSingle-target | Melee | Sure Hit"
+        scaling: "STR/90",
+        effect: "Grants a 10% damage buff for 1 turn. Bypasses 50% of an enemy's resistances. Head Splitter Proficiency changes the scaling to STR/75. Applies 2 vulnerable.\n\nSingle-target | Melee | Sure Hit"
       },
       {
         slot: "5th Learn",
@@ -530,7 +530,7 @@ const classMoves = {
         cooldown: 5,
         moveType: "Physical",
         category: "Buff",
-        effect: "Toggles Rage on or off. While in Rage you keep your Bloodlust stacks between turns, and each stack grants 10% more damage instead of 5%.\n\nRage also increases your aggro and decreases your Defense.\n\nSelf-target | Utility"
+        effect: "Toggles Rage on or off. While in Rage you keep your Bloodlust stacks between turns, and each stack grants 10% more damage instead of 5%.\n\nRage also increases your aggro and decreases your Defense by 15%.\n\nSelf-target | Utility"
       }
     ]
   },
@@ -560,7 +560,7 @@ const classMoves = {
         type: "Passive",
         name: "Scholar Training",
         quote: "",
-        effect: "Damage dealt with Staves is increased by 5%."
+        effect: "Damage dealt with Staves is increased by 10%."
       },
       {
         slot: "3rd Learn",
@@ -586,8 +586,8 @@ const classMoves = {
         moveType: "Fire",
         category: "Attack",
         damage: 10,
-        scaling: "ARC/70",
-        effect: "Deals 25% more damage against burning opponents (no visual indicator). Applies either 3 or 6 burning onto the opponent. Hits the main target and adjacent enemies (non-lethal to adjacent).",
+        scaling: "ARC/60",
+        effect: "Deals 25% more damage against burning opponents (no visual indicator). Applies 8 burning onto the opponent. Hits the main target and adjacent enemies (non-lethal to adjacent).",
         image: "https://trello.com/1/cards/67b32945a9f9561ed5168d6b/attachments/697fc3d78cec4dd1a9d85d91/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202022001.png"
       },
       {
@@ -626,8 +626,8 @@ const classMoves = {
         category: "Attack",
         damage: 20,
         scaling: "ARC/45",
-        effect: "Consumes all energy; for each energy consumed over 3, this move gains a 12.5% damage buff. Fully AoE, has a chance to apply 1 Stun to each opponent; the Stun is guaranteed if 6 or more energy is spent.",
-        energyScaling: { perEnergy: 12.5, past: 3 },
+        effect: "Consumes all energy; for each energy consumed over 3, this move gains a 16.25% damage buff. Fully AoE, has a chance to apply 1 Stun to each opponent; the Stun is guaranteed if 6 or more energy is spent.",
+        energyScaling: { perEnergy: 16.25, past: 3 },
         image: "https://trello.com/1/cards/67b32945a9f9561ed5168d6b/attachments/697fc3d4b7830acd7f2af61b/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202022104.png"
       },
       {
@@ -697,7 +697,7 @@ const classMoves = {
         moveType: "Dark",
         category: "Attack",
         damage: 11,
-        scaling: "ARC/75",
+        scaling: "ARC/65",
         effect: "Applies 3 vulnerable, 2 blinded, 2 weakened, and 1 hex onto the target on hit.",
         image: "https://trello.com/1/cards/67b32947bf827cc8c6bbb632/attachments/6980107204151c013011c4ec/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202074751.png"
       }
@@ -744,7 +744,7 @@ const classMoves = {
         moveType: "Dark",
         category: "Attack",
         damage: 8,
-        scaling: "ARC/75",
+        scaling: "ARC/65",
         effect: "Heal yourself for 80% of damage dealt. Heal summons for ~140% of damage dealt. Each use permanently grants current summons a 5% damage boost, stacking twice (10% total).",
         image: "https://trello.com/1/cards/67b3294b205bcc638e528caa/attachments/6980540e173d7ec6901f5614/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202113859.png"
       },
@@ -874,7 +874,7 @@ const classMoves = {
         moveType: "Fire",
         category: "Buff",
         duration: 4,
-        effect: "You or the ally you chose gains a chance to apply burn alongside a 25% strength buff.\n\nFlaming Overdrive: gives a chance to apply Ghostflame.",
+        effect: "Bonus Action: can be used without ending your turn.\n\nYou or the ally you chose gains a chance to apply burn alongside a 25% strength buff.\n\nFlaming Overdrive: gives a chance to apply Ghostflame.",
         image: "https://trello.com/1/cards/67b329593631658cda777210/attachments/6980579bdc383e6a208e211a/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202123330.png"
       },
       {
@@ -888,7 +888,7 @@ const classMoves = {
         moveType: "Holy",
         category: "Buff",
         duration: 4,
-        effect: "You or the ally you chose gains 2 resist stacks and a defense boost.\n\nFlaming Overdrive: cleanses basic debuffs (like Bless would), and gives a chance to apply Sundered on attacks.",
+        effect: "Bonus Action: can be used without ending your turn.\n\nYou or the ally you chose gains 2 resist stacks and a defense boost.\n\nFlaming Overdrive: cleanses basic debuffs (like Bless would), and gives a chance to apply Sundered on attacks.",
         image: "https://trello.com/1/cards/67b329593631658cda777210/attachments/6980579de2ddadde1e4d09b7/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202123358.png"
       },
       {
@@ -897,7 +897,7 @@ const classMoves = {
         type: "Passive",
         name: "Flaming Overdrive",
         quote: "",
-        effect: "Deal 1% more damage per Burning stack on enemies (max 15%). After meditating, your next superclass move will be enhanced and you will deal 10%(?) more damage."
+        effect: "Deal 1% more damage per Burning stack on enemies (max 15%). After meditating, your next superclass move will be enhanced and you will deal 25% more damage."
       },
       {
         slot: "5th Learn",
@@ -910,8 +910,8 @@ const classMoves = {
         moveType: "Fire",
         category: "Attack",
         damage: 15,
-        scaling: "STR/60",
-        effect: "Deals heavy damage to all enemies. Fully AoE.\n\nFlaming Overdrive: Makes Flame Drop deal even more damage, stacking with its own meditate damage buff.",
+        scaling: "STR/50",
+        effect: "Deals heavy damage to all enemies and applies 4 Burning. Fully AoE.\n\nFlaming Overdrive: Makes Flame Drop deal even more damage, stacking with its own meditate damage buff, and applies 3 Vulnerable.",
         image: "https://trello.com/1/cards/67b329593631658cda777210/attachments/698057ee03955d68525779b3/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202125305.png"
       },
       {
@@ -924,9 +924,9 @@ const classMoves = {
         cooldown: 5,
         moveType: "Fire",
         category: "Attack",
-        damage: "2x8",
-        scaling: "STR/75",
-        effect: "Deals multi-hit damage to a single enemy. Each hit has a 25% chance to apply Burn.\n\nFlaming Overdrive: Has a chance to apply Ghostflame.",
+        damage: "2.75x8",
+        scaling: "STR/65",
+        effect: "Deals multi-hit damage to a single enemy. Applies 2 Burning every 2 hits, and 2 Vulnerable and 2 Weakened on the 4th hit. Against a burning enemy it deals 5% more damage per stack, up to 40%. Proc coefficient 0.65.\n\nFlaming Overdrive: Has a chance to apply Ghostflame.",
         image: "https://trello.com/1/cards/67b329593631658cda777210/attachments/6980579e00a70394afe62013/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202123424.png"
       }
     ]
@@ -954,7 +954,7 @@ const classMoves = {
         category: "Attack",
         damage: 7,
         scaling: "STR/50",
-        effect: "When making contact with the opponent, apply 3 turns of Vulnerable.\n\nSingle-target | Melee | Blockable"
+        effect: "When making contact with the opponent, apply 3 turns of Vulnerable. Proc coefficient 2.5.\n\nSingle-target | Melee | Blockable"
       },
       {
         slot: "3rd Learn",
@@ -976,7 +976,7 @@ const classMoves = {
         category: "Attack",
         damage: "1.5x8",
         scaling: "STR/50",
-        effect: "Hits the main target and adjacent enemies.\n\nAdjacent | Melee | Blockable"
+        effect: "Hits the main target and adjacent enemies. Proc coefficient 0.65.\n\nAdjacent | Melee | Blockable"
       },
       {
         slot: "5th Learn",
@@ -990,7 +990,7 @@ const classMoves = {
         category: "Attack",
         damage: "3x4",
         scaling: "STR/50 + STR/75",
-        effect: "If the opponent has Vulnerable, increase the damage of the final hit by ~20%(?) and apply 2 turns of Vulnerable and Bleeding. The Vulnerable and Bleeding are applied even when this move is dodged.\n\nThe 1st hit has STR/50 scaling; the 3 following hits have STR/75 scaling.\n\nSingle-target | Melee | Dodgeable"
+        effect: "Deals 35% more damage against Vulnerable enemies. If the opponent has Vulnerable, also apply 2 turns of Vulnerable and Bleeding. The Vulnerable and Bleeding are applied even when this move is dodged.\n\nThe 1st hit has STR/50 scaling; the 3 following hits have STR/75 scaling.\n\nSingle-target | Melee | Dodgeable"
       }
     ]
   },
@@ -1003,7 +1003,7 @@ const classMoves = {
         type: "Passive",
         name: "Darkborne",
         quote: "Your crits create darkcores.",
-        effect: "Crit attacks generate Darkcores (cap of 6). When you bring out a summon, all Darkcores are consumed, increasing its HP and damage by 5% additively per Darkcore.\n\nAlso grants 15% more damage on all attacks and your strike now scales with Arcane instead of Strength (same divisors, ARC/75)."
+        effect: "Crit attacks generate Darkcores (cap of 6). When you bring out a summon, all Darkcores are consumed, increasing its HP and damage by 5% additively per Darkcore.\n\nAlso grants 15% more damage on all attacks, your strike now scales with Arcane instead of Strength (same divisors, ARC/75), and Barrage gains ARC/80 scaling."
       },
       {
         slot: "2nd Learn",
@@ -1015,8 +1015,8 @@ const classMoves = {
         cooldown: 4,
         moveType: "Dark",
         category: "Attack",
-        damage: "2x4",
-        scaling: "ARC/75",
+        damage: "2.5x4",
+        scaling: "ARC/65",
         critBonus: 25,
         effect: "This move has a 25% higher chance to critically strike.\n\nSingle-target | Ranged | Sure Hit"
       },
@@ -1187,7 +1187,7 @@ const classMoves = {
         moveType: "Holy",
         category: "Attack",
         damage: 9,
-        scaling: "ARC/75",
+        scaling: "ARC/45",
         effect: "Applies 3 Blinded to enemies on hit.",
         image: "https://trello.com/1/cards/67b32965d4aec03ba93fe899/attachments/697fc2bf365f140770993c2b/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202021446.png"
       },
@@ -1247,7 +1247,7 @@ const classMoves = {
         moveType: "Physical",
         category: "Attack",
         damage: 15,
-        scaling: "STR/75 + SPD/100 + END/120",
+        scaling: "STR/65 + SPD/100 + END/120",
         critDmgBonus: 50,
         effect: "Chance to apply Stun on hit. Deals 50% more damage when this attack lands a Critical Hit.",
         image: "https://trello.com/1/cards/67b32967bc63ebd05c7741a0/attachments/6980583f9e86cca46d02a0db/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202123616.png"
@@ -1276,7 +1276,7 @@ const classMoves = {
         moveType: "Magic",
         category: "Attack",
         damage: 12,
-        scaling: "STR/75 + SPD/100 + END/120",
+        scaling: "STR/65 + SPD/100 + END/120",
         effect: "Applies Stun when this attack lands a Critical Hit.",
         image: "https://trello.com/1/cards/67b32967bc63ebd05c7741a0/attachments/6980583bf4db5643df52821d/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202123541.png"
       }
@@ -1296,7 +1296,7 @@ const classMoves = {
         moveType: "Physical",
         category: "Attack",
         damage: "5.6x3",
-        scaling: "STR/75 + ARC/75",
+        scaling: "STR/65 + ARC/65",
         effect: "If the enemy is bleeding, perform an extra hit dealing 13.5 base damage with 7.5% lifesteal, applying 3 Bleeding to yourself and the enemy.",
         image: "https://trello.com/1/cards/67b3296a59bf4c7eaa7b6db5/attachments/69803c1cb4ed128cc6bec17d/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202105212.png"
       },
@@ -1525,9 +1525,9 @@ const classMoves = {
         cooldown: 4,
         moveType: "Holy",
         category: "Attack",
-        damage: 9,
+        damage: 10.5,
         scaling: "STR/65",
-        effect: "Raise your hammer, granting a vitality-scaled DR buff, then slam it down for an explosion with two aftershock hits. First hit applies 2T Vulnerable.\n\nHit 1: 9 base | STR/65\nHits 2–3: 3.6 base | STR/90 (Vulnerable from hit 1)"
+        effect: "Raise your hammer, granting a vitality-scaled DR buff, then slam it down for an explosion with two aftershock hits. First hit applies 2T Vulnerable.\n\nHit 1: 10.5 base | STR/65\nHits 2–3: 3.6 base | STR/90 (Vulnerable from hit 1)"
       },
       {
         slot: "2nd Learn",
@@ -1597,7 +1597,7 @@ const classMoves = {
         moveType: "Hex",
         category: "Attack",
         damage: 5,
-        scaling: "ARC/85",
+        scaling: "ARC/70",
         effect: "Every 10 Karma stacks provides an extra hit.\n\n0 Karma: consumes 1 stack\n10 Karma: consumes 3 stacks\n20+ Karma: consumes 5 stacks\n\nIf target has at least 1 Karma, base damage increases to 25.\n\nSingle Target | Melee | Blockable(?)",
         image: "https://trello.com/1/cards/69cf75bad02aad297b870fab/attachments/69e073ed92fddd9329400311/previews/69e073ee92fddd932940037d/download/image.webp"
       },
@@ -1636,7 +1636,7 @@ const classMoves = {
         moveType: "Hex",
         category: "Attack",
         damage: 10,
-        scaling: "ARC/90",
+        scaling: "ARC/65",
         effect: "Consistently grants 5 extra stacks of Karma on cast.\n\nSingle Target | Ranged | Blockable(?)",
         image: "https://trello.com/1/cards/69cf75bad02aad297b870fab/attachments/69d050bbe944ab660d005c81/previews/69d050bbe944ab660d005c99/download/image.webp"
       }

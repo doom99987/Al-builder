@@ -114,7 +114,7 @@
     ['Ages Pages',            'Gear',            'Drops from Withered Grove enemies.\n\nAlways grants +5 Crit Chance. Once per turn while in a Corruption Form, spending 50 Corrupt Power raises this to +35 Crit Chance for that attack.'],
     ['Blooming Eye',          'Gear',            'Drops from Withered Grove enemies.\n\nAlways grants +5 True Flat Damage. Once per turn while in a Corruption Form, spending 100 Corrupt Power raises this to +35 True Flat Damage for that attack.'],
     ['Crystalline Spike',     'Gear',            'Drops from Withered Grove enemies.\n\nAlways grants +1 Flat Damage. Once per turn while in a Corruption Form, spending 60 Corrupt Power raises this to +8 Flat Damage for that attack.'],
-    ['Shadow Gauntlets',      'Gear',            'Drops from Withered Grove enemies.\n\nAlways grants +3% Lifesteal. Once per turn while in a Corruption Form, spending 45 Corrupt Power raises this to +25% Lifesteal for that attack.'],
+    ['Shadow Gauntlets',      'Gear',            'Drops from Withered Grove enemies.\n\nAlways grants +1% Lifesteal. Once per turn while in a Corruption Form, spending 45 Corrupt Power raises this to +25% Lifesteal for that attack.'],
     ['Infected Skin',         'Gear',            'Drops from Withered Grove enemies.\n\nAlways grants +10 DR. Once per turn while in a Corruption Form, spending 50 Corrupt Power raises this to +165 DR for that attack.'],
     ['Lucky Horns',           'Gear',            'Drops from Withered Grove enemies.\n\nAlways grants +5% Damage. Once per turn while in a Corruption Form, spending 50 Corrupt Power raises this to +45% Damage for that attack.'],
     /* Withered Grove gears. The changelog's stat table lists these without a
@@ -375,7 +375,7 @@
     ['Arkhaia',                      'Boss', 'The boss of the <button class="enc-desc-link" data-enc-nav="Temple of Norn">Temple of Norn</button>. Available in the Cult of Thanasius at rank 20. This enemy can block attacks.\n\nNote: Starting the fight with a Celestial Emblem equipped allows Arkhaia to summon a Sentient Darkness for 3 turns (see Malfeasance).'],
     ["Metrom's Vessel",              'Boss', "A vessel containing Metrom's immense power. One of the game's strongest raid bosses. This enemy can block and dodge attacks."],
     ['Shadeblade',                   'Boss', 'A shade warrior wielding twin dark blades. A swift and dangerous mini boss.'],
-    ['Handaconda',                   'Boss', 'A colossal serpentine raid boss. Resistant to physical, holy, and arcane damage. Vulnerable to fire.'],
+    ['Handaconda',                   'Boss', 'A colossal serpentine raid boss. Resistant to physical, holy, and arcane damage. Vulnerable to fire. Only applies Soulless when corrupted.'],
     ['Slime King',                   'Mini Boss', 'The Mini Boss of <button class="enc-desc-link" data-enc-nav="The Crossing">The Crossing</button>. This enemy can dodge attacks.'],
     ['Carnis',                       'Mini Boss', 'The Mini Boss of <button class="enc-desc-link" data-enc-nav="Deeproot Canopy">Deeproot Canopy</button>.'],
 
@@ -425,7 +425,7 @@
     /* ── SCROLLS ─────────────────────────────────────────────────────── */
     ['Lights Out',        'Scroll', 'Class restriction: None.\n\nCost: 1 NRG · Cooldown: 5\nType: Holy · Buff\n\nApplies 3 Blinded and 1 Stunned to all enemies. Has a chance to backfire and apply to yourself instead.'],
     ['Bulk Up',           'Scroll', 'Class restriction: None.\n\nCost: 1 NRG · Cooldown: 6\nType: Physical · Buff\n\nIncreases damage by 20% and decreases the user\'s own defense by 20%. Defense decrease is multiplicative (2 stacks = 44% more dmg taken, 3 stacks = 72%).'],
-    ['Immolation',        'Scroll', 'Class restriction: None.\n\nCost: 2 NRG · Cooldown: ∞\nType: Fire · Buff\n\nGain a 10% damage buff (defense buff is bugged). Take 0.1 damage per turn, increasing by 0.1 each turn. Cannot kill you; leaves you at 0.1 HP.'],
+    ['Immolation',        'Scroll', 'Class restriction: None.\n\nCost: 2 NRG · Cooldown: ∞\nType: Fire · Buff\n\nGain 1 Heat at the start of your turn, up to 5. Each Heat gives +5% damage but makes you take 0.5% of your max HP as damage. While Immolation is active, attacks that hit you take 40% of their base damage back and give the attacker 2 Burning.'],
     ['Steel Body',        'Scroll', 'Class restriction: None.\n\nCost: 2 NRG · Cooldown: 8\nType: Physical · Buff · Duration: 1\n\nDecrease all incoming damage by 80%. Does not work on boss ultimates.'],
     ['Self Cure',         'Scroll', 'Class restriction: None.\n\nCost: 2 NRG · Cooldown: 7\nType: Holy · Buff\n\nTake ~5% of your max HP as damage and remove all status effects applied to you (only one stack of Inferno/Plague removed).'],
     ['Lesser Absorb',     'Scroll', 'Class restriction: Thief, Warrior, Slayer.\n\nCost: 1 NRG · Cooldown: 9\nType: Magic · Buff · Duration: 2\n\nPlaces an orb over an ally, redirecting 5% of the damage they take towards you. Cannot be used on yourself.'],
@@ -1591,7 +1591,7 @@
         { name: 'Pulverize',       type: 'Active', cost: 0, cooldown: 0,  moveType: 'Physical',
           category: 'Single Hit · AOE',
           condition: '',
-          effect: 'Deals 10% of target\'s max HP as damage. Applies 1 Soulless (applies even outside of Corrupted).' },
+          effect: 'Deals 10% of target\'s max HP as damage. Applies 1 Soulless, only while corrupted (it also applied outside Corrupted before the 2026-11-24 patch).' },
         { name: 'Parting Dunes',   type: 'Active', cost: 0, cooldown: 2,  moveType: 'Physical',
           category: 'Single Hit · AOE',
           condition: '',
@@ -2282,7 +2282,7 @@
         { name: 'Tier 3 — Edo',      type: 'Active', cost: 1, cooldown: 8, moveType: 'Magic', duration: 5,
           effect: 'Requires at least 5 stars active. Consumes 5+ stars to grant everyone on your team a random positive effect.\n\nPossible effects: cleanse, heal, speed boost, defense buff, or increased enchant proc chance.' },
         { name: 'Tier 5 — Utor',     type: 'Active', cost: 1, cooldown: 7, moveType: 'Magic',
-          effect: 'Consumes 2–4 of your stars to restore HP and energy.\n\n• 2 stars → 20% max HP restored\n• 3 stars → 33% max HP restored\n• 4 stars → 40% max HP restored + 2 energy\n\nAffected by both Incoming and Outgoing heal stats.' },
+          effect: 'Consumes 2–4 of your stars to restore HP and energy.\n\n• 2 stars → 5% max HP restored\n• 3 stars → 10% max HP restored\n• 4 stars → 15% max HP restored + 2 energy\n\nAffected by both Incoming and Outgoing heal stats.' },
       ],
     },
   };
@@ -2369,7 +2369,7 @@
       learns: [
         { level: 0,  type: 'Active',  name: 'Bless',            quote: '', cost: 1, cooldown: 5, moveType: 'Holy', category: 'Support', scaling: 'Unknown', effect: 'Clears basic debuffs (Burn, Vulnerable, and others) from a target. Heals them for 2% per type of debuff cleansed.' },
         { level: 5,  type: 'Passive', name: 'Supporting Light', quote: '', effect: 'After buffing a target, recover some HP and gain a boost to Damage Reduction for 2 turns.' },
-        { level: 10, type: 'Active',  name: 'Holy Light',       quote: '', cost: 2, cooldown: 5, moveType: 'Holy', category: 'Support', scaling: 'END/100', effect: 'Grants the target a 5% DR buff and 0.5% HP regen for 4 turns. Also applies a 20 HP shield (scales with Endurance). Dodging an attack still reduces the shield.' },
+        { level: 10, type: 'Active',  name: 'Holy Light',       quote: '', cost: 2, cooldown: 5, moveType: 'Holy', category: 'Support', scaling: 'END/10', effect: 'Grants the target a 5% DR buff and regen for 4 turns, and a shield. No longer scales with % of max HP; it scales with Endurance at END/10. Dodging an attack still reduces the shield.' },
         { level: 15, type: 'Passive', name: 'Spreading Grace',  quote: '', effect: 'Meditating also gives one other party member +1 energy. Getting hit during your meditation creates a burst of healing for your team.' },
         { level: 20, type: 'Passive', name: 'Consecration',     quote: '', effect: 'Grants the ability to teleport to and host fights against Seraphon.' },
       ],
