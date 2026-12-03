@@ -640,6 +640,51 @@ const raceMoves = {
     ]
   },
 
+  // Fulgora (1%), added 2026-12-03 from the owner's text. Stella's Brand's
+  // element is "?" in the source, so it carries no moveType.
+  "Fulgora (1%)": {
+    innatePassives: [
+      {
+        level: 1,
+        name: "Spatial Attunement",
+        description: "Your Star Core takes the element closest to your soul color. Moves of your core's element deal 15% more damage. Using a move of another element switches your core to it. You take 10% more damage from elements other than your core."
+      },
+      {
+        level: 1,
+        name: "Star Core Resonance",
+        description: "Using a move of your core's element grants a Polar Star (max 5). Switching cores costs 1 Polar Star. Moves of your core's element ignore 10% of the target's resistance to that element (up to 20% against enemies that resist it)."
+      }
+    ],
+    learns: [
+      {
+        slot: "1st Learn",
+        level: 20,
+        type: "Active",
+        name: "Stella's Brand",
+        quote: "Lock your Star Core and consume every Polar Star to brand a Star Field beneath you.",
+        cost: 2,
+        cooldown: 12,
+        category: "Attack",
+        duration: 3,
+        damage: 4,
+        scaling: "STR/60 + ARC/60",
+        effect: "Attack / Heal | Element not stated | Proc coefficient 1 (?).\n\nLock your Star Core and consume every Polar Star to brand a Star Field beneath you for 3 turns. While it lasts, you take 15% more damage from every affinity and lose 5% max HP each turn (none under 10% HP).\n\n• 1-3 Polar Stars: the field bursts every turn, hitting all enemies (STR/60, ARC/60) once per star.\n• 4-5 Polar Stars: the field inverts, dealing nothing and healing you instead."
+      },
+      {
+        slot: "2nd Learn",
+        level: 35,
+        type: "Active",
+        name: "Essence Evocation",
+        quote: "Lose your Star Core affinity to unleash an effect based on your core's element.",
+        cost: 2,
+        cooldown: 12,
+        category: "Buff",
+        duration: 3,
+        effect: "Type: your core's element | Proc coefficient 1.\n\nLose your Star Core affinity and lock Spatial Attunement and Star Core Resonance for 3 turns, unleashing an effect based on your core's element. Effects that reach more than one enemy are 33% weaker. Timed effects last 3 turns.\n\n• Physical: you and allies gain 10% crit rate.\n• Arcane: gain 3 NRG, allies gain 2.\n• Fire: detonate Burning without consuming it.\n• Ice: each Cold stack lowers enemy DR by 1%, up to 10%.\n• Nature: allies gain +2 regen and 1.2x incoming healing.\n• Poison: deal 50% of the target's Poison as damage and consume 5% of it.\n• Holy: the next enemy attack that lands heals you for 10% max HP and cleanses 2 debuffs.\n• Dark: +7.5% Multi per NRG left over.\n• Hex: apply 10 random Crippled, Weakened or Vulnerable.\n• Corruption: take 2.5% max HP true damage per turn, gain 15 Corrupt Energy and 30 Corrupt Power per turn, and Corrupt Energy decays 20% slower."
+      }
+    ]
+  },
+
   // ── OBSCURE RACES ─────────────────────────────────────────────────────────
   "Lentum (Ob)": {
     innatePassives: [

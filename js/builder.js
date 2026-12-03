@@ -31,7 +31,9 @@ const races = {
   "Arborivia (3%)": {str: 1, arc: 3, end: 2, lck: 3, spd: 1},
   "Calvariae (3%)": {str: 2, arc: 1, end: 4, lck: 2, spd: 1},
   // Owner, 2026-10-18 (Halloween update): obtainable; base stats from the owner.
-  "Pumpulp (Ob)": {str: 1, arc: 4, end: 4, lck: 1, spd: 2}
+  "Pumpulp (Ob)": {str: 1, arc: 4, end: 4, lck: 1, spd: 2},
+  // Owner, 2026-12-03: new 1% race. Appended last, like every race above.
+  "Fulgora (1%)": {str: 5, arc: 5, end: 1, lck: 1, spd: 2}
 };
 
 let raceBase = { str: 0, arc: 0, end: 0, lck: 0, spd: 0 };
@@ -4246,7 +4248,7 @@ const classes = {
   "Wizard":["Elementalist (Or)", "Hexer (N)", "Necromancer (Ch)"],
   "Martial Artist":["Monk (Or)", "Brawler (N)", "Darkwraith (Ch)"],
   "Slayer":["Saint (Or)", "Lancer (N)", "Impaler (Ch)"],
-  "Marauder":["Lionheart (N)"],
+  "Marauder":["Lionheart (N)", "Apostate (Ch)"],
   "Sentry":["Citadel (Or)", "Arbiter (N)"]
 };
 
@@ -4264,7 +4266,7 @@ const CLASS_GOLD_COST = {
   "Blade Dancer (N)": 3750, "Brawler (N)": 3750,
   "Lionheart (N)": 6250, "Arbiter (N)": 6250,
   "Assassin (Ch)": 2000, "Berserker (Ch)": 2000, "Necromancer (Ch)": 2000,
-  "Darkwraith (Ch)": 2000, "Impaler (Ch)": 2400,
+  "Darkwraith (Ch)": 2000, "Impaler (Ch)": 2400, "Apostate (Ch)": 3125,
   "Bard": 1200,
   "Beastmaster": 750,
   "Alchemist": 800,
@@ -4388,6 +4390,11 @@ let vydeerCritStacks = 0; // 0-10: Vydeer Crit Buildup turns (1.5% crit per turn
 let vydeerSenseConsumed = 1; // 1-10: Sense consumed by Vydeer's Soul Reversal (+10% dmg per Sense, party-wide until your next turn)
 let vydeerSenseHeld = 1;     // 1-10: Sense you hold (+7.5% dmg per Sense, 2026-11-24)
 let immolationHeat = 1;      // 1-5: Immolation Heat (+5% dmg per Heat, 2026-11-24 rework)
+// Fulgora: the element its Star Core holds. Spatial Attunement's +15% reaches
+// only moves of that (effective) element.
+const FULGORA_CORES = ["Physical", "Magic", "Fire", "Ice", "Nature", "Poison", "Holy", "Dark", "Hex"];
+let fulgoraCore = "Physical";
+let apostateStacks = 0;      // 0+: Apostate Resonance or Bloodied on you (Expurgation +2 base each)
 let castAmplifyStacks = 1; // 1-4 (or 1-5 if Corvolus): Cast Amplify stacks (+20% each, added together)
 const statusEffectsActive = { vulnerable: false, hexed: false, sundered: false, fractured: false, poisoned: false, overheat: false };
 const teamBuffsActive = { mg: false, rallying: false, lesserEmp: false, castAmplify: false, blizzard: false, arcaneRitual: false, surprisePkg: false };
@@ -5201,6 +5208,12 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
     detail.style.display = "block"; rowEl.classList.add("dc-row-open"); return;
   }
 
+  // Expurgation (Apostate): +2 base per Resonance or Bloodied on you. Set here,
+  // ahead of the no-scaling branch, because its scaling is not published yet.
+  if (m.name === "Expurgation" && superPicker.value === "Apostate (Ch)") {
+    baseDmgNum += 2 * apostateStacks;
+  }
+
   if (!scalings) {
     const effectiveMoveType = _out.effectiveMoveType;
     const totalMult         = _out.total;
@@ -5781,6 +5794,17 @@ function collectDmgBonusPassives() {
     }
   }
 
+  // Fulgora Spatial Attunement — manually added: +15% only for moves of the
+  // Star Core's element, which the row's own picker sets (DMG_AFFINITY_GATES
+  // cannot hold a choice). Star Core Resonance's resistance ignore is not modelled.
+  if (raceName === "Fulgora (1%)") {
+    const saKey = "passive:Spatial Attunement";
+    if (!seen.has(saKey)) {
+      seen.add(saKey);
+      rawEntries.push({ key: saKey, name: "Spatial Attunement", bonus: 15, kind: "passive", desc: "Moves of your Star Core's element deal 15% more damage. Pick the core's element below." });
+    }
+  }
+
   // Gold Rush (Veneri (6%)) — manually added (per-gold scaling, bypasses parseDmgBonus)
   if (raceName === "Veneri (6%)") {
     const grKey = "passive:Gold Rush";
@@ -5832,6 +5856,15 @@ function collectDmgBonusPassives() {
     if (!seen.has(ltKey)) {
       seen.add(ltKey);
       rawEntries.push({ key: ltKey, name: "Looter", bonus: 0, kind: "mastery", desc: `+${(looterStacks * 15.75).toFixed(2)}% LCK and +${looterStacks * 20}% SPD per kill stack (permanent for battle).` });
+    }
+  }
+
+  // Apostate (Ch) — Resonance / Bloodied on you, for Expurgation (+2 base per stack)
+  if (superClass === "Apostate (Ch)") {
+    const asKey = "passive:Resonance";
+    if (!seen.has(asKey)) {
+      seen.add(asKey);
+      rawEntries.push({ key: asKey, name: "Resonance", bonus: 0, kind: "passive", desc: "Resonance or Bloodied stacks on you. Expurgation hits for +2 base damage per stack." });
     }
   }
 
@@ -6125,6 +6158,8 @@ function dmgRowPct(p, moveType = null, energyAfter = null) {
   if (p.name === "Soul Reversal")         return 10 * vydeerSenseConsumed;
   if (p.name === "Sense Stacks")          return 7.5 * vydeerSenseHeld;
   if (p.name === "Immolation")            return 5 * immolationHeat;
+  if (p.name === "Spatial Attunement")    return (!moveType || moveType === fulgoraCore) ? 15 : null;
+  if (p.name === "Resonance")             return 0; // a counter for Expurgation, not a damage buff
   if (p.name === "Unending Flow")         return 5 * unendingFlowStacks;
   if (p.name === "Rending Barrage")       return 2.5 * rendingBarrageStacks;
   if (p.name === "Demonic Presence")      return 5 * demonicPresenceStacks;
@@ -6478,6 +6513,21 @@ function changeVydeerSenseHeld(delta) {
 // Immolation after the 2026-11-24 rework: +5% damage per Heat, up to 5 Heat.
 function changeImmolationHeat(delta) {
   immolationHeat = Math.min(5, Math.max(1, immolationHeat + delta));
+  renderDmgBonusSection(); recalcOpenDetails();
+}
+
+// Fulgora: step the Star Core through FULGORA_CORES.
+function changeFulgoraCore(delta) {
+  const n = FULGORA_CORES.length;
+  const i = FULGORA_CORES.indexOf(fulgoraCore);
+  fulgoraCore = FULGORA_CORES[((i < 0 ? 0 : i) + delta + n) % n];
+  renderDmgBonusSection(); recalcOpenDetails();
+}
+
+// Apostate: Resonance caps at 5 outside Paroxysm, Bloodied has no stated cap;
+// 30 is a UI limit.
+function changeApostateStacks(delta) {
+  apostateStacks = Math.min(30, Math.max(0, apostateStacks + delta));
   renderDmgBonusSection(); recalcOpenDetails();
 }
 
@@ -7160,6 +7210,8 @@ function renderDmgBonusSection() {
     const isSoulReversal      = p.name === "Soul Reversal";
     const isSenseStacks       = p.name === "Sense Stacks";
     const isImmolation        = p.name === "Immolation";
+    const isSpatialAttune     = p.name === "Spatial Attunement";
+    const isApostateStacks    = p.name === "Resonance";
     const isCrusher         = p.name === "Crusher";
     const isFlamingOverdrive  = p.name === "Flaming Overdrive";
     const isRamiIdol          = p.name === "Ramizcan Idol";
@@ -7199,6 +7251,8 @@ function renderDmgBonusSection() {
     const displayBonusStr = isLooter           ? `+${(looterStacks * 15.75).toFixed(2)}% LCK · +${looterStacks * 20}% SPD`
                          : isCoagNail         ? `+${(coagNailStacks * 1.5).toFixed(1)} stats`
                          : isKarmaStacks      ? `${karmaStacks} stacks`
+                         : isApostateStacks   ? `${apostateStacks} stacks`
+                         : isSpatialAttune    ? `${_pctStr(_rowPct)}${_note('[' + fulgoraCore + ']')}`
                          : isVydeerCritBuildup ? `+${(vydeerCritStacks * 1.5).toFixed(1)}% Crit`
                          : isShadowFormRow    ? `×${_sfFactor.toFixed(2)}${_note('multiplies')}`
                          : isWitchBroom       ? `+33% Crit`
@@ -7383,6 +7437,26 @@ function renderDmgBonusSection() {
           <button class="dc-energy-btn" onclick="changeVydeerSenseHeld(-1)">−</button>
           <span class="dc-energy-val">${vydeerSenseHeld}</span>
           <button class="dc-energy-btn" onclick="changeVydeerSenseHeld(1)">+</button>
+        </div>
+      </div>`;
+    }
+    if (isSpatialAttune) {
+      html += `<div class="dc-energy-section" style="margin:4px 0 6px 0">
+        <span class="dc-energy-label">Star Core element</span>
+        <div class="dc-energy-counter">
+          <button class="dc-energy-btn" onclick="changeFulgoraCore(-1)">‹</button>
+          <span class="dc-energy-val">${fulgoraCore}</span>
+          <button class="dc-energy-btn" onclick="changeFulgoraCore(1)">›</button>
+        </div>
+      </div>`;
+    }
+    if (isApostateStacks) {
+      html += `<div class="dc-energy-section" style="margin:4px 0 6px 0">
+        <span class="dc-energy-label">Resonance / Bloodied on you <span style="color:#aaa;font-size:11px">(Expurgation: base ${5 + 2 * apostateStacks})</span></span>
+        <div class="dc-energy-counter">
+          <button class="dc-energy-btn" onclick="changeApostateStacks(-1)">−</button>
+          <span class="dc-energy-val">${apostateStacks}</span>
+          <button class="dc-energy-btn" onclick="changeApostateStacks(1)">+</button>
         </div>
       </div>`;
     }
@@ -9080,6 +9154,35 @@ const masteryClassData = {
       rm1: { name: "The Bell Tolls",              desc: "When you activate Karma, it lasts an additional 2 turns." },
       rm2: { name: "Pronouncement Proficiency",   desc: "Decrease this move's CD by 1 for every 5 stacks of Karma on the target." },
     }
+  },
+  // Apostate (Ch), 2026-12-03: Speed start, Luck left, Endurance middle, Strength right.
+  "Apostate (Ch)": {
+    branches: { red: "Luck", green: "Endurance", blue: "Strength" },
+    branchStats: { shared: "spd", red: "lck", green: "end", blue: "str" },
+    nodes: {
+      s1:  { name: "Speed Node" }, s2:  { name: "Speed Node" },
+      s3:  { name: "Speed Node" }, s4:  { name: "Speed Node" },
+      l1:  { name: "Luck Node" }, l2:  { name: "Luck Node" },
+      l3:  { name: "Luck Node" }, l4:  { name: "Luck Node" },
+      l5:  { name: "Luck Node" }, l6:  { name: "Luck Node" },
+      l7:  { name: "Luck Node" }, l8:  { name: "Luck Node" },
+      l9:  { name: "Luck Node" },
+      lm1: { name: "Bloodless Body",              desc: "Whenever you cast an attack, lose 5% of your max HP and give your team and yourself 2% of your max HP as regen for their next turn. This self-damage is not lethal and can trigger Imminence." },
+      lm2: { name: "Tri-Reverberation Proficiency", desc: "The first hit now also grants you 1 Resonance. When you swap forms, lower this move's cooldown by 1." },
+      c1:  { name: "Endurance Node" }, c2a: { name: "Endurance Node" },
+      c2b: { name: "Endurance Node" }, c3a: { name: "Endurance Node" },
+      c4:  { name: "Endurance Node" }, c5a: { name: "Endurance Node" },
+      c5b: { name: "Endurance Node" },
+      cm1: { name: "Occultism",                   desc: "Every 2nd consecutive turn you attack, gain 1 Resonance." },
+      cm2: { name: "Expurgation Proficiency",     desc: "After use, grants you and all allies 1 Resonance. In Paroxysm it is 1 Bloodied instead." },
+      r1:  { name: "Strength Node" }, r2:  { name: "Strength Node" },
+      r3:  { name: "Strength Node" }, r4:  { name: "Strength Node" },
+      r5:  { name: "Strength Node" }, r6:  { name: "Strength Node" },
+      r7:  { name: "Strength Node" }, r8:  { name: "Strength Node" },
+      r9:  { name: "Strength Node" },
+      rm1: { name: "Restless Soul",               desc: "Resonance you gain while in Paroxysm becomes Bloodied. At most 3 Bloodied per Paroxysm can come from this passive." },
+      rm2: { name: "Onslaught Proficiency",       desc: "Lowers Onslaught's cost by 1 NRG. For the next 3 turns after using it, you do not lose Bloodied or Resonance." },
+    }
   }
 };
 
@@ -10405,6 +10508,8 @@ function loadBuildState(state) {
   sinisterGazeDebuffs = 0;
   vydeerSenseHeld = 1;
   immolationHeat = 1;
+  fulgoraCore = "Physical";
+  apostateStacks = 0;
   overcoreActive = false;
   overheatStacks = 1;
   crusherStacks = 1;
@@ -10570,7 +10675,7 @@ if (shareBuildBtn) {
 
 function _cmpCombatSave() {
   return {
-    v: { energyCount, playerHpPct, absRadTurn, bulkUpStacks, verdantArcherStacks, poisedSlayerStacks, swiftFighterStacks, runicShieldStacks, bloodlustStacks, bloodlustRage, enhancedBloodlustStacks, looterStacks, hourglassStacks, boreasStacks, vydeerCritStacks, vydeerSenseConsumed, unendingFlowStacks, rendingBarrageStacks, demonicPresenceStacks, ramiIdolStacks, vaingLocketTurn, sinisterGazeDebuffs, vydeerSenseHeld, immolationHeat, overcoreActive, overheatStacks, crusherStacks, oppressionCount, shatteringDebuffCount, reversingDebuffCount, karmaStacks, crystalStarStacks, frozenDiademColdActive, frozenDiademIceActive, tearBloodCrystalActive, flamingOverdriveStacks, selectedBoss, bossCorrupted, notchSpent, notchCap, condemnedPct, lightForceAmt, lightForceRatio, luckyHornsSpend, bloomingEyeSpend, stealthStrikeInvisible, crystallineSpikeSpend, castAmplifyStacks, darkCoreCount, enchantReaperEnemyHp, ivoryNrgStacks, midasLckStacks, lifesongStacks, ghoststeelStacks, hauntedStacks, coagNailStacks, ssbProcChance, vasticLckProcActive, vasticProcCount, vasticLckProcs, goldRushGold, candyRegenPct, hauntedClothBlind, curseConsumeCount },
+    v: { energyCount, playerHpPct, absRadTurn, bulkUpStacks, verdantArcherStacks, poisedSlayerStacks, swiftFighterStacks, runicShieldStacks, bloodlustStacks, bloodlustRage, enhancedBloodlustStacks, looterStacks, hourglassStacks, boreasStacks, vydeerCritStacks, vydeerSenseConsumed, unendingFlowStacks, rendingBarrageStacks, demonicPresenceStacks, ramiIdolStacks, vaingLocketTurn, sinisterGazeDebuffs, vydeerSenseHeld, immolationHeat, fulgoraCore, apostateStacks, overcoreActive, overheatStacks, crusherStacks, oppressionCount, shatteringDebuffCount, reversingDebuffCount, karmaStacks, crystalStarStacks, frozenDiademColdActive, frozenDiademIceActive, tearBloodCrystalActive, flamingOverdriveStacks, selectedBoss, bossCorrupted, notchSpent, notchCap, condemnedPct, lightForceAmt, lightForceRatio, luckyHornsSpend, bloomingEyeSpend, stealthStrikeInvisible, crystallineSpikeSpend, castAmplifyStacks, darkCoreCount, enchantReaperEnemyHp, ivoryNrgStacks, midasLckStacks, lifesongStacks, ghoststeelStacks, hauntedStacks, coagNailStacks, ssbProcChance, vasticLckProcActive, vasticProcCount, vasticLckProcs, goldRushGold, candyRegenPct, hauntedClothBlind, curseConsumeCount },
     o: { statusEffectsActive: Object.assign({}, statusEffectsActive),
          healCursedActive: Object.assign({}, healCursedActive),
          statBuffsActive: Object.assign({}, statBuffsActive),
@@ -10613,6 +10718,8 @@ function _cmpCombatRestore(s) {
   sinisterGazeDebuffs = s.v.sinisterGazeDebuffs ?? 0;
   vydeerSenseHeld = s.v.vydeerSenseHeld ?? 1;
   immolationHeat = s.v.immolationHeat ?? 1;
+  fulgoraCore = s.v.fulgoraCore ?? "Physical";
+  apostateStacks = s.v.apostateStacks ?? 0;
   overcoreActive = s.v.overcoreActive;
   overheatStacks = s.v.overheatStacks;
   crusherStacks = s.v.crusherStacks;

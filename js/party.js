@@ -89,7 +89,7 @@
     '─ Neutral ─',
     'Rogue (N)', 'Blade Dancer (N)', 'Hexer (N)', 'Brawler (N)', 'Lancer (N)', 'Arbiter (N)', 'Lionheart (N)',
     '─ Chaotic ─',
-    'Assassin (Ch)', 'Berserker (Ch)', 'Necromancer (Ch)', 'Darkwraith (Ch)', 'Impaler (Ch)'
+    'Assassin (Ch)', 'Berserker (Ch)', 'Necromancer (Ch)', 'Darkwraith (Ch)', 'Impaler (Ch)', 'Apostate (Ch)'
   ];
   const IS_DIVIDER = c => c.startsWith('─');
 

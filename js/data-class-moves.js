@@ -10,7 +10,7 @@
 //   Wizard    → Elementalist (Or), Hexer (N), Necromancer (Ch)
 //   Martial Artist → Monk (Or), Brawler (N), Darkwraith (Ch)
 //   Slayer    → Saint (Or), Lancer (N), Impaler (Ch)
-//   Marauder  → Lionheart (N)
+//   Marauder  → Lionheart (N), Apostate (Ch)
 //   Sentry    → Citadel (Or), Arbiter (N)
 //   Sub-classes: Bard, Beastmaster, Alchemist, Blacksmith, Miner
 const classMoves = {
@@ -1461,6 +1461,69 @@ const classMoves = {
         duration: 2,
         effect: "All HP damage received is delayed until the end of the duration, then you regenerate 25% HP over 4 turns.\n\nIf the stored damage would be fatal at any point during the skill's duration, Benumb ends early applying the damage — but does not directly kill you (acts as a mulligan for one hit). Does not prevent shield HP from taking damage. Regen may be bugged.",
         image: "https://trello.com/1/cards/69cf75b991772964bba6ce25/attachments/69d04e931d3ddb584fa3493f/previews/69d04e941d3ddb584fa3496f/download/image.webp"
+      }
+    ]
+  },
+  // Apostate (Ch), added 2026-12-03 from the owner's text. No move's scaling
+  // has been published yet ("???"), so none carries one.
+  "Apostate (Ch)": {
+    innatePassives: [],
+    learns: [
+      {
+        slot: "1st Learn",
+        level: 15,
+        type: "Passive",
+        name: "Imminence",
+        quote: "Every turn gain 1 Resonance. Taking non-DoT damage also grants 1 Resonance, once before your next turn. Each Resonance grants 1% MaxHP regen. Without Paroxysm you hold at most 5.",
+        effect: "Gain 1 Resonance at the start of every turn, and 1 more the first time you take non-DoT damage before your next turn. Each Resonance grants 1% of max HP as regen. You hold at most 5 Resonance unless you are in Paroxysm."
+      },
+      {
+        slot: "2nd Learn",
+        level: 17,
+        type: "Active",
+        name: "Tri-Reverberation",
+        quote: "Curse your axe with an unidentifiable force and throw darkened red slashes at the opponent 3 times. The last hit erupts on the target, granting you 1 Resonance.",
+        cost: 2,
+        cooldown: 4,
+        moveType: "Hex",
+        category: "Attack",
+        damage: "4x3",
+        effect: "Throw 3 slashes at the target; the last one erupts and grants you 1 Resonance. Scaling is not stated yet."
+      },
+      {
+        slot: "3rd Learn",
+        level: 19,
+        type: "Passive",
+        name: "Paroxysm",
+        quote: "At 6+ Resonance on start, transform: all Resonance on you and your allies becomes Bloodied (3% lifesteal per stack), and allies gain bonus Bloodied equal to half your stacks.",
+        effect: "If you start your turn with 6 or more Resonance, you transform: all Resonance on you and your allies becomes Bloodied (3% lifesteal per stack), and allies gain bonus Bloodied equal to half your stacks. You lose 2.5% max HP per turn, increasing by 2.5% each turn, until your Bloodied runs out. Non-lethal. Allied Apostates are not converted."
+      },
+      {
+        slot: "4th Learn",
+        level: 21,
+        type: "Active",
+        name: "Onslaught",
+        quote: "Strike the opponent, followed by a cleave that pierces through them.",
+        cost: 2,
+        cooldown: 5,
+        moveType: "Physical",
+        category: "Attack",
+        duration: 4,
+        damage: 20,
+        effect: "Strike the target, then cleave through them. Grants 10% lifesteal for 4 turns, ending early if you change forms. Scaling is not stated yet."
+      },
+      {
+        slot: "5th Learn",
+        level: 23,
+        type: "Active",
+        name: "Expurgation",
+        quote: "Slam your axe into the ground, exploding outwards and hitting every enemy.",
+        cost: 1,
+        cooldown: 2,
+        moveType: "Hex",
+        category: "Attack",
+        damage: 5,
+        effect: "Hits every enemy for +2 base damage per stack of Resonance or Bloodied on you. Consumes half your Resonance to share it with your team, or half your Bloodied to heal your team for 5% of the damage dealt per Bloodied consumed. Unaffected by cooldown reduction. Scaling is not stated yet."
       }
     ]
   },

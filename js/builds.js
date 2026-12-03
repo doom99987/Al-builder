@@ -23,7 +23,7 @@
     'Elementalist (Or)', 'Hexer (N)', 'Necromancer (Ch)',
     'Monk (Or)', 'Brawler (N)', 'Darkwraith (Ch)',
     'Saint (Or)', 'Lancer (N)', 'Impaler (Ch)',
-    'Lionheart (N)', 'Citadel (Or)', 'Arbiter (N)'
+    'Lionheart (N)', 'Apostate (Ch)', 'Citadel (Or)', 'Arbiter (N)'
   ];
   function _supPath(sup) {
     const m = /\((Or|N|Ch)\)\s*$/.exec(sup || '');
