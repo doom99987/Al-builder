@@ -7597,6 +7597,8 @@ const additiveSite = (() => {
     'milestoneDmgLabel', 'getMoveInnateTerms', 'getDmgMulti', 'dmgMultiFactor', 'getOutsideDmgMult',
     'buildBonusTag', 'getStatusMultiplier', 'bloodlustPct', 'getEnergyBonusPct', 'dcEnergyAfter',
     'getEffectiveMoveType', 'parseDmgBonus', 'collectDmgBonusPassives',
+    // equipped weapons and gear at their Unique Tiers (builder.js § UNIQUE TIERS)
+    'hasUniqueTiers', 'uniqueTierOf', 'movesAtUniqueTier', 'equippedWeaponMoves', 'equippedGearMoveList',
     // the working
     'toggleDmgDetail', 'parseScaling', 'getCritDmgMultEffective', 'getCorruptionCritBonus', 'getOvercritInfo',
     'buildOvercritLines', 'draugaCritHealLine', 'buildLifestealHealLines', 'buildLifestealExpectedLine',
@@ -7604,7 +7606,7 @@ const additiveSite = (() => {
     'moveAppliesStatusEffect', 'selfDestructBase', 'renderSelfDestruct',
   ];
   const CONSTS = ['COREALLOY_PCT_PER_ENERGY', 'MILESTONE_DMG_PCT', 'DMG_TAG_MAX_TERMS', 'MG_SCROLL_KEY',
-                  'DMG_AFFINITY_GATES', 'MASTERY_ADDS_TO_BASE', 'STAT_LABEL_MAP', 'BOSS_DATA'];
+                  'DMG_AFFINITY_GATES', 'MASTERY_ADDS_TO_BASE', 'STAT_LABEL_MAP', 'BOSS_DATA', 'UNIQUE_TIER_MAX'];
   const from = src.indexOf('let dmgCalcMoveList = [];');
   const to = src.indexOf('// Entries in BOSS_DATA that belong');
   ok(from !== -1 && to > from, 'the DMG calc state block moved');
@@ -7612,6 +7614,9 @@ const additiveSite = (() => {
     src.slice(from, to),
     'let flamingOverdriveStacks = 0, vasticProcCount = 1;',
     'let dmgBonusPassives = []; const dmgBonusActive = {};',
+    // Slots with no Unique Tier set read as fully upgraded.
+    'const _gearSlotIds = ["gear-1","gear-2","gear-3","gear-4"], _weaponSlotIds = ["weapon-main","weapon-offhand"];',
+    'const gearInstances = _gearSlotIds.map(() => ({})), weaponInstances = _weaponSlotIds.map(() => ({}));',
     ...CONSTS.map(constDecl),
     fn('isSummonMove', renderer),
     ...FNS.map(n => fn(n)),
