@@ -674,6 +674,7 @@ function makeGearInstance(cfg) {
     shape: 0,                                   // index into GEAR_TIER_SHAPES[tier]
     stats: new Array(MAX_SHAPE_LEN).fill(""),   // which stat takes each shape value
     traits: new Array(c.slots).fill(null),
+    ut:    null,                                // Unique Tier (§ UNIQUE TIERS); null = max
   };
 }
 
@@ -762,6 +763,66 @@ function specForGearName(name) {
   return gearHasTiers(name) ? SPEC_GEAR : SPEC_GEAR_FIXED;
 }
 
+// § UNIQUE TIERS
+// Some items unlock their effects in steps - U0, U1, ... - as the player
+// completes the item's challenges (the Timelocked weapons, the Shade Gears).
+// Like a gear tier, it belongs to a player's copy, so it lives on the slot's
+// instance as `ut` and travels in share links; unset means fully upgraded.
+// An item's passive text marks each tier's effect with a "U<n>:" paragraph,
+// and an Active carrying `unlockU` appears only from that tier, so the tier
+// decides the text shown, the DMG calc rows parsed from it, and the moves.
+// Listed by name, literally: weaponMoves and gearMoves are declared far below,
+// and this table is read before they exist.
+const UNIQUE_TIER_MAX = {
+  "Timelocked Steel": 3, "Timelocked Sanctuary": 3, "Timelocked Fragment": 3, "Timelocked Crater": 3,
+  "Timelocked Sky": 3,   "Timelocked Moon": 3,      "Timelocked Epoch": 3,    "Timelocked Monolith": 3,
+  "Broken Compass": 2, "Dark Diary": 2, "Nameless King's Coffin": 2, "Soul Collector": 2,
+};
+const UNIQUE_TIER_BITS = 3;   // share link: 0 = unset (fully upgraded), else U+1
+
+function hasUniqueTiers(name) { return !!name && UNIQUE_TIER_MAX[name] != null; }
+
+// The Unique Tier an equipped copy is at: its own `ut`, or the item's max.
+function uniqueTierOf(inst, name) {
+  const max = UNIQUE_TIER_MAX[name];
+  if (max == null) return null;
+  const u = inst && Number.isInteger(inst.ut) ? inst.ut : max;
+  return Math.min(max, Math.max(0, u));
+}
+
+// An item's move data with only the effects its Unique Tier has unlocked.
+// Returns the data untouched for every other item. Passive objects are copied,
+// never edited: they are shared by every item of a family and the encyclopedia.
+function movesAtUniqueTier(data, name, inst) {
+  const u = uniqueTierOf(inst, name);
+  if (!data || u == null) return data;
+  const learns = [];
+  (data.learns || []).forEach(m => {
+    if (m.unlockU != null && u < m.unlockU) return;
+    if (m.type !== "Passive" || !/(^|\n)U\d:/.test(m.effect || "")) { learns.push(m); return; }
+    const paras = m.effect.split("\n\n").filter(p => {
+      const t = /^U(\d):/.exec(p);
+      return !t || +t[1] <= u;
+    });
+    learns.push(Object.assign({}, m, { effect: paras.join("\n\n") }));
+  });
+  return Object.assign({}, data, { learns });
+}
+
+// The equipped items' move data at their Unique Tiers - what every builder
+// panel reads (moves, DMG calc rows, gear info), in place of the raw tables.
+function equippedWeaponMoves(slot) {
+  const name = document.getElementById(_weaponSlotIds[slot])?.value || "";
+  return name ? movesAtUniqueTier(weaponMoves[name], name, weaponInstances[slot]) : null;
+}
+function equippedGearMoveList() {
+  return _gearSlotIds.map((id, i) => {
+    const name = document.getElementById(id)?.value || "";
+    const data = name ? gearMoves[name] : null;
+    return data ? { name, data: movesAtUniqueTier(data, name, gearInstances[i]) } : null;
+  }).filter(Boolean);
+}
+
 // The stat block a gear instance actually grants: each shape value applied to
 // the stat chosen for that position. Unassigned positions simply contribute
 // nothing, so a half-configured gear is still a valid build.
@@ -812,6 +873,8 @@ function clampGearInstance(raw, cfg) {
 
   inst.tier  = _int(raw.tier, 0, specMaxTier(c));
   inst.shape = _int(raw.shape, 0, gearShapesFor(inst.tier).length - 1);
+  // Clamped to the widest range here; uniqueTierOf() clamps to the item's own.
+  inst.ut    = Number.isInteger(raw.ut) ? _int(raw.ut, 0, 6) : null;
 
   // Stat picks: only the five real stats, only as many as the shape has
   // positions, and never the same stat twice — a crafted payload cannot use
@@ -2201,14 +2264,15 @@ function renderGearInfo() {
   const section = document.getElementById("gear-desc-section");
   const content = document.getElementById("gear-desc");
   if (!section || !content) return;
-  const slots = ["gear-1","gear-2","gear-3","gear-4"].map(id => document.getElementById(id)?.value || "").filter(Boolean);
-  const withMoves = slots.filter(name => gearMoves[name]);
+  // Each gear at its own Unique Tier, so only unlocked effects are listed.
+  const withMoves = equippedGearMoveList();
   if (!withMoves.length) { section.style.display = "none"; content.innerHTML = ""; return; }
   let html = "";
-  withMoves.forEach((name, i) => {
+  withMoves.forEach(({ name, data }, i) => {
     if (i > 0) html += `<hr style="border-color:rgba(255,255,255,0.1);margin:10px 0">`;
-    html += `<div class="enchant-name">${name}</div>`;
-    const data = gearMoves[name];
+    const gi = _gearSlotIds.findIndex(id => document.getElementById(id)?.value === name);
+    const ut = hasUniqueTiers(name) ? ` <span class="enchant-level">U${uniqueTierOf(gearInstances[gi], name)}</span>` : "";
+    html += `<div class="enchant-name">${name}${ut}</div>`;
     (data.learns || []).filter(m => !isSummonMove(m)).forEach(m => {
       if (m.type === "Passive") {
         html += `<div style="margin-top:6px"><strong>${m.name}</strong></div>`;
@@ -2611,6 +2675,11 @@ const gearItems = {
   "Ectoplasmic Gel":       { str: 0, arc: 2, end: 2, spd: 0, lck: 0 },
   "Tooth and Nail":        { str: 1, arc: 0, end: 3, spd: 0, lck: 0 },
   "Coiled Cobwebs":        { str: 0, arc: 0, end: 3, spd: 0, lck: 3 },
+  // Shade Gears (Shade boss drops, 2026-12, Trello). Rare: roll T0-T3 in game.
+  "Broken Compass":         { str: 0, arc: 3, end: 0, spd: 0, lck: 0 },
+  "Dark Diary":             { str: 0, arc: 0, end: 0, spd: 0, lck: 3 },
+  "Nameless King's Coffin": { str: 1, arc: 1, end: 2, spd: 0, lck: 0 },
+  "Soul Collector":         { str: 0, arc: 3, end: 0, spd: 0, lck: 0 },
 };
 
 const gearSeries = {
@@ -2628,6 +2697,7 @@ const gearSeries = {
   "Other":                ["Lethal Blackjack", "Everbeating Drums"],
   "Withered Grove":       ["Ages Pages", "Blooming Eye", "Crystalline Spike", "Dread Fang", "Empty Blade", "Faded Heirloom", "Infected Skin", "Lucky Horns", "Ring of Heroism", "Shadow Gauntlets"],
   "Halloween Gears":      ["Witch Broom", "Witch Cap", "Stained Mask", "Haunted Cloth", "Spider Hairclip", "Pumpkin Guts", "Ectoplasmic Gel", "Tooth and Nail", "Coiled Cobwebs"],
+  "Shade Gears":          ["Broken Compass", "Dark Diary", "Nameless King's Coffin", "Soul Collector"],
 };
 
 const gearPickers = document.querySelectorAll(".gear-picker");
@@ -2893,6 +2963,7 @@ function renderGearTierBox(slot) {
   // the four gear rows would jump around as items are picked and cleared.
   if (!hasGear) { box.innerHTML = ""; return; }
   const onChange = () => {
+    renderUniqueTierRow(box, gearInstances[slot], picker.value);   // the redraw dropped it
     updatePecents();
     if (typeof autoSave === "function") autoSave();
   };
@@ -2913,9 +2984,46 @@ function renderGearTierBox(slot) {
     note.className = "gt-untiered";
     note.textContent = "Fixed item — no tier or traits";
     box.insertBefore(note, box.firstChild);
+    renderUniqueTierRow(box, gearInstances[slot], picker.value);
     return;
   }
   renderGearSpec(box, gearInstances[slot], onChange);
+  renderUniqueTierRow(box, gearInstances[slot], picker.value);
+}
+
+// The U0..Un picker for an item with Unique Tiers (§ UNIQUE TIERS), put at the
+// top of its slot's box. A pick changes which effects apply, so everything that
+// reads them is redrawn.
+function renderUniqueTierRow(box, inst, name) {
+  if (!box) return;
+  // renderGearSpec redraws the box on every tier click, so this is re-run after
+  // each change and replaces its own row rather than stacking a second one.
+  box.querySelectorAll(":scope > .gt-ut-row").forEach(r => r.remove());
+  if (!inst || !hasUniqueTiers(name)) return;
+  const max = UNIQUE_TIER_MAX[name];
+  const cur = uniqueTierOf(inst, name);
+  const row = document.createElement("div");
+  row.className = "gt-ut-row";
+  const lbl = document.createElement("span");
+  lbl.className = "gt-ut-lbl";
+  lbl.textContent = "Unique";
+  lbl.title = "Unique Tier: which of this item's effects your copy has unlocked";
+  row.appendChild(lbl);
+  for (let u = 0; u <= max; u++) {
+    const b = _gtBtn("U" + u, "gt-ut-btn" + (u === cur ? " active" : ""), "Unique Tier " + u,
+                     () => { inst.ut = u; onUniqueTierChanged(); }, false);
+    b.setAttribute("aria-pressed", u === cur ? "true" : "false");
+    row.appendChild(b);
+  }
+  box.insertBefore(row, box.firstChild);
+}
+
+function onUniqueTierChanged() {
+  renderAllGearTierBoxes();
+  renderMoves();
+  renderGearInfo();
+  updatePecents();
+  if (typeof autoSave === "function") autoSave();
 }
 
 function renderAllGearTierBoxes() {
@@ -2935,13 +3043,22 @@ function renderWeaponTierBox(slot) {
   const box    = document.getElementById(_weaponTierBoxIds[slot]);
   if (!picker || !box) return;
   const tiered = weaponHasTiers(picker.value);
-  box.classList.toggle("gt-empty", !tiered);
-  box.classList.toggle("gt-hidden", !tiered);
-  if (!tiered) { box.innerHTML = ""; return; }
+  // A weapon with Unique Tiers but no stat tier (Timelocked) shows its box with
+  // the Unique Tier picker alone.
+  const unique = hasUniqueTiers(picker.value);
+  box.classList.toggle("gt-empty", !tiered && !unique);
+  box.classList.toggle("gt-hidden", !tiered && !unique);
+  if (!tiered) {
+    box.innerHTML = "";
+    if (unique) { box.classList.add("gear-spec"); renderUniqueTierRow(box, weaponInstances[slot], picker.value); }
+    return;
+  }
   renderGearSpec(box, weaponInstances[slot], () => {
+    renderUniqueTierRow(box, weaponInstances[slot], picker.value);   // the redraw dropped it
     updatePecents();
     if (typeof autoSave === "function") autoSave();
   }, specForWeaponName(picker.value));
+  renderUniqueTierRow(box, weaponInstances[slot], picker.value);
 }
 
 // A different weapon is a different physical copy, so its tier and allocation
@@ -3162,6 +3279,17 @@ const mainWeaponSeries = {
     "Ghostgrave War Scythe": { type: "Hammer" },
     "Ghostgrave Gauntlets":  { type: "Gauntlets" },
   },
+  // Shade boss drops (2026-12). Appended last: share links index weapons by position.
+  "Timelocked": {
+    "Timelocked Steel":      { type: "Sword" },
+    "Timelocked Sanctuary":  { type: "Staff" },
+    "Timelocked Fragment":   { type: "Dagger" },
+    "Timelocked Crater":     { type: "Gauntlets" },
+    "Timelocked Sky":        { type: "Spear" },
+    "Timelocked Moon":       { type: "Axe" },
+    "Timelocked Epoch":      { type: "Hammer" },
+    "Timelocked Monolith":   { type: "Greatsword" },
+  },
 };
 
 const offhandSeries = {
@@ -3197,7 +3325,11 @@ const primordialWepPassive = mkPassive("Primordial", "Allows the use of weapon l
 const icerindWepPassive    = mkPassive("Icerind",    "Allows the use of Sword locked skills.\n\nGrants a 20% damage buff if the enemy has the Cold status effect.\n\nGrants your attacks a ?% chance to apply Cold.");
 const candyWepPassive      = mkPassive("Candy",      "Increases your HP regen by 1.5x.\n\nGain a damage boost equal to your current HP regen % x2. (capped at 25%)");
 const ghostgraveWepPassive = mkPassive("Ghostgrave", "Deal increased damage based off of how much your HP % has changed in the last 2 turns.\n\nGrants your attacks a 20% chance to apply 3 stacks of Blind.\n\nDeal 10% more damage to enemies with the Blind status effect.");
-const ivoryWepPassive      = mkPassive("Ivory",      "Allows the use of weapon locked skills in respect to their weapon type.\n\nIncreases your luck stat by X amount.\n\nCritical attacks have a ~15% chance to grant you 1 energy and heal you by 5% of your max hp. (can only happen twice in one turn)");
+// Timelocked: effects unlock by Unique Tier (U0-U3). The U1 line is what
+// parseDmgBonus reads as the +10% DMG calc row (switch it on at U1+ when the
+// enemy has Subspace); the cooldown effects (U2, U3) compute nothing here.
+const timelockedWepPassive = mkPassive("Timelocked", "Allows the use of weapon locked skills in respect to their weapon type.\n\nU0: 15% chance to apply 3 stacks of Subspace. (Subspace: each stack gives the enemy's skills that cost less than 2 energy a 2.5% chance to fail, capped at 15% / 7 stacks.)\n\nU1: Deal 10% more damage and have +10% Proc Chance against enemies with stacks of Subspace.\n\nU2: Using a move has a 20% chance to reduce its cooldown by 1 turn, at the cost of its energy increasing by 1.\n\nU3: All moves have their cooldowns reduced by 1 turn if the enemy has more than 6 stacks of Subspace.");
+const ivoryWepPassive      = mkPassive("Ivory",     "Allows the use of weapon locked skills in respect to their weapon type.\n\nIncreases your luck stat by X amount.\n\nCritical attacks have a ~15% chance to grant you 1 energy and heal you by 5% of your max hp. (can only happen twice in one turn)");
 
 function w(passive) { return { learns: passive ? [passive] : [] }; }
 
@@ -3312,6 +3444,15 @@ const weaponMoves = {
   "Ghostgrave Scythe":     w(ghostgraveWepPassive),
   "Ghostgrave War Scythe": w(ghostgraveWepPassive),
   "Ghostgrave Gauntlets":  w(ghostgraveWepPassive),
+  // Timelocked
+  "Timelocked Steel":      w(timelockedWepPassive),
+  "Timelocked Sanctuary":  w(timelockedWepPassive),
+  "Timelocked Fragment":   w(timelockedWepPassive),
+  "Timelocked Crater":     w(timelockedWepPassive),
+  "Timelocked Sky":        w(timelockedWepPassive),
+  "Timelocked Moon":       w(timelockedWepPassive),
+  "Timelocked Epoch":      w(timelockedWepPassive),
+  "Timelocked Monolith":   w(timelockedWepPassive),
   // Halloween shields: the set passive (Damage Reduction not known yet)
   "Thoreo":                w(candyWepPassive),
   "Ghostgrave Shield":     w(ghostgraveWepPassive),
@@ -3596,6 +3737,26 @@ const gearMoves = {
   ]},
   "Coiled Cobwebs": { learns: [
     mkPassive("Coiled Cobwebs", "Using moves below 3 energy applies 1 or 2 stacks of Crippled onto yourself based off of the energy cost. Reaching 5 stacks of Crippled this way locks all your moves for 1 turn, then sets all your moves that cost 3+ energy to 3 energy cost until they are used for the first time."),
+  ]},
+
+  // Shade Gears: effects unlock by Unique Tier (U0-U2). Nothing here feeds the
+  // stat maths. Dark Diary's Wrath reads as a +10% DMG calc row (switch it on
+  // while Wrath is up) - its text says "DR" because parseDmgBonus drops any
+  // passive that says "damage reduction". Soul Collector says "per energy" so
+  // parseDmgBonus skips it, as its bonus depends on the move's base cost.
+  "Broken Compass": { learns: [
+    mkPassive("Broken Compass", "U0: Nothing.\n\nU1: Using a move with the same element as your last move grants a 5% Arcane buff until you change element.\n\nU2: Using moves of the same element 3 times in a row grants your next move a 15% Arcane buff, whatever its element."),
+  ]},
+  "Dark Diary": { learns: [
+    mkPassive("Dark Diary", "U0: Nothing.\n\nU1: Healing or buffing yourself or allies applies 1 random status effect to 1 random enemy.\n\nU2: Gain 1 Awakening every turn. At 6 Awakening your whole team gets a random buff for 2 turns: Wrath (~10% damage buff), Fortitude (DR buff), Overcharge, Energize or Clarity (Luck buff). Alongside it, your whole team gets 2 stacks of Hexed and 2 more random negative status effects."),
+  ]},
+  "Nameless King's Coffin": { learns: [
+    mkPassive("Nameless King's Coffin", "U0: +5% Damage Reduction.\n\nU1: While below 50% max HP, gain 1 extra energy every 3 turns.\n\nU2: While below 20% max HP, taking damage heals you for 30% of the damage taken."),
+  ]},
+  "Soul Collector": { learns: [
+    mkPassive("Soul Collector", "U0: Nothing.\n\nU1: Casting a skill gives you, for 1 turn, +5% damage per energy spent on it, and costs you 2% of your current HP per energy spent. Counts the base cost only: a 3+X move counts 3.\n\nU2: Grants the skill Soul Debt."),
+    { slot: "", level: 1, type: "Active", name: "Soul Debt", quote: "", cost: 0, cooldown: 6, moveType: "Physical", category: "Utility", unlockU: 2,
+      effect: "Unlocked at Soul Collector U2. Consume 20% of your current HP and gain 2 stacks of Soulless. Your next skill costs no energy and has no cooldown. Afterwards you cannot gain energy for 1 + that skill's energy cost turns (up to 4)." },
   ]},
 
   // Other
@@ -4523,6 +4684,11 @@ const DC_BOSS_NAMES = new Set([
   "Shadeblade",
   "Slime King",
   "Carnis",
+  "Shade of Rex",
+  "Shade of Ozurie",
+  "Shade of Sylvanis",
+  "Shade of Loras",
+  "Shade of Kartha",
 ]);
 
 const BOSS_DATA = {
@@ -4575,6 +4741,33 @@ const BOSS_DATA = {
     hp: 380,
     hpVariants: { "Corrupted": 570 },
     res: {},
+  },
+  // Shade bosses (2026-12, Trello): solo HP - it rises with party size - and
+  // no Corrupted variant is known.
+  "Shade of Rex": {
+    hp: 9000,
+    hpVariants: {},
+    res: { Hex: 1.10, Physical: 0.85, Holy: 1.35, Nature: 0.85, Fire: 1.15, Poison: 0.70, Magic: 1.10, Dark: 0.60 },
+  },
+  "Shade of Ozurie": {
+    hp: 6000,
+    hpVariants: {},
+    res: { Physical: 0.95, Holy: 1.35, Nature: 0.85, Fire: 1.15, Dark: 0.60, Poison: 0.70 },
+  },
+  "Shade of Sylvanis": {
+    hp: 6000,
+    hpVariants: {},
+    res: { Hex: 1.10, Physical: 0.95, Holy: 1.35, Fire: 1.15, Dark: 0.60, Poison: 0.70, Nature: 0.85 },
+  },
+  "Shade of Loras": {
+    hp: 7500,
+    hpVariants: {},
+    res: { Physical: 0.90, Holy: 1.35, Nature: 0.85, Fire: 1.15, Dark: 0.60, Poison: 0.70 },
+  },
+  "Shade of Kartha": {
+    hp: 7500,
+    hpVariants: {},
+    res: { Physical: 0.95, Holy: 1.35, Nature: 0.85, Fire: 0.70, Dark: 0.60, Poison: 0.70, Magic: 0.90 },
   },
   "White Bunny":    { hp: 50,  hpVariants: {}, res: {} },
   "Frosted Slime":  { hp: 20,  hpVariants: { "Corrupted": 30   }, res: { Ice: 0.70, Magic: 0.80, Dark: 1.10, Fire: 1.30 } },
@@ -5647,12 +5840,13 @@ function collectDmgBonusPassives() {
     subClass       ? classMoves[subClass]              : null,
     markName       ? markMoves[markName]               : null,
     artifactName   ? artifactMoves[artifactName]       : null,
-    weaponMain     ? weaponMoves[weaponMain]           : null,
-    weaponOff      ? weaponMoves[weaponOff]            : null,
+    // Weapons and gear at their Unique Tiers: a locked effect yields no row.
+    equippedWeaponMoves(0),
+    equippedWeaponMoves(1),
     covenantName   ? covenantMoves[covenantName]       : null,
     lostScrollName ? lostScrollMoves[lostScrollName]   : null,
     ...scrollNames.map(nm => (nm ? scrollMoves[nm] : null)),
-    ...gearSlots.map(name => gearMoves[name] || null),
+    ...equippedGearMoveList().map(g => g.data),
   ].filter(Boolean);
 
   const rawEntries = [];
@@ -8339,14 +8533,14 @@ function renderDmgCalc() {
   const subData        = subClass     ? classMoves[subClass]         : null;
   const markData       = markName     ? markMoves[markName]          : null;
   const artifactData   = artifactName ? artifactMoves[artifactName]  : null;
-  const weaponMainData = weaponMain   ? weaponMoves[weaponMain]      : null;
-  const weaponOffData  = weaponOff    ? weaponMoves[weaponOff]       : null;
+  const weaponMainData = equippedWeaponMoves(0);   // at its Unique Tier
+  const weaponOffData  = equippedWeaponMoves(1);
   const covenantData   = covenantName ? covenantMoves[covenantName]  : null;
   const lostScrollName = lostScrollPicker.value;
   const lostScrollData = lostScrollName ? lostScrollMoves[lostScrollName] : null;
   const scrollNames    = scrollPickers.map(pk => pk.value);
   const scrollDataList = scrollNames.map(nm => (nm ? scrollMoves[nm] : null));
-  const gearDataList   = gearSlots.map(name => ({ name, data: gearMoves[name] || null })).filter(g => g.data);
+  const gearDataList   = equippedGearMoveList();
 
   const allData = [raceData, baseData, superData, subData, markData, artifactData, weaponMainData, weaponOffData, covenantData, lostScrollData, ...scrollDataList, ...gearDataList.map(g => g.data)].filter(Boolean);
   const _sheeaClassMap = [
@@ -9931,7 +10125,8 @@ function getBuildState() {
             tier:   inst.tier,
             shape:  inst.shape,
             stats:  inst.stats.slice(),
-            traits: inst.traits.map(t => (t ? { id: t.id, tier: t.tier } : null))
+            traits: inst.traits.map(t => (t ? { id: t.id, tier: t.tier } : null)),
+            ut:     inst.ut ?? null,
           })),
     wm:   mainWeaponPicker.value,
     wo:   offhandWeaponPicker.value,
@@ -9942,6 +10137,7 @@ function getBuildState() {
             tier:  inst.tier,
             shape: inst.shape,
             stats: inst.stats.slice(),
+            ut:    inst.ut ?? null,   // Unique Tier (Timelocked)
           })),
     arm:  armourPicker.value,
     ls:   lostScrollPicker.value,
@@ -10177,6 +10373,12 @@ function _packState(state) {
   // later field and break every share link already in the wild.
   wi(_L.sc, state.sc3 || '');
   wi(_L.sc, state.sc4 || '');
+  // Unique Tiers (§ UNIQUE TIERS), appended after everything else: the four gear
+  // slots, then the two weapons. 0 = unset (fully upgraded), so older links,
+  // which run out of bytes here, read every item at its max.
+  const _ut = inst => (inst && Number.isInteger(inst.ut) ? Math.min(6, Math.max(0, inst.ut)) + 1 : 0);
+  _gearSlotIds.forEach((_, i) => bw.write(_ut((state.gi || [])[i]), UNIQUE_TIER_BITS));
+  _weaponSlotIds.forEach((_, i) => bw.write(_ut((state.wti || [])[i]), UNIQUE_TIER_BITS));
   return bw.toB64url();
 }
 
@@ -10261,6 +10463,10 @@ function _unpackState(blob, name) {
   // _BitReader yields zeros past the end, which ri() decodes as empty.
   const sc3 = ri(_L.sc);
   const sc4 = ri(_L.sc);
+  // Unique Tiers, last in the stream (see _packState); 0 = unset.
+  const _rut = () => { const v = br.read(UNIQUE_TIER_BITS); return v > 0 ? v - 1 : null; };
+  gi.forEach(inst => { inst.ut = _rut(); });
+  wti.forEach(inst => { inst.ut = _rut(); });
   return { v: 1, lvl, race, cls, sup, sub, str, arc, end, spd, lck,
            mark, cov, covR, ench, art, sh, g, gi, ai, wm, wo, wti, arm, ls, sc1, sc2, sc3, sc4, corr, msty, soul, pStat, name };
 }

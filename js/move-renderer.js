@@ -200,12 +200,13 @@ function renderMoves() {
   const subData       = subClass     ? classMoves[subClass]        : null;
   const markData      = markName     ? markMoves[markName]         : null;
   const artifactData  = artifactName ? artifactMoves[artifactName] : null;
-  const weaponMainData = weaponMain    ? weaponMoves[weaponMain]       : null;
-  const weaponOffData  = weaponOff     ? weaponMoves[weaponOff]        : null;
+  // Weapons and gear at their Unique Tiers (builder.js § UNIQUE TIERS).
+  const weaponMainData = equippedWeaponMoves(0);
+  const weaponOffData  = equippedWeaponMoves(1);
   const covenantData   = covenantName  ? covenantMoves[covenantName]   : null;
   const lostScrollData = lostScrollName ? lostScrollMoves[lostScrollName] : null;
   const scrollDataList = scrollNames.map(nm => (nm ? scrollMoves[nm] : null));
-  const gearDataList   = gearSlots.map(name => ({ name, data: gearMoves[name] || null })).filter(g => g.data);
+  const gearDataList   = equippedGearMoveList();
 
   let html = "";
 

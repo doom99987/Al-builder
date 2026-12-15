@@ -355,6 +355,10 @@
       'Ghostgrave Sword', 'Ghostgrave Greatsword', 'Ghostgrave Spear', 'Ghostgrave Staff',
       'Ghostgrave Dagger', 'Ghostgrave Scythe', 'Ghostgrave War Scythe', 'Ghostgrave Gauntlets',
     ]},
+    { group: 'Weapons — Timelocked', items: [
+      'Timelocked Steel', 'Timelocked Sanctuary', 'Timelocked Fragment', 'Timelocked Crater',
+      'Timelocked Sky', 'Timelocked Moon', 'Timelocked Epoch', 'Timelocked Monolith',
+    ]},
     { group: 'Weapons — Unique', items: [
       'Vastic Glaive', 'Star-Seeing Hammer',
     ]},
@@ -404,6 +408,9 @@
     { group: 'Gear — Halloween', items: [
       'Witch Broom', 'Witch Cap', 'Stained Mask', 'Haunted Cloth', 'Spider Hairclip',
       'Pumpkin Guts', 'Ectoplasmic Gel', 'Tooth and Nail', 'Coiled Cobwebs',
+    ]},
+    { group: 'Gear — Shade Bosses', items: [
+      'Broken Compass', 'Dark Diary', "Nameless King's Coffin", 'Soul Collector',
     ]},
     { group: 'Gear — Other', items: [
       'Lethal Blackjack', 'Everbeating Drums',

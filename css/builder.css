@@ -1759,6 +1759,38 @@ h2 {
   align-items: center;
   gap: 4px;
 }
+/* Unique Tier picker (builder.js § UNIQUE TIERS): which of the item's U0..Un
+   effects the player's copy has unlocked. */
+.gear-spec .gt-ut-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.gear-spec .gt-ut-lbl {
+  font-size: 10px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #8a7fa8;
+  margin-right: 2px;
+  cursor: help;
+}
+.gear-spec .gt-ut-btn {
+  background: #16161c;
+  border: 1px solid #383844;
+  color: #9a9aaa;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+  padding: 3px 5px;
+}
+.gear-spec .gt-ut-btn:hover { border-color: #5a4f88; color: #d8d0f0; }
+.gear-spec .gt-ut-btn.active {
+  background: #2c2448;
+  border-color: #7a68c0;
+  color: #e4dcff;
+  font-weight: 600;
+}
 .gear-spec .gt-tier-lbl {
   font-size: 12px;
   font-weight: 600;

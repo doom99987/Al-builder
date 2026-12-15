@@ -279,6 +279,7 @@
   /* Gear tier / allocation / traits — steppers need real touch targets, and
      the five stat cells wrap instead of overflowing the narrow gear column. */
   .gear-spec .gt-step              { width: 26px; height: 26px; font-size: 14px; }
+  .gear-spec .gt-ut-btn            { padding: 6px 8px; font-size: 13px; }
   .gear-spec .gt-mini              { width: 22px; height: 22px; font-size: 13px; }
   .gear-spec .gt-alloc             { padding: 2px 4px; }
   .gear-spec .gt-alloc-row         { gap: 5px; }
