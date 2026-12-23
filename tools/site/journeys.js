@@ -44,7 +44,10 @@ const HOSTILE = {
   async function open(width, db = 'empty', { consent = true, js = true, touch = width < 769 } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: touch ? 800 : 900 }, hasTouch: touch, javaScriptEnabled: js, ...(ENGINE === 'firefox' ? {} : { isMobile: touch }) });
     const p = await ctx.newPage(); p.errs = []; p.asked = []; p.block = null;
-    p.on('pageerror', e => { if (!/^ResizeObserver loop/.test(e.message)) p.errs.push(e.message); });   // that one is a notice, not a fault
+    // Notices, not faults. The second: supabase-js skips a background token refresh while the lock is
+    // taken and catches its own error, but Firefox has reported it by then.
+    const notice = m => /^ResizeObserver loop/.test(m) || ENGINE === 'firefox' && /^Acquiring an exclusive Navigator LockManager lock "[^"]+" immediately failed$/.test(m);
+    p.on('pageerror', e => { if (!notice(e.message)) p.errs.push(e.message); });
     p.on('console', m => { if (m.type() === 'error' && !/Failed to load|net::|NS_ERROR|WebSocket|Cross-Origin|access control|due to|\[(sb|builds|bank|lore)\]/i.test(m.text())) p.errs.push('console: ' + m.text()); });
     await ctx.route(() => true, async route => {
       const r = route.request(), u = r.url();
@@ -159,8 +162,9 @@ const HOSTILE = {
       await go(p, '#access_token=' + s.access_token + '&expires_at=' + (Math.floor(Date.now() / 1000) + 3600) + '&expires_in=3600&refresh_token=r&token_type=bearer&type=signup');
       T('a confirmation link from an email signs you in', await soon(p, () => !!document.querySelector('#auth-bar .sb-avatar')));
       T('and leaves no token in the address', await soon(p, () => !/access_token/.test(location.href)), p.url());
-      await wait(800); const asked = () => p.asked.filter(u => /banned_usernames/.test(u)).length, was = asked();
-      for (let i = 0; i < 3; i++) { await p.evaluate(() => { for (const v of ['hidden', 'visible']) { Object.defineProperty(document, 'visibilityState', { value: v, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); } }); await wait(400); }
+      const asked = () => p.asked.filter(u => /banned_usernames/.test(u)).length; let was = -1;
+      for (let i = 0; i < 15 && (was !== asked() || !was); i++) { was = asked(); await wait(700); }   // the first check is several requests: let them all go out
+      for (let i = 0; i < 3; i++) { await p.evaluate(() => { for (const v of ['hidden', 'visible']) { Object.defineProperty(document, 'visibilityState', { value: v, configurable: true }); document.dispatchEvent(new Event('visibilitychange', { bubbles: true })); } }); await wait(400); }
       T('coming back to the tab does not ask about bans again', asked() === was && !p.asked.some(u => /banned_usernames\?select=username%2Cuser_id$/.test(u)), [was, asked()]);
       const q = await open(1280); q.block = /js\/builder\.js/; await go(q, '#Old%20build/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
       T('an old share link whose scripts fail opens the Builder and says so', await active(q) === 'builder' && await q.evaluate(() => /didn.t load/.test(document.getElementById('page-status').textContent)));
@@ -192,15 +196,15 @@ const HOSTILE = {
     },
     async hostile() {   // names, builds, banks and notifications come from other players
       const p = await open(1280, 'hostile'); await go(p, ''); await login(p);
-      for (const name of PAGES) { await p.evaluate(n => switchPage(n), name); await usable(p); await wait(500); }
+      const drawn = () => soon(p, () => document.querySelector('.site-page.active').innerText.includes('<img src=x')), seen = {};
+      for (const name of PAGES) { await p.evaluate(n => switchPage(n), name); await usable(p); if (/builds|banks/.test(name)) seen[name] = await drawn(); await wait(500); }
       await p.click('#notif-bell-btn'); await wait(300); await p.click('#auth-bar .sb-avatar'); await wait(300);
       for (const name of ['builds', 'banks']) {   // open what the lists offer
         await p.evaluate(n => switchPage(n), name); await wait(300);
         for (const b of (await p.$$('.site-page.active button')).slice(0, 25)) await b.evaluate(e => e.click()).catch(() => {});
         await wait(300);
       }
-      const seen = await p.evaluate(() => document.body.innerText.includes('<img src=x'));
-      T('the rows were drawn, as text', seen); T('and none of them ran or became a tag', await p.evaluate(() => !window.__xss && !document.querySelector('img[src="x"], img[onerror]')));
+      T('the rows were drawn, as text', seen.builds && seen.banks, seen); T('and none of them ran or became a tag', await p.evaluate(() => !window.__xss && !document.querySelector('img[src="x"], img[onerror]')));
       T('no errors', !p.errs.length, p.errs);
     },
     async buttons() {   // presses every button in sight on every page, wide and narrow
