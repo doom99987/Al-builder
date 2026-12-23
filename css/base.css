@@ -136,7 +136,7 @@ body {
 
 .class-cost-note {
   font-size: 11px;
-  color: #666;
+  color: #868686;
   text-align: center;
   margin-top: -8px;
   margin-bottom: 6px;
@@ -321,7 +321,7 @@ body {
 
 .percent-label {
   font-size: 12px;
-  color: #555;
+  color: #848484;
   letter-spacing: 1px;
   line-height: 1;
 }
@@ -540,10 +540,10 @@ body {
 
 .soul-node-footer {
   font-size: 10px;
-  color: #555;
+  color: #848484;
 }
 
-.soul-next-cost { color: #666; }
+.soul-next-cost { color: #868686; }
 
 .soul-maxed {
   color: #f0c040;
@@ -705,7 +705,7 @@ body {
 .wpick-group {
   padding: 5px 10px 2px;
   font-size: 10px;
-  color: #555;
+  color: #848484;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
@@ -728,7 +728,7 @@ body {
 }
 
 .wpick-item.wpick-disabled {
-  color: #444;
+  color: #828282;
   cursor: not-allowed;
 }
 
@@ -739,13 +739,13 @@ body {
 }
 
 .moves-placeholder {
-  color: #555;
+  color: #848484;
   text-align: center;
   margin-top: 40px;
 }
 
 .moves-empty {
-  color: #444;
+  color: #828282;
   font-size: 12px;
   margin: 4px 0 8px;
 }
@@ -767,7 +767,7 @@ body {
   font-weight: bold;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: #555;
+  color: #848484;
   margin-bottom: 2px;
 }
 
@@ -815,13 +815,13 @@ body {
 
 .move-learn-header {
   font-size: 11px;
-  color: #666;
+  color: #868686;
   margin: 10px 0 4px;
   letter-spacing: 0.5px;
 }
 
 .move-learn-level {
-  color: #444;
+  color: #828282;
 }
 
 .move-card {
@@ -869,7 +869,7 @@ body {
 
 .move-level {
   font-size: 11px;
-  color: #555;
+  color: #848484;
 }
 
 .move-name {
@@ -880,7 +880,7 @@ body {
 
 .move-quote {
   font-size: 11px;
-  color: #666;
+  color: #868686;
   font-style: italic;
 }
 
@@ -994,7 +994,7 @@ body {
 }
 
 .mastery-locked-msg {
-  color: #666;
+  color: #868686;
   font-size: 14px;
   padding: 48px 0;
   text-align: center;
@@ -1025,7 +1025,7 @@ body {
   font-size: 11px;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #666;
+  color: #868686;
   margin-bottom: 6px;
   text-align: center;
 }
@@ -1140,3 +1140,112 @@ body {
 .mn-type-mastery.mn-red.mn-active    { box-shadow: 0 0 12px #ff222288; }
 .mn-type-mastery.mn-green.mn-active  { box-shadow: 0 0 12px #22cc2288; }
 .mn-type-mastery.mn-blue.mn-active   { box-shadow: 0 0 12px #2255ff88; }
+
+/* ============================================================
+   FONTS
+   ============================================================ */
+
+/* .app is now inside #page-builder, not a direct body child — override 100vh */
+.app { height: 100%; }
+
+body {
+  font-family: 'Inter', Arial, sans-serif;
+}
+
+.tabbar .tab,
+h2, h3,
+.stat-name,
+.race-label,
+.gear-label,
+.shard-label,
+.gear-sub-header,
+.move-name,
+.move-badge,
+.enchant-name,
+.enchant-level,
+.mastery-tracker-box,
+.mastery-reset-btn,
+.mastery-branch-label,
+.mastery-passive-name,
+.soul-path-title,
+.soul-node-name,
+.moves-section-title,
+.moves-combined-title,
+.moves-entity-label,
+.percent-label,
+.wpick-group,
+.box {
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
+}
+
+.tab {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stat-name {
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.move-name {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+h2 {
+  letter-spacing: 0.06em;
+}
+
+/* Brand accent: violet underline on active tabs everywhere */
+.tab.active { border-bottom-color: #8b74e0; }
+
+.app { position: relative; }
+
+/* Leaderboard tabs – inside modals */
+.sb-lb-tabs {
+  display: flex;
+  gap: 6px;
+  margin: -4px 0 12px;
+}
+.sb-lb-tab {
+  flex: 1;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 5px 10px;
+  background: #111120;
+  border: 1.5px solid #2a2a5a;
+  border-radius: 6px;
+  color: #848484;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.sb-lb-tab.active          { background: #1e1e45; border-color: #5555aa; color: #aaaaff; }
+.sb-lb-tab.comp-tab.active { background: #200e0e; border-color: #aa5555; color: #ff9999; }
+
+/* Leaderboard mode tabs – on leaderboards page */
+.all-lb-mode-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.all-lb-mode-tab {
+  padding: 6px 20px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  background: #111120;
+  border: 1.5px solid #2a2a5a;
+  border-radius: 8px;
+  color: #848484;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.all-lb-mode-tab.active          { background: #1e1e45; border-color: #5555aa; color: #aaaaff; }
+.all-lb-mode-tab.comp-tab.active { background: #200e0e; border-color: #aa5555; color: #ff9999; }

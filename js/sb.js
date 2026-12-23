@@ -275,18 +275,24 @@
   // name only reserves the name. Matching such a row by name would land the ban
   // on whoever holds the name later. Only an old row with no id is a ban by name.
   let _bannedNameIds = new Map();   // lower(name) -> user_id or null
-  async function loadBannedCache() {
-    const bansRes = await sb.from('banned_usernames').select('username, user_id');
+  // Callers that overlap (page load and an open leaderboard) share one fetch.
+  let _bansInFlight = null;
+  function loadBannedCache() {
+    return _bansInFlight || (_bansInFlight = fetchBans().finally(() => { _bansInFlight = null; }));
+  }
+  async function fetchBans() {
+    const [bansRes, permaRes] = await Promise.all([
+      sb.from('banned_usernames').select('username, user_id'),
+      sb.from('perma_banned_usernames').select('username, user_id'),
+    ]);
+    if (bansRes.error) return;   // keep the list we have rather than forget every ban
     _bannedSet = new Set((bansRes.data || []).map(r => r.username));
     _bannedNameIds = new Map((bansRes.data || []).map(r => [String(r.username).toLowerCase(), r.user_id || null]));
     (bansRes.data || []).forEach(r => { if (r.user_id) _bannedIdSet.add(r.user_id); });
-    try {
-      const { data: permaData } = await sb.from('perma_banned_usernames').select('username, user_id');
-      (permaData || []).forEach(r => {
-        PERMA_BANNED.add(r.username);
-        if (r.user_id) _permaBannedIdSet.add(r.user_id);
-      });
-    } catch (_) {}
+    (permaRes.data || []).forEach(r => {
+      PERMA_BANNED.add(r.username);
+      if (r.user_id) _permaBannedIdSet.add(r.user_id);
+    });
   }
 
   // Signup and rename refuse any banned name, perma or plain, in any case
@@ -313,29 +319,38 @@
 
   // By account first (perma bans, and plain bans since they record user_id),
   // then by name for an old row that has none.
+  // Before the list is loaded it asks about this account only.
   async function checkIfBanned(userId, username) {
     if (userId && (_permaBannedIdSet.has(userId) || _bannedIdSet.has(userId))) return true;
     const lower = String(username || '').toLowerCase();
     if (_bannedSet) return _bannedNameIds.has(lower) && _bannedNameIds.get(lower) === null;
-    const { data } = await sb.from('banned_usernames').select('username, user_id').ilike('username', lower.replace(/[\\%_]/g, m => '\\' + m));
-    return (data || []).some(r => !r.user_id);
+    const byId = table => sb.from(table).select('user_id').eq('user_id', userId);
+    const [plain, perma, name] = await Promise.all([
+      userId ? byId('banned_usernames') : { data: [] }, userId ? byId('perma_banned_usernames') : { data: [] },
+      sb.from('banned_usernames').select('username, user_id').ilike('username', lower.replace(/[\\%_]/g, m => '\\' + m)),
+    ]);
+    if (plain.error || perma.error || name.error) throw new Error('ban check failed');
+    return !!(plain.data || []).length || !!(perma.data || []).length || (name.data || []).some(r => !r.user_id);
   }
 
-  // Load ban cache immediately so leaderboard filtering is ready
-  const _bannedReady = loadBannedCache().catch(() => {});
+  // Asked for when somebody signs in or opens a leaderboard, not on every visit:
+  // it is the whole ban list.
 
   // A session restored from storage (a reload, a second tab) never passes the
   // login form, which is where the ban check lived. The Auth lock
   // (lockdown.sql) stops a banned account refreshing its token, but a token
   // already issued lives up to an hour, and an old name-only ban has no lock at
   // all. So a restored session is checked too, under both names it can carry.
+  let _banCheckedFor = null;   // supabase-js says SIGNED_IN again each time the tab is shown
   async function enforceBanOnRestore(user, profileName) {
-    await _bannedReady;
-    if (!user || !currentUser || currentUser.id !== user.id) return;
+    if (!user || !currentUser || currentUser.id !== user.id || _banCheckedFor === user.id) return;
     // The profile name is the account's name; the signup name in the metadata
     // is only a fallback when the profile could not be read (a rename never
     // updates it, so it can be a name someone else now holds).
-    const banned = await checkIfBanned(user.id, profileName || user.user_metadata?.username || '');
+    let banned;
+    try { banned = await checkIfBanned(user.id, profileName || user.user_metadata?.username || ''); }
+    catch (_) { return; }   // offline: asked again the next time
+    if (!banned) _banCheckedFor = user.id;
     if (!banned || !currentUser || currentUser.id !== user.id) return;
     await sb.auth.signOut();
     currentUser = null; currentProfile = null;
@@ -355,7 +370,7 @@
     const now    = new Date().toISOString().slice(0, 7); // "2026-05"
     if (stored !== now) {
       localStorage.setItem(MONTH_KEY, now);
-      window.dispatchEvent(new Event('alb-scores-reset'));
+      resetLocalBests();
     }
   });
 
@@ -387,6 +402,19 @@
   // Also handle same-page hash navigation (e.g. email link opens in an already-loaded tab)
   window.addEventListener('hashchange', _checkRecoveryURL);
 
+  function loadRoles() {
+    _isTester = false;          // never carry the last account's role over
+    _isAdmin  = false;
+    loadTesterFlag();
+    // The server's answer arrives after the bar is drawn: redraw it for an
+    // admin, and tell the modules that draw admin-only controls.
+    loadAdminFlag().then(admin => {
+      if (!admin) return;
+      renderAuthBar();
+      window.dispatchEvent(new Event('alb-admin-changed'));
+    });
+  }
+
   sb.auth.onAuthStateChange((_event, session) => {
     if (_event === 'PASSWORD_RECOVERY') return; // handled inside openSetNewPasswordModal
     if (_authLock) return;
@@ -406,16 +434,7 @@
       const username = currentUser.user_metadata?.username
         || currentUser.email.split('@')[0].replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 20);
       currentProfile = { username };
-      _isTester = false;          // never carry the last account's role over
-      _isAdmin  = false;
-      loadTesterFlag();
-      // The server's answer arrives after the bar is drawn: redraw it for an
-      // admin, and tell the modules that draw admin-only controls.
-      loadAdminFlag().then(admin => {
-        if (!admin) return;
-        renderAuthBar();
-        window.dispatchEvent(new Event('alb-admin-changed'));
-      });
+      loadRoles();
       renderAuthBar();
       reconcileServerScores();
       // Load full profile from DB to get avatar_url and saved username
@@ -476,6 +495,7 @@
     if (username.length < 3)  throw new Error('Username must be at least 3 characters.');
     if (username.length > 20) throw new Error('Username must be 20 characters or fewer.');
     if (!/^[a-zA-Z0-9_\-]+$/.test(username)) throw new Error('Username: letters, numbers, _ and - only.');
+    await loadBannedCache().catch(() => {});
     if (containsProfanity(username) || isPermaBannedName(username)) throw new Error('That username is not allowed.');
     // The server's minimum is set in Supabase Auth settings; keep this equal.
     if (String(password || '').length < 8) throw new Error('Password must be at least 8 characters.');
@@ -507,6 +527,7 @@
     } finally {
       _authLock = false;
     }
+    loggedIn();
   }
 
   // ---- sign in ----
@@ -526,7 +547,7 @@
       // account's CURRENT name (the profile's; the signup name only when the
       // profile cannot be read - a rename never updates it).
       const profile = await getProfile(currentUser.id);
-      await _bannedReady;
+      await loadBannedCache().catch(() => {});
       const banned = await checkIfBanned(data.user.id, profile?.username || username);
       if (banned) {
         await sb.auth.signOut();
@@ -539,13 +560,28 @@
     } finally {
       _authLock = false;
     }
+    loggedIn();
+  }
+
+  // The listener above ignores a login made by the form (_authLock), so the form
+  // announces it: without this, banks and saved builds did not sync, and an
+  // admin had no admin buttons, until the page was reloaded.
+  function loggedIn() {
+    loadRoles();
+    window.dispatchEvent(new Event('alb-auth-changed'));
   }
 
   // ---- clear local QTE scores (called on login/register) ----
   function clearLocalScores() {
-    Object.keys(localStorage).filter(k => /^alb:[a-z]+-hs$/.test(k))
-      .forEach(k => localStorage.removeItem(k));
     resetScoreState();
+    resetLocalBests();
+  }
+
+  // Every trainer's best on this device. The trainers clear their own on the
+  // event, but js/qte.js may not be loaded (js/loader.js).
+  function resetLocalBests() {
+    Object.keys(localStorage).filter(k => /^alb:.+-hs(-v2|-comp)?$/.test(k))
+      .forEach(k => localStorage.removeItem(k));
     window.dispatchEvent(new Event('alb-scores-reset'));
   }
 
@@ -820,11 +856,11 @@
       if (posted < score) {
         console.warn('[sb] submitScore posted lower', qteType, score, '->', posted);
         tellOnce(_lowerToldAt, qteType, 'Score saved as ' + posted + ' - the run could only be checked that far.');
-      } else console.log('[sb] submitScore ok (verified)', qteType, score, PLATFORM);
+      } else console.debug('[sb] submitScore ok (verified)', qteType, score, PLATFORM);
       return 'accepted';
     }
     if (status === 'held') {
-      console.log('[sb] submitScore held for review', qteType, score);
+      console.debug('[sb] submitScore held for review', qteType, score);
       tellOnce(_heldToldAt, qteType, 'Score held for review - it goes on the board once an admin approves it.');
       return 'accepted';
     }
@@ -878,7 +914,7 @@
     // (supabase/qte-scores.sql, score_reviews). The server has the score, so
     // there is nothing to retry; say so once per run, not once per point.
     if (status === 'held') {
-      console.log('[sb] submitScore held for review', qteType, score);
+      console.debug('[sb] submitScore held for review', qteType, score);
       tellOnce(_heldToldAt, qteType, 'Score held for review - it goes on the board once an admin approves it.');
       return 'accepted';
     }
@@ -897,7 +933,7 @@
       scoreToast(SCORE_REFUSALS[status]);
       return 'refused';
     }
-    console.log('[sb] submitScore ok', qteType, score, PLATFORM);
+    console.debug('[sb] submitScore ok', qteType, score, PLATFORM);
     return 'accepted';
   }
 
@@ -995,9 +1031,9 @@
     if (!behind.length) return;
     // A score still on its way (or held for review) is not "behind".
     if (behind.every(b => (_pending[b.type] || 0) >= b.local)) return;
-    console.log('[sb] local bests the server does not hold — clearing them so new highs submit:',
+    console.debug('[sb] local bests the server does not hold — clearing them so new highs submit:',
                 behind.map(b => b.type + ' ' + b.local).join(', '));
-    window.dispatchEvent(new Event('alb-scores-reset'));
+    resetLocalBests();
   }
 
   // ---- fetch top-10 for a QTE (current month only) ----
@@ -1202,6 +1238,9 @@
 
   function openProfileMenu() {
     closeProfileMenu();
+    // Most of this menu lives in the app scripts, and the overlay's window must open
+    // within a few seconds of the click.
+    window._need('app').catch(() => {});
     const avatar = document.querySelector('.sb-avatar');
     if (!avatar) return;
     const name = currentProfile?.username || '';
@@ -1216,16 +1255,16 @@
       </div>
       <div class="sb-menu-divider"></div>
       <button class="sb-menu-item" onclick="window._openSettings()">&#9881;&nbsp; Settings</button>
-      <button class="sb-menu-item" onclick="window._closeProfileMenu();window._overlayToggle?.()">UI Overlay</button>
+      <button class="sb-menu-item" onclick="window._closeProfileMenu();window._run('_overlayToggle')">UI Overlay</button>
       <button class="sb-menu-item sb-menu-item-trackers" onclick="window._toggleTrackerSubmenu(event)">Trackers <span class="sb-submenu-arrow" id="sb-trackers-arrow">&#9656;</span></button>
       <div class="sb-submenu" id="sb-trackers-submenu" style="display:none">
-        <button class="sb-menu-item sb-menu-item-venia" onclick="window._closeProfileMenu();window._veniaTrackerOpen?.()">&#9711;&nbsp; Venia Orb Tracker</button>
-        <button class="sb-menu-item sb-menu-item-petent" onclick="window._closeProfileMenu();window._petentTrackerOpen?.()">&#9632;&nbsp; Petent Tracker</button>
-        <button class="sb-menu-item sb-menu-item-astra" onclick="window._closeProfileMenu();window._astraTrackerOpen?.()">&#9733;&nbsp; Astra Tracker</button>
-        <button class="sb-menu-item sb-menu-item-amorus" onclick="window._closeProfileMenu();window._amorusTrackerOpen?.()">&#9670;&nbsp; Amorus Tracker</button>
+        <button class="sb-menu-item sb-menu-item-venia" onclick="window._closeProfileMenu();window._run('_veniaTrackerOpen')">&#9711;&nbsp; Venia Orb Tracker</button>
+        <button class="sb-menu-item sb-menu-item-petent" onclick="window._closeProfileMenu();window._run('_petentTrackerOpen')">&#9632;&nbsp; Petent Tracker</button>
+        <button class="sb-menu-item sb-menu-item-astra" onclick="window._closeProfileMenu();window._run('_astraTrackerOpen')">&#9733;&nbsp; Astra Tracker</button>
+        <button class="sb-menu-item sb-menu-item-amorus" onclick="window._closeProfileMenu();window._run('_amorusTrackerOpen')">&#9670;&nbsp; Amorus Tracker</button>
       </div>
-      <button class="sb-menu-item sb-menu-item-bank" onclick="window._closeProfileMenu();window._bankOpen?.()">Bank</button>
-      ${canUseAI() ? `<div class="sb-menu-divider"></div><button class="sb-menu-item sb-menu-item-ai" onclick="window._closeProfileMenu();window._openBuildAI?.()">&#10022;&nbsp; AI</button>` : ''}${isAdmin() ? `<button class="sb-menu-item sb-menu-item-admin" onclick="window._openAdminPanel()">&#9760;&nbsp; Admin Panel <span id="sb-menu-report-badge" class="sb-report-badge" style="display:none"></span></button>` : ''}
+      <button class="sb-menu-item sb-menu-item-bank" onclick="window._closeProfileMenu();window._run('_bankOpen')">Bank</button>
+      ${canUseAI() ? `<div class="sb-menu-divider"></div><button class="sb-menu-item sb-menu-item-ai" onclick="window._closeProfileMenu();window._run('_openBuildAI')">&#10022;&nbsp; AI</button>` : ''}${isAdmin() ? `<button class="sb-menu-item sb-menu-item-admin" onclick="window._openAdminPanel()">&#9760;&nbsp; Admin Panel <span id="sb-menu-report-badge" class="sb-report-badge" style="display:none"></span></button>` : ''}
       <div class="sb-menu-divider"></div>
       <button class="sb-menu-item sb-menu-item-danger" onclick="window._sbSignOut()">&#10148;&nbsp; Logout</button>`;
     document.body.appendChild(menu);
@@ -1287,9 +1326,9 @@
       <div class="sb-menu-divider" style="margin:16px 0 12px"></div>
       <button class="auth-btn sb-btn-full sb-btn-toggle-pw" id="sb-toggle-pw-btn" onclick="window._togglePasswordFields()">Change Password</button>
       <div id="sb-pw-fields" style="display:none;margin-top:10px">
-        <input class="sb-input" id="sb-old-pass" type="password" placeholder="Current password" autocomplete="current-password">
-        <input class="sb-input" id="sb-new-pass" type="password" placeholder="New password" autocomplete="new-password">
-        <input class="sb-input" id="sb-conf-pass" type="password" placeholder="Confirm new password" autocomplete="new-password">
+        <input class="sb-input" id="sb-old-pass" type="password" placeholder="Current password" aria-label="Current password" autocomplete="current-password">
+        <input class="sb-input" id="sb-new-pass" type="password" placeholder="New password" aria-label="New password" autocomplete="new-password">
+        <input class="sb-input" id="sb-conf-pass" type="password" placeholder="Confirm new password" aria-label="Confirm new password" autocomplete="new-password">
         <div class="sb-err" id="sb-pw-err"></div>
         <button class="auth-btn sb-btn-full" id="sb-pw-btn" onclick="window._changePassword()">Confirm Change</button>
       </div>
@@ -1336,7 +1375,7 @@
         <input type="range" id="crop-zoom" min="1" max="3" step="0.01" value="1"
           style="flex:1;max-width:180px;accent-color:#66aaff">
       </div>
-      <p style="font-size:11px;color:#555;text-align:center;margin:0 0 14px">Drag to reposition</p>
+      <p style="font-size:11px;color:#8a8a8a;text-align:center;margin:0 0 14px">Drag to reposition</p>
       <div style="display:flex;gap:8px;justify-content:center">
         <button class="auth-btn" id="crop-apply-btn" onclick="window._cropApply()">Apply</button>
         <button class="auth-btn auth-btn-out" onclick="window._closeModal()">Cancel</button>
@@ -1487,7 +1526,9 @@
         return;
       }
 
-      const { data: { publicUrl } } = sb.storage.from('avatars').getPublicUrl(path);
+      // Same path every time, so without the stamp browsers and the CDN go on
+      // showing the old picture - including one somebody meant to take down.
+      const publicUrl = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
       const { error: profErr } = await sb.from('profiles').update({ avatar_url: publicUrl }).eq('id', currentUser.id);
       if (profErr) {
         openModal(`
@@ -1567,7 +1608,7 @@
     openModal(`
       <h2 class="sb-title">Reset Password</h2>
       <p style="font-size:0.85rem;color:#b0a8c8;margin-bottom:10px">Enter your account email and we'll send a reset link.</p>
-      <input class="sb-input" id="fp-email" type="email" placeholder="Email" autocomplete="email" />
+      <input class="sb-input" id="fp-email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" />
       <div class="sb-err" id="fp-err"></div>
       <button class="auth-btn sb-submit" onclick="window._submitForgotPassword()">Send Reset Email</button>
       <p class="sb-switch"><button class="sb-link" onclick="window._openAuthModal('login')">Back to Login</button></p>
@@ -1611,8 +1652,8 @@
     openModal(`
       <h2 class="sb-title">Set New Password</h2>
       <p id="np-status" style="font-size:0.85rem;color:#b0a8c8;margin-bottom:10px">Verifying reset link…</p>
-      <input class="sb-input" id="np-pass" type="password" placeholder="New password" autocomplete="new-password" disabled />
-      <input class="sb-input" id="np-pass2" type="password" placeholder="Confirm new password" autocomplete="new-password" disabled />
+      <input class="sb-input" id="np-pass" type="password" placeholder="New password" aria-label="New password" autocomplete="new-password" disabled />
+      <input class="sb-input" id="np-pass2" type="password" placeholder="Confirm new password" aria-label="Confirm new password" autocomplete="new-password" disabled />
       <div class="sb-err" id="np-err"></div>
       <button class="auth-btn sb-submit" id="np-btn" onclick="window._submitNewPassword()" disabled>Verifying…</button>
     `);
@@ -1756,11 +1797,15 @@
     openModal(`
       <button class="sb-close" onclick="window._closeModal()">&times;</button>
       <h3 class="sb-title">${isReg ? 'Create Account' : 'Login'}</h3>
-      ${isReg ? `<input class="sb-input" id="sb-uname" type="text" placeholder="Username (3–20 chars)" maxlength="20" autocomplete="off">` : ''}
-      <input class="sb-input" id="sb-email" type="email" placeholder="Email" autocomplete="email">
-      <input class="sb-input" id="sb-pass"  type="password" placeholder="Password" autocomplete="${isReg ? 'new-password' : 'current-password'}">
-      ${isReg ? `<input class="sb-input" id="sb-pass2" type="password" placeholder="Confirm password" autocomplete="new-password">` : ''}
-      <div class="sb-err" id="sb-err"></div>
+      ${isReg ? `<label class="sb-label" for="sb-uname">Username (3–20 characters)</label>
+      <input class="sb-input" id="sb-uname" type="text" maxlength="20" autocomplete="username">` : ''}
+      <label class="sb-label" for="sb-email">Email</label>
+      <input class="sb-input" id="sb-email" type="email" autocomplete="email">
+      <label class="sb-label" for="sb-pass">Password</label>
+      <input class="sb-input" id="sb-pass"  type="password" autocomplete="${isReg ? 'new-password' : 'current-password'}">
+      ${isReg ? `<label class="sb-label" for="sb-pass2">Confirm password</label>
+      <input class="sb-input" id="sb-pass2" type="password" autocomplete="new-password">` : ''}
+      <div class="sb-err" id="sb-err" role="alert"></div>
       <button class="auth-btn sb-submit" onclick="window._submitAuth('${mode}')">${isReg ? 'Register' : 'Login'}</button>
       <p class="sb-switch">${isReg ? 'Already have an account?' : "Don't have an account?"}
         <button class="sb-link" onclick="window._openAuthModal('${isReg ? 'login' : 'register'}')">${isReg ? 'Login' : 'Register'}</button></p>
@@ -1951,7 +1996,6 @@
 
     grid.innerHTML = '<div class="sb-loading">Loading&hellip;</div>';
     try {
-    await loadBannedCache();
     const types = lbGroupTypes(group);
     const allTypes = types.map(t => t + suffix);
 
@@ -1969,9 +2013,11 @@
     const [lbRes, recordMap] = await Promise.all([
       lbQuery,
       fetchRecordsBatch(allTypes).catch(() => ({})),
+      loadBannedCache().catch(() => {}),
     ]);
 
-    if (lbRes.error) console.error('[sb] loadAllLeaderboards lb error', lbRes.error.message);
+    // An empty board reads as "nobody has played", so a failed load must not draw one.
+    if (lbRes.error) throw new Error(lbRes.error.message);
 
     // Step 2: batch fetch all profiles needed
     const lbRows = lbRes.data || [];
@@ -2001,7 +2047,7 @@
       });
     }
     // Patch recordMap with full profile data
-    for (const [qt, rec] of Object.entries(recordMap)) {
+    for (const rec of Object.values(recordMap)) {
       const p = pm[rec.user_id];
       if (p) { rec.username = p.username; rec.avatar_url = p.avatar_url || null; }
     }
@@ -2037,7 +2083,8 @@
     _allLbLast = { key: _lbKey, at: Date.now() };
     } catch (e) {
       console.error('[sb] loadAllLeaderboards error', e);
-      grid.innerHTML = '<p class="sb-empty">Failed to load leaderboards. Please refresh.</p>';
+      _allLbLast = { key: '', at: 0 };
+      grid.innerHTML = '<div class="load-failed" role="alert">Couldn’t load the leaderboards. Check your connection and try again.<button type="button" onclick="window._loadAllLeaderboards(undefined,undefined,true)">Try again</button></div>';
     }
   }
 
@@ -2054,7 +2101,7 @@
         <h3 class="sb-delete-confirm-title">Delete Account</h3>
         <p class="sb-delete-confirm-body">This will permanently delete your account and its associated data. Donation records may be kept for the supporters list and our financial records. <strong>This cannot be undone.</strong></p>
         <p class="sb-delete-confirm-body" style="margin-top:6px">Type <strong>DELETE</strong> to confirm:</p>
-        <input class="sb-input" id="sb-delete-confirm-input" type="text" placeholder="DELETE" autocomplete="off" style="margin-top:8px">
+        <input class="sb-input" id="sb-delete-confirm-input" aria-label="Type DELETE to confirm" type="text" placeholder="DELETE" autocomplete="off" style="margin-top:8px">
         <div class="sb-err" id="sb-delete-confirm-err"></div>
         <div class="sb-delete-confirm-actions">
           <button class="auth-btn sb-btn-delete-account" onclick="window._confirmDeleteAccount()">Delete My Account</button>
@@ -2086,7 +2133,6 @@
   }
 
   // ---- admin panel ----
-  let _adminTab = 'actions';
 
   function adminSetStatus(msg, ok = false) {
     const el = document.getElementById('sb-admin-status');
@@ -2096,7 +2142,6 @@
   }
 
   function adminSwitchTab(tab) {
-    _adminTab = tab;
     document.querySelectorAll('.sb-admin-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
     document.querySelectorAll('.sb-admin-panel').forEach(p => p.style.display = p.dataset.panel === tab ? 'block' : 'none');
   }
@@ -2194,7 +2239,6 @@
       </div>
     `);
     document.querySelector('.sb-modal-box')?.classList.add('sb-admin-modal-box');
-    _adminTab = 'actions';
     _adminCurrentUser = null;
     window._reportsSyncBadges?.();
   }
@@ -2656,7 +2700,7 @@
     // The ban first, on its own: it is the call that can refuse (an admin, or a
     // card gone stale under a rename), and a refusal must not arrive after the
     // scores and listings are already gone.
-    const { data: banStatus, error: banErr } = await sb.rpc('admin_ban_user',
+    const { error: banErr } = await sb.rpc('admin_ban_user',
       { p_username: _adminCurrentUser.username, p_user_id: _adminCurrentUser.id });
     if (banErr) { adminSetStatus(banErr.message); return; }
     const results = await Promise.all([

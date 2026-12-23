@@ -1,0 +1,34 @@
+<!--{"path":"guides/stats/","ads":true,"title":"Arcane Lineage stats: milestones, crit chance and damage reduction","h1":"Stats, milestones and crit","desc":"What each stat does in Arcane Lineage, the 25, 60 and 110 milestones, points per level, how crit works past 100% and what damage reduction points are worth.","date":"2026-12-22"}-->
+<p class="lead">A level 50 character has 150 points to spend, and one stat at 110 takes most of them. This page shows what you get for the points and what you give up.</p>
+
+<h2>How many points you have</h2>
+<p>You get three points a level up to level 50. Every ten levels also adds one free point to all five stats.</p>
+{{levelTable}}
+
+<h2>Milestones</h2>
+{{milestoneTable}}
+<p>Milestones count your total: points, race, level bonus, armour, gear and buffs that are active in the fight. So you don’t have to invest the full 110. With +5 from levels and one T6 Mono gear (+9), a race with 2 base Strength needs {{invest110}} points to reach 110 Strength.</p>
+<p>Two stats at 110 need 220 between them. Your points and the level bonus cover 160, so the rest must come from gear and race. If you can’t get there, one stat at 110 and one at 60 costs 50 less.</p>
+
+<h2>What one point does</h2>
+<dl class="defs">
+  <dt>Strength</dt><dd>Raises moves with STR scaling. A tenth of it becomes damage reduction while you block.</dd>
+  <dt>Arcane</dt><dd>Raises moves with ARC scaling. A tenth of it becomes your chance to gain a bonus energy each turn: 110 Arcane is 11%.</dd>
+  <dt>Endurance</dt><dd>One point is about one max HP, on top of the 45 everyone has. A quarter of it is added to both incoming and outgoing healing.</dd>
+  <dt>Speed</dt><dd>A tenth of it becomes Initiative, and the highest Initiative acts first.</dd>
+  <dt>Luck</dt><dd>Two points are 1% crit chance. Luck doesn’t raise crit damage, apart from the milestone at 25.</dd>
+</dl>
+
+<h2>Crit chance above 100% still counts</h2>
+<p>A normal crit deals double damage. Past 100% you always crit, and the rest is your chance of the next tier. Each tier adds 1 to the multiplier: 2, then 3 for an orange crit, then 4 for a red one.</p>
+{{critTable}}
+<p>With the basic ×2 crit damage, every 1% of crit chance adds the same amount to your average, before and after 100%. There’s no wall to stop at. Crit <em>damage</em> changes that slightly: at ×2.5, a percent is worth half as much again until you reach 100%, then drops back.</p>
+<p>So raise crit chance first if you’re far below 100%, and look at crit damage once most of your hits crit.</p>
+
+<h2>Damage reduction never reaches 100%</h2>
+<p>All your damage reduction is added up as points. You then take 100 ÷ (100 + points) of a hit.</p>
+{{drTable}}
+<p>The last column makes extra points look worse and worse, but the middle one shows why they aren’t: each point adds one more HP to every 100 you have, however many you already own. Compare it with Endurance on that basis. At 150 HP, one point of damage reduction is worth 1.5 HP against anything that isn’t true damage.</p>
+<p>Negative points work differently. The damage you take creeps towards double and never passes it, so a build at −100 takes 150%.</p>
+
+<p class="next">Next: <a href="/guides/gear-tiers/">gear tiers and traits</a>, where the rest of your stats come from. To test a spread, open the <a href="/#builder">Builder</a> and press Details on any stat.</p>

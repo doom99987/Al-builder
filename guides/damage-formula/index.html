@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<!-- Written by tools/site/build-pages.js from tools/site/pages/damage-formula.html. Edit that, not this. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Arcane Lineage damage formula, with a calculator | AL Builder</title>
+  <meta name="description" content="The Arcane Lineage damage formula step by step: stat scaling, which bonuses add, which multiply, boss resistance and crits, with a worked example and a calculator.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://arcanelineagebuilder.com/guides/damage-formula/">
+  <meta name="google-adsense-account" content="ca-pub-9640905025021267">
+  <!-- Ads: only on pages made to be read, never on the tools, sign-in, errors or menus.
+       Personalised only for visitors who accepted the privacy prompt (js/trades.js). -->
+  <script>
+    (window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = (function () {
+      try { return localStorage.getItem('alb_consent_version') ? 0 : 1; } catch (e) { return 1; }
+    })();
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9640905025021267" crossorigin="anonymous"></script>
+  <meta property="og:site_name" content="AL Builder">
+  <meta property="og:title" content="How damage is calculated">
+  <meta property="og:description" content="The Arcane Lineage damage formula step by step: stat scaling, which bonuses add, which multiply, boss resistance and crits, with a worked example and a calculator.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://arcanelineagebuilder.com/guides/damage-formula/">
+  <meta property="og:image" content="https://arcanelineagebuilder.com/images/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How damage is calculated","description":"The Arcane Lineage damage formula step by step: stat scaling, which bonuses add, which multiply, boss resistance and crits, with a worked example and a calculator.","url":"https://arcanelineagebuilder.com/guides/damage-formula/","datePublished":"2026-12-22","dateModified":"2026-12-22","inLanguage":"en","author":{"@type":"Organization","name":"AL Builder","url":"https://arcanelineagebuilder.com/about/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://arcanelineagebuilder.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://arcanelineagebuilder.com/guides/"},{"@type":"ListItem","position":3,"name":"How damage is calculated","item":"https://arcanelineagebuilder.com/guides/damage-formula/"}]}]}</script>
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" href="/images/favicon.ico?v=2" sizes="any">
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon-96.png?v=2">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=2">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=Cinzel:wght@600;700&amp;display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=Cinzel:wght@600;700&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="/css/pages.css?v=4">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="AL Builder home"><img src="/images/logo-144.webp" alt="" width="36" height="36"></a>
+  <nav aria-label="Main"><a href="/">Home</a><a href="/guides/" aria-current="true">Guides</a><a href="/#builder">Builder</a><a href="/#builds">Builds</a><a href="/#qte">QTE Trainer</a><a href="/#leaderboards">Leaderboards</a><a href="/#encyclopedia">Encyclopedia</a><a href="/#lore">Lost Lore</a><a href="/#banks">Banks</a></nav>
+</header>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/guides/">Guides</a></nav>
+<h1>How damage is calculated</h1>
+<p class="byline">By <a href="/about/">AL Builder</a> · Updated <time datetime="2026-12-22">22 December 2026</time></p>
+<p class="lead">Most “+X% damage” bonuses in Arcane Lineage are added into one pile. Boss weakness, target statuses and crits multiply on top of it. That difference decides which upgrade is worth taking.</p>
+
+<h2>The formula</h2>
+<div class="formula">
+  <p><b>Scaled hit</b> = base damage × (1 + stat ÷ scaling) + flat damage</p>
+  <p><b>Hit</b> = scaled hit × (1 + all bonuses ÷ 100) × boss multiplier × target statuses × crit</p>
+</div>
+<p>The base damage and the scaling are printed on every move. “STR/80” means that every 80 Strength adds the move’s base damage once more. A move with two scalings, such as “STR/65 + ARC/65”, adds both parts inside the same bracket.</p>
+<p>Multi-hit moves run this once per hit, and each hit rolls its own crit.</p>
+
+<h2>A worked example</h2>
+<p>A Blade Dancer uses Impaling Strike (base 14, STR/80) on Thorian with 110 Strength and a +15% damage buff. Thorian is Vulnerable, and the hit crits.</p>
+<ol class="steps">
+  <li><b>Scale it.</b> 14 × (1 + 110 ÷ 80) = <b>33.25</b></li>
+  <li><b>Add the bonuses.</b> 110 Strength gives Physical moves +20%, and the buff is +15%. That makes +35%, not 1.20 × 1.15. 33.25 × 1.35 = <b>44.89</b></li>
+  <li><b>Apply the boss.</b> Thorian takes ×0.7 from Physical. 44.89 × 0.7 = <b>31.42</b></li>
+  <li><b>Apply Vulnerable.</b> 31.42 × 1.2 = <b>37.71</b></li>
+  <li><b>Apply the crit.</b> The basic crit multiplier is 2. 37.71 × 2 = <b>75.41</b></li>
+</ol>
+
+<h2 id="calculator">Try your own numbers</h2>
+<form class="calc" id="dmg-calc">
+  <label>Base damage of one hit <input name="base" type="number" min="0" step="0.1" value="14"></label>
+  <label>Hits <input name="hits" type="number" min="1" max="50" value="1"></label>
+  <label>Your stat <input name="stat" type="number" min="0" value="110"></label>
+  <label>Scaling (the number after the slash) <input name="div" type="number" min="1" value="80"></label>
+  <label>All +% bonuses added up <input name="multi" type="number" value="35"></label>
+  <label>Damage type <select name="type"><option>Physical</option><option>Magic</option><option>Fire</option><option>Ice</option><option>Nature</option><option>Poison</option><option>Holy</option><option>Dark</option><option>Hex</option></select></label>
+  <label>Target <select name="boss"><option value="{}">No boss (×1)</option><option value="{&quot;Physical&quot;:0.85,&quot;Fire&quot;:0.5,&quot;Hex&quot;:1.1}">Yar'Thul</option><option value="{&quot;Dark&quot;:0.7,&quot;Physical&quot;:0.7,&quot;Hex&quot;:0.7,&quot;Poison&quot;:0.75,&quot;Nature&quot;:0.9,&quot;Fire&quot;:1.1,&quot;Holy&quot;:1.35}">Thorian</option><option value="{&quot;Physical&quot;:0.8,&quot;Holy&quot;:0.9,&quot;Dark&quot;:1.2}">Seraphon</option><option value="{&quot;Dark&quot;:0.8,&quot;Physical&quot;:0.8,&quot;Holy&quot;:1.2}">Arkhaia</option><option value="{&quot;Hex&quot;:0.9,&quot;Dark&quot;:0.9,&quot;Nature&quot;:1.1,&quot;Holy&quot;:1.2}">Metrom's Vessel</option><option value="{&quot;Hex&quot;:0.75,&quot;Dark&quot;:0.75,&quot;Holy&quot;:1.2,&quot;Fire&quot;:1.2,&quot;Nature&quot;:1.2}">Pterathanaian</option><option value="{&quot;Physical&quot;:0.5,&quot;Holy&quot;:0.5,&quot;Arcane&quot;:0.5,&quot;Fire&quot;:1.25}">Handaconda</option><option value="{}">Shadeblade</option><option value="{&quot;Physical&quot;:0.9,&quot;Magic&quot;:0.7,&quot;Poison&quot;:0.7,&quot;Fire&quot;:1.2,&quot;Nature&quot;:1.2}">Slime King</option><option value="{}">Carnis</option><option value="{&quot;Hex&quot;:1.1,&quot;Physical&quot;:0.85,&quot;Holy&quot;:1.35,&quot;Nature&quot;:0.85,&quot;Fire&quot;:1.15,&quot;Poison&quot;:0.7,&quot;Magic&quot;:1.1,&quot;Dark&quot;:0.6}">Shade of Rex</option><option value="{&quot;Physical&quot;:0.95,&quot;Holy&quot;:1.35,&quot;Nature&quot;:0.85,&quot;Fire&quot;:1.15,&quot;Dark&quot;:0.6,&quot;Poison&quot;:0.7}">Shade of Ozurie</option><option value="{&quot;Hex&quot;:1.1,&quot;Physical&quot;:0.95,&quot;Holy&quot;:1.35,&quot;Fire&quot;:1.15,&quot;Dark&quot;:0.6,&quot;Poison&quot;:0.7,&quot;Nature&quot;:0.85}">Shade of Sylvanis</option><option value="{&quot;Physical&quot;:0.9,&quot;Holy&quot;:1.35,&quot;Nature&quot;:0.85,&quot;Fire&quot;:1.15,&quot;Dark&quot;:0.6,&quot;Poison&quot;:0.7}">Shade of Loras</option><option value="{&quot;Physical&quot;:0.95,&quot;Holy&quot;:1.35,&quot;Nature&quot;:0.85,&quot;Fire&quot;:0.7,&quot;Dark&quot;:0.6,&quot;Poison&quot;:0.7,&quot;Magic&quot;:0.9}">Shade of Kartha</option><option value="{}">White Bunny</option><option value="{&quot;Ice&quot;:0.7,&quot;Magic&quot;:0.8,&quot;Dark&quot;:1.1,&quot;Fire&quot;:1.3}">Frosted Slime</option><option value="{&quot;Ice&quot;:0.7,&quot;Magic&quot;:0.8,&quot;Dark&quot;:1.1,&quot;Fire&quot;:1.3}">Joyous Spirit</option><option value="{&quot;Poison&quot;:0.8,&quot;Magic&quot;:0.9,&quot;Fire&quot;:1.2}">Slime</option><option value="{&quot;Nature&quot;:0.6,&quot;Hex&quot;:0.85,&quot;Magic&quot;:0.85,&quot;Physical&quot;:1.1,&quot;Dark&quot;:1.2}">Grass Spirit</option><option value="{&quot;Poison&quot;:0.8,&quot;Hex&quot;:0.9,&quot;Fire&quot;:1.1,&quot;Holy&quot;:1.2}">Zombie Mushroom</option><option value="{&quot;Physical&quot;:0.9,&quot;Nature&quot;:1.1}">Sand Elemental</option><option value="{&quot;Fire&quot;:0.8,&quot;Physical&quot;:0.95,&quot;Poison&quot;:1.2}">Desert Bandit</option><option value="{&quot;Hex&quot;:0.8,&quot;Dark&quot;:0.8,&quot;Nature&quot;:0.8,&quot;Poison&quot;:1.1}">Stray Sandstorm</option><option value="{&quot;Physical&quot;:0.75,&quot;Dark&quot;:1.1,&quot;Nature&quot;:1.1,&quot;Magic&quot;:1.1}">Sand Golem</option><option value="{&quot;Hex&quot;:0.6,&quot;Poison&quot;:0.6,&quot;Physical&quot;:0.8,&quot;Magic&quot;:1.2,&quot;Fire&quot;:1.2}">Fog Spirit</option><option value="{&quot;Poison&quot;:-1.5,&quot;Hex&quot;:0.7,&quot;Physical&quot;:0.9,&quot;Magic&quot;:1.1,&quot;Fire&quot;:1.3}">Venom Shroom</option><option value="{&quot;Hex&quot;:0.2,&quot;Poison&quot;:0.5,&quot;Dark&quot;:0.7,&quot;Physical&quot;:0.85,&quot;Fire&quot;:1.2,&quot;Holy&quot;:1.3}">Cursed Corpse</option><option value="{&quot;Poison&quot;:0.5,&quot;Dark&quot;:0.5,&quot;Hex&quot;:0.7,&quot;Physical&quot;:0.9,&quot;Holy&quot;:1.1,&quot;Fire&quot;:1.3}">Cess Horror</option><option value="{&quot;Fire&quot;:0.45,&quot;Physical&quot;:0.85,&quot;Dark&quot;:1.2}">Lava Crab</option><option value="{&quot;Fire&quot;:0.6,&quot;Physical&quot;:0.8,&quot;Nature&quot;:0.9,&quot;Magic&quot;:1.2}">Magma Golem</option><option value="{&quot;Dark&quot;:0.7,&quot;Magic&quot;:0.8,&quot;Poison&quot;:0.8,&quot;Fire&quot;:1.1,&quot;Holy&quot;:1.2}">Star Slime</option><option value="{&quot;Physical&quot;:0.9,&quot;Magic&quot;:1.1,&quot;Fire&quot;:1.1}">Goblin</option><option value="{&quot;Hex&quot;:0.8,&quot;Poison&quot;:0.8,&quot;Nature&quot;:0.8,&quot;Holy&quot;:1.2,&quot;Magic&quot;:1.2,&quot;Physical&quot;:1.2,&quot;Fire&quot;:1.2}">Gon</option><option value="{&quot;Physical&quot;:0.6,&quot;Poison&quot;:0.6,&quot;Fire&quot;:0.6,&quot;Hex&quot;:0.6,&quot;Nature&quot;:0.6,&quot;Holy&quot;:1.1}">Thanasludd</option><option value="{&quot;Fire&quot;:0.8,&quot;Physical&quot;:0.95,&quot;Poison&quot;:1.2}">Night Raider</option><option value="{&quot;Physical&quot;:0.75,&quot;Holy&quot;:0.75,&quot;Fire&quot;:0.75,&quot;Magic&quot;:1.25,&quot;Dark&quot;:1.25}">Duneguard</option><option value="{&quot;Hex&quot;:0.5,&quot;Dark&quot;:0.5,&quot;Physical&quot;:0.8,&quot;Poison&quot;:0.8,&quot;Fire&quot;:1.1,&quot;Holy&quot;:1.3}">Sentient Darkness</option><option value="{&quot;Hex&quot;:0.8,&quot;Dark&quot;:0.8,&quot;Fire&quot;:1.3,&quot;Holy&quot;:1.3}">Ptoruco</option><option value="{}">Sand Bunny</option><option value="{}">Magmatic Bunny</option><option value="{}">Malevolent Bunny</option><option value="{}">Gigapascha</option><option value="{&quot;Physical&quot;:0.85,&quot;Poison&quot;:0.4,&quot;Dark&quot;:0.7,&quot;Ice&quot;:1.1,&quot;Fire&quot;:1.25,&quot;Holy&quot;:1.4}">Reanimant</option><option value="{&quot;Poison&quot;:0.2,&quot;Nature&quot;:0.7,&quot;Physical&quot;:0.9,&quot;Ice&quot;:1.1,&quot;Holy&quot;:1.1,&quot;Fire&quot;:1.35}">Infused Mushroom</option><option value="{&quot;Dark&quot;:0.6,&quot;Magic&quot;:1.1,&quot;Holy&quot;:1.3}">Tunechudd</option><option value="{&quot;Dark&quot;:0.6,&quot;Poison&quot;:0.7,&quot;Holy&quot;:1.35}">Zealot</option><option value="{&quot;Fire&quot;:0.6,&quot;Magic&quot;:0.8,&quot;Nature&quot;:0.9,&quot;Dark&quot;:0.9,&quot;Holy&quot;:1.15,&quot;Physical&quot;:1.2}">Magical Zealot</option><option value="{&quot;Nature&quot;:0.4,&quot;Poison&quot;:0.6,&quot;Dark&quot;:0.75,&quot;Physical&quot;:0.85,&quot;Holy&quot;:1.1,&quot;Ice&quot;:1.15,&quot;Fire&quot;:1.5}">Arboreal Animant</option></select></label>
+  <label>Crit chance % <input name="cc" type="number" min="0" value="40"></label>
+  <label>Crit damage multiplier <input name="cm" type="number" min="1" step="0.05" value="2"></label>
+  <fieldset><legend>Target statuses</legend>
+    <label><input type="checkbox" name="st" value="1.2" checked> Vulnerable ×1.2</label>
+    <label><input type="checkbox" name="st" value="2"> Hexed ×2</label>
+    <label><input type="checkbox" name="st" value="1.35" data-only="Physical,Magic"> Fractured ×1.35</label>
+    <label><input type="checkbox" name="st" value="1.05"> Poisoned ×1.05</label>
+  </fieldset>
+  <output id="dmg-out" aria-live="polite">The calculator needs JavaScript. The worked example above shows the same steps.</output>
+</form>
+<p>This covers one move at a time. The Builder’s <a href="/#builder">Dmg Calc tab</a> does the same sum for your whole build and knows your gear, enchant, passives and form.</p>
+
+<h2>What adds and what multiplies</h2>
+<div class="two">
+  <div><h3>Adds into the one pile</h3>
+    <ul><li>Damage buffs from passives, gear and enchants</li><li>Team damage buffs</li><li>The +20% from 110 Strength or 110 Arcane</li><li>The extra energy you put into Lightning Crash</li><li>Empowered Pierce’s +50% on a crit</li></ul></div>
+  <div><h3>Multiplies by itself</h3>
+    <ul><li>The boss’s weakness or resistance</li><li>Vulnerable (×1.2, or ×1.25 with Crusher)</li><li>Hexed (×2)</li><li>Fractured (×1.35, Physical and Magic only)</li><li>Poisoned (×1.05)</li><li>Haunted (3% a stack, up to five)</li><li>Metrom’s Grasp (×2 on hits)</li><li>Condemned (×1.1 to ×1.5)</li><li>Spiked Steel Ball’s extra hit (×1.35)</li><li>Stealth Strike from Invisible (×2), Shadow Form (×1.2) and Shadow Master (×1.3)</li></ul></div>
+</div>
+
+<h2>What that means for a build</h2>
+<h3>Bonuses are worth less the more you have</h3>
+<p>With no other bonus, a +20% buff is 20% more damage. If you already have +100%, it takes you from 200% to 220%, which is only 10% more. Look at your total before spending a slot on another small bonus.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="What another +20% is really worth">
+<table>
+<caption>What another +20% is really worth</caption>
+<thead><tr><th scope="col">Bonuses you already have</th><th scope="col" class="num">Total with +20% more</th><th scope="col" class="num">Real gain</th></tr></thead>
+<tbody>
+<tr><th scope="row">+0%</th><td class="num">+20%</td><td class="num">20%</td></tr>
+<tr><th scope="row">+25%</th><td class="num">+45%</td><td class="num">16%</td></tr>
+<tr><th scope="row">+50%</th><td class="num">+70%</td><td class="num">13.3%</td></tr>
+<tr><th scope="row">+100%</th><td class="num">+120%</td><td class="num">10%</td></tr>
+<tr><th scope="row">+150%</th><td class="num">+170%</td><td class="num">8%</td></tr>
+<tr><th scope="row">+200%</th><td class="num">+220%</td><td class="num">6.7%</td></tr>
+</tbody>
+</table>
+</div>
+<h3>The right damage type beats most gear</h3>
+<p>On Thorian, Holy deals ×1.35 and Physical ×0.7. Swapping one for the other is 93% more damage from the same numbers. Few buffs come close. The <a href="/guides/bosses/">boss guide</a> lists every weakness.</p>
+<h3>Statuses are always worth full price</h3>
+<p>Vulnerable gives its whole 20% no matter how large your pile is, and it helps your team too.</p>
+
+<h2>Where this comes from</h2>
+<p>The formula is the one the game’s Withered Grove update described, and the site has used it since 21 September 2026. Stealth Strike and Shadow Form were moved from the pile to separate multipliers on 31 October 2026. Small differences from the game are normal, because it rounds what it shows. If you see a bigger gap, <a href="/contact/">tell us</a>.</p>
+<nav class="more" aria-label="More guides"><h2>More guides</h2><ul><li><a href="/guides/balance-history/">Balance history</a></li><li><a href="/guides/bosses/">Boss weaknesses and attacks</a></li><li><a href="/guides/class-damage/">Class moves compared</a></li><li><a href="/guides/gear-tiers/">Gear tiers, traits and Unique Tiers</a></li><li><a href="/guides/qte/">QTE timing, in milliseconds</a></li><li><a href="/guides/races/">Races compared</a></li><li><a href="/guides/stats/">Stats, milestones and crit</a></li></ul></nav>
+</main>
+<footer>
+  <nav aria-label="Site"><a href="/guides/">Guides</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/help/">Help</a><a href="/changelog/">Changelog</a><a href="/html/privacy.html">Privacy Policy</a><a href="/html/terms.html">Terms and Conditions</a></nav>
+  <p>Unofficial fan site. Not affiliated with or endorsed by the creators of Arcane Lineage.</p>
+</footer>
+<script src="/js/pages.js?v=1" defer></script>
+</body>
+</html>

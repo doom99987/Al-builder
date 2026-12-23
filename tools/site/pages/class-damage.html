@@ -1,0 +1,25 @@
+<!--{"path":"guides/class-damage/","ads":true,"title":"Arcane Lineage class moves compared by damage and energy","h1":"Class moves compared","desc":"Every Arcane Lineage class attack with known scaling, compared at 100 in its best stat: damage, damage per energy and what ten more points add.","date":"2026-12-22"}-->
+<p class="lead">A move with a big base number isn’t always the stronger one. Scaling, energy and cooldown change the order. Here are {{attackCount}} class attacks measured the same way.</p>
+
+<h2>How they’re measured</h2>
+<p>Each move is worked out at 100 in its best scaling stat and zero in any other, with no buffs, no crit and a target that neither resists nor is weak. “Damage” is the whole move on one target, all hits landing. Where the hits scale differently, as in Burst Combo and Crucible, each is worked out on its own. Click a column heading to sort by it.</p>
+{{classTable}}
+
+<h2>What stands out</h2>
+<ul>
+  <li><b>Most damage in one cast:</b> {{topRaw}}.</li>
+  <li><b>Most damage per energy:</b> {{topPer}}. Cheap moves do well here, and that matters when you usually gain one energy a turn.</li>
+  <li><b>Steepest scaling:</b> {{topTen}}. These gain the most from every stat point, so they pull further ahead late in the game.</li>
+</ul>
+<p>Three moves are better than the table shows. Pronouncement’s base damage goes from 5 to 25 if the target has any Karma, which makes it {{karma}} for one hit, and every 10 Karma adds another hit. Carnage and Lightning Crash spend all your energy, and are listed at their minimum of 3. At 6 energy, Carnage reaches {{carnage6}} and Lightning Crash {{crash6}}.</p>
+<p>Moves with two scalings also improve once you raise the second stat. Holy Crash gains from Endurance as well as Strength, for example, so a tanky Paladin loses less damage than this table suggests.</p>
+
+<h2>What the table leaves out</h2>
+<p>Summons act on their own, so they aren’t ranked here. The Necromancer’s skeleton hits with Smack ({{smack}}) and Bone Spray ({{spray}}) at 100 Arcane, and the Darkwraith’s Darkbeast with Pounce ({{pounce}}) and Void Bite ({{voidbite}}).</p>
+<p>The Apostate’s attacks are missing because the game hasn’t stated their scaling. Marauder’s Cleave has the same gap, and the Darkwraith’s Darkcore Eruption depends on how many Darkcores you hold. Support classes like Bard have no entry because their moves don’t deal direct damage.</p>
+<p>And damage isn’t the whole move. Pommel Strike and Serpent Strike rank low here, but you use them for the stun chance and the bleed.</p>
+
+<h2>Which class leads where</h2>
+<p>Every base class branches into super classes by alignment:</p>
+{{classPaths}}
+<p>To see these numbers with your own stats, gear and crit, set your class in the <a href="/#builder">Builder</a> and open Dmg Calc.</p>

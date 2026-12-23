@@ -107,6 +107,8 @@
 
     async function main() {
       try {
+        // The trainers load on demand (js/loader.js).
+        await window._need('qte');
         // On a cold cache 'load' can beat the last of the site's scripts here.
         for (let i = 0; i < 200 && !(window.QteRules && typeof window._toggleQteMode === 'function'
              && typeof window.switchQteTab === 'function' && typeof window._sbSubmitScore === 'function'); i++) await sleep(100);

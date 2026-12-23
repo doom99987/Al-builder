@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<!-- Written by tools/site/build-pages.js from tools/site/pages/bosses.html. Edit that, not this. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Arcane Lineage boss weaknesses, health and attacks | AL Builder</title>
+  <meta name="description" content="Health, weaknesses, resistances and attacks for every Arcane Lineage boss and mini boss, with which attacks you can block or dodge and what to bring.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://arcanelineagebuilder.com/guides/bosses/">
+  <meta name="google-adsense-account" content="ca-pub-9640905025021267">
+  <!-- Ads: only on pages made to be read, never on the tools, sign-in, errors or menus.
+       Personalised only for visitors who accepted the privacy prompt (js/trades.js). -->
+  <script>
+    (window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = (function () {
+      try { return localStorage.getItem('alb_consent_version') ? 0 : 1; } catch (e) { return 1; }
+    })();
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9640905025021267" crossorigin="anonymous"></script>
+  <meta property="og:site_name" content="AL Builder">
+  <meta property="og:title" content="Boss weaknesses and attacks">
+  <meta property="og:description" content="Health, weaknesses, resistances and attacks for every Arcane Lineage boss and mini boss, with which attacks you can block or dodge and what to bring.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://arcanelineagebuilder.com/guides/bosses/">
+  <meta property="og:image" content="https://arcanelineagebuilder.com/images/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Boss weaknesses and attacks","description":"Health, weaknesses, resistances and attacks for every Arcane Lineage boss and mini boss, with which attacks you can block or dodge and what to bring.","url":"https://arcanelineagebuilder.com/guides/bosses/","datePublished":"2026-12-22","dateModified":"2026-12-22","inLanguage":"en","author":{"@type":"Organization","name":"AL Builder","url":"https://arcanelineagebuilder.com/about/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://arcanelineagebuilder.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://arcanelineagebuilder.com/guides/"},{"@type":"ListItem","position":3,"name":"Boss weaknesses and attacks","item":"https://arcanelineagebuilder.com/guides/bosses/"}]}]}</script>
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" href="/images/favicon.ico?v=2" sizes="any">
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon-96.png?v=2">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=2">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=Cinzel:wght@600;700&amp;display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=Cinzel:wght@600;700&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="/css/pages.css?v=4">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="AL Builder home"><img src="/images/logo-144.webp" alt="" width="36" height="36"></a>
+  <nav aria-label="Main"><a href="/">Home</a><a href="/guides/" aria-current="true">Guides</a><a href="/#builder">Builder</a><a href="/#builds">Builds</a><a href="/#qte">QTE Trainer</a><a href="/#leaderboards">Leaderboards</a><a href="/#encyclopedia">Encyclopedia</a><a href="/#lore">Lost Lore</a><a href="/#banks">Banks</a></nav>
+</header>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/guides/">Guides</a></nav>
+<h1>Boss weaknesses and attacks</h1>
+<p class="byline">By <a href="/about/">AL Builder</a> · Updated <time datetime="2026-12-22">22 December 2026</time></p>
+<p class="lead">Bringing the right damage type can matter more than your last three gear upgrades. Find the boss, see what it’s weak to, and check which attacks you can’t avoid.</p>
+
+<h2>At a glance</h2>
+<p>The last column divides the boss’s health by its best weakness. It shows how much damage you really need if you bring the right type.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bosses and mini bosses: health, weakness and resistance">
+<table class="sortable">
+<caption>Bosses and mini bosses: health, weakness and resistance</caption>
+<thead><tr><th scope="col">Boss</th><th scope="col" class="num">HP</th><th scope="col" class="num">Corrupted HP</th><th scope="col">Takes most from</th><th scope="col">Takes least from</th><th scope="col" class="num">HP it feels like with the best type</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#yarthul">Yar'Thul</a></th><td data-v="800" class="num">800</td><td data-v="1200" class="num">1,200</td><td>Hex ×1.1</td><td>Fire ×0.5</td><td data-v="727" class="num">727</td></tr>
+<tr><th scope="row"><a href="#thorian">Thorian</a></th><td data-v="2000" class="num">2,000</td><td data-v="3000" class="num">3,000</td><td>Holy ×1.35</td><td>Dark, Physical and Hex ×0.7</td><td data-v="1481" class="num">1,481</td></tr>
+<tr><th scope="row"><a href="#seraphon">Seraphon</a></th><td data-v="3500" class="num">3,500</td><td data-v="5250" class="num">5,250</td><td>Dark ×1.2</td><td>Physical ×0.8</td><td data-v="2917" class="num">2,917</td></tr>
+<tr><th scope="row"><a href="#arkhaia">Arkhaia</a></th><td data-v="4000" class="num">4,000</td><td data-v="6000" class="num">6,000</td><td>Holy ×1.2</td><td>Dark and Physical ×0.8</td><td data-v="3333" class="num">3,333</td></tr>
+<tr><th scope="row"><a href="#metroms-vessel">Metrom's Vessel</a></th><td data-v="10000" class="num">10,000</td><td data-v="15000" class="num">15,000</td><td>Holy ×1.2</td><td>Hex and Dark ×0.9</td><td data-v="8333" class="num">8,333</td></tr>
+<tr><th scope="row"><a href="#pterathanaian">Pterathanaian</a></th><td data-v="2500" class="num">2,500</td><td data-v="3750" class="num">3,750</td><td>Holy, Fire and Nature ×1.2</td><td>Hex and Dark ×0.75</td><td data-v="2083" class="num">2,083</td></tr>
+<tr><th scope="row"><a href="#handaconda">Handaconda</a></th><td data-v="7500" class="num">7,500</td><td data-v="10000" class="num">10,000</td><td>Fire ×1.25</td><td>Physical, Holy and Arcane ×0.5</td><td data-v="6000" class="num">6,000</td></tr>
+<tr><th scope="row"><a href="#shadeblade">Shadeblade</a></th><td data-v="200" class="num">200</td><td data-v="300" class="num">300</td><td>none on record</td><td>none on record</td><td data-v="200" class="num">200</td></tr>
+<tr><th scope="row"><a href="#slime-king">Slime King</a></th><td data-v="400" class="num">400</td><td data-v="600" class="num">600</td><td>Fire and Nature ×1.2</td><td>Magic and Poison ×0.7</td><td data-v="333" class="num">333</td></tr>
+<tr><th scope="row"><a href="#carnis">Carnis</a></th><td data-v="380" class="num">380</td><td data-v="570" class="num">570</td><td>none on record</td><td>none on record</td><td data-v="380" class="num">380</td></tr>
+<tr><th scope="row"><a href="#shade-of-rex">Shade of Rex</a></th><td data-v="9000" class="num">9,000</td><td data-v="0" class="num">–</td><td>Holy ×1.35</td><td>Dark ×0.6</td><td data-v="6667" class="num">6,667</td></tr>
+<tr><th scope="row"><a href="#shade-of-ozurie">Shade of Ozurie</a></th><td data-v="6000" class="num">6,000</td><td data-v="0" class="num">–</td><td>Holy ×1.35</td><td>Dark ×0.6</td><td data-v="4444" class="num">4,444</td></tr>
+<tr><th scope="row"><a href="#shade-of-sylvanis">Shade of Sylvanis</a></th><td data-v="6000" class="num">6,000</td><td data-v="0" class="num">–</td><td>Holy ×1.35</td><td>Dark ×0.6</td><td data-v="4444" class="num">4,444</td></tr>
+<tr><th scope="row"><a href="#shade-of-loras">Shade of Loras</a></th><td data-v="7500" class="num">7,500</td><td data-v="0" class="num">–</td><td>Holy ×1.35</td><td>Dark ×0.6</td><td data-v="5556" class="num">5,556</td></tr>
+<tr><th scope="row"><a href="#shade-of-kartha">Shade of Kartha</a></th><td data-v="7500" class="num">7,500</td><td data-v="0" class="num">–</td><td>Holy ×1.35</td><td>Dark ×0.6</td><td data-v="5556" class="num">5,556</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+  <li><b>Holy is the safest choice.</b> Nine of the fifteen take extra damage from it, including all five Shades. Only Handaconda and Seraphon resist it.</li>
+  <li><b>Physical is never a weakness.</b> Eleven of the fifteen resist it. If your class is Physical, plan to make up for that with Vulnerable or Fractured.</li>
+  <li><b>Dark has one good target.</b> Seraphon takes ×1.2, while the Shades cut Dark to ×0.6.</li>
+</ul>
+
+<h2 id="types">Every damage type</h2>
+<p>1 is normal damage. Click a type to sort by it.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Damage each boss takes, by type">
+<table class="sortable matrix">
+<caption>Damage each boss takes, by type</caption>
+<thead><tr><th scope="col">Enemy</th><th scope="col" class="num">HP</th><th scope="col" class="num">Physical</th><th scope="col" class="num">Magic</th><th scope="col" class="num">Fire</th><th scope="col" class="num">Ice</th><th scope="col" class="num">Nature</th><th scope="col" class="num">Poison</th><th scope="col" class="num">Holy</th><th scope="col" class="num">Dark</th><th scope="col" class="num">Hex</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#yarthul">Yar'Thul</a></th><td data-v="800" class="num">800</td><td data-v="0.85" class="num resist">0.85</td><td data-v="1" class="num">1</td><td data-v="0.5" class="num resist">0.5</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.1" class="num weak">1.1</td></tr>
+<tr><th scope="row"><a href="#thorian">Thorian</a></th><td data-v="2000" class="num">2,000</td><td data-v="0.7" class="num resist">0.7</td><td data-v="1" class="num">1</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td><td data-v="0.9" class="num resist">0.9</td><td data-v="0.75" class="num resist">0.75</td><td data-v="1.35" class="num weak">1.35</td><td data-v="0.7" class="num resist">0.7</td><td data-v="0.7" class="num resist">0.7</td></tr>
+<tr><th scope="row"><a href="#seraphon">Seraphon</a></th><td data-v="3500" class="num">3,500</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="0.9" class="num resist">0.9</td><td data-v="1.2" class="num weak">1.2</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row"><a href="#arkhaia">Arkhaia</a></th><td data-v="4000" class="num">4,000</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.2" class="num weak">1.2</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row"><a href="#metroms-vessel">Metrom's Vessel</a></th><td data-v="10000" class="num">10,000</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td><td data-v="1.2" class="num weak">1.2</td><td data-v="0.9" class="num resist">0.9</td><td data-v="0.9" class="num resist">0.9</td></tr>
+<tr><th scope="row"><a href="#pterathanaian">Pterathanaian</a></th><td data-v="2500" class="num">2,500</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.2" class="num weak">1.2</td><td data-v="1" class="num">1</td><td data-v="1.2" class="num weak">1.2</td><td data-v="1" class="num">1</td><td data-v="1.2" class="num weak">1.2</td><td data-v="0.75" class="num resist">0.75</td><td data-v="0.75" class="num resist">0.75</td></tr>
+<tr><th scope="row"><a href="#handaconda">Handaconda</a></th><td data-v="7500" class="num">7,500</td><td data-v="0.5" class="num resist">0.5</td><td data-v="1" class="num">1</td><td data-v="1.25" class="num weak">1.25</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="0.5" class="num resist">0.5</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row"><a href="#shadeblade">Shadeblade</a></th><td data-v="200" class="num">200</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row"><a href="#slime-king">Slime King</a></th><td data-v="400" class="num">400</td><td data-v="0.9" class="num resist">0.9</td><td data-v="0.7" class="num resist">0.7</td><td data-v="1.2" class="num weak">1.2</td><td data-v="1" class="num">1</td><td data-v="1.2" class="num weak">1.2</td><td data-v="0.7" class="num resist">0.7</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row"><a href="#carnis">Carnis</a></th><td data-v="380" class="num">380</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row"><a href="#shade-of-rex">Shade of Rex</a></th><td data-v="9000" class="num">9,000</td><td data-v="0.85" class="num resist">0.85</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1.15" class="num weak">1.15</td><td data-v="1" class="num">1</td><td data-v="0.85" class="num resist">0.85</td><td data-v="0.7" class="num resist">0.7</td><td data-v="1.35" class="num weak">1.35</td><td data-v="0.6" class="num resist">0.6</td><td data-v="1.1" class="num weak">1.1</td></tr>
+<tr><th scope="row"><a href="#shade-of-ozurie">Shade of Ozurie</a></th><td data-v="6000" class="num">6,000</td><td data-v="0.95" class="num resist">0.95</td><td data-v="1" class="num">1</td><td data-v="1.15" class="num weak">1.15</td><td data-v="1" class="num">1</td><td data-v="0.85" class="num resist">0.85</td><td data-v="0.7" class="num resist">0.7</td><td data-v="1.35" class="num weak">1.35</td><td data-v="0.6" class="num resist">0.6</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row"><a href="#shade-of-sylvanis">Shade of Sylvanis</a></th><td data-v="6000" class="num">6,000</td><td data-v="0.95" class="num resist">0.95</td><td data-v="1" class="num">1</td><td data-v="1.15" class="num weak">1.15</td><td data-v="1" class="num">1</td><td data-v="0.85" class="num resist">0.85</td><td data-v="0.7" class="num resist">0.7</td><td data-v="1.35" class="num weak">1.35</td><td data-v="0.6" class="num resist">0.6</td><td data-v="1.1" class="num weak">1.1</td></tr>
+<tr><th scope="row"><a href="#shade-of-loras">Shade of Loras</a></th><td data-v="7500" class="num">7,500</td><td data-v="0.9" class="num resist">0.9</td><td data-v="1" class="num">1</td><td data-v="1.15" class="num weak">1.15</td><td data-v="1" class="num">1</td><td data-v="0.85" class="num resist">0.85</td><td data-v="0.7" class="num resist">0.7</td><td data-v="1.35" class="num weak">1.35</td><td data-v="0.6" class="num resist">0.6</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row"><a href="#shade-of-kartha">Shade of Kartha</a></th><td data-v="7500" class="num">7,500</td><td data-v="0.95" class="num resist">0.95</td><td data-v="0.9" class="num resist">0.9</td><td data-v="0.7" class="num resist">0.7</td><td data-v="1" class="num">1</td><td data-v="0.85" class="num resist">0.85</td><td data-v="0.7" class="num resist">0.7</td><td data-v="1.35" class="num weak">1.35</td><td data-v="0.6" class="num resist">0.6</td><td data-v="1" class="num">1</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">Handaconda also halves a type the game calls Arcane. No class move uses it. Expose doubles a weakness, so ×1.2 becomes ×1.4.</p>
+
+<h2>Boss by boss</h2>
+<p>“Neither” means an attack can’t be blocked or dodged, so you need health, damage reduction or healing for it. “Unknown” means we don’t have its rules yet, and a dash means it isn’t an attack.</p>
+
+<section class="boss" id="yarthul">
+<h3>Yar'Thul, The Blazing Dragon</h3>
+<p class="facts">800 HP (1,200 Corrupted) · weak to Hex ×1.1 · resists Fire ×0.5 · four of five attacks can be neither blocked nor dodged</p>
+<p>Don’t bring Fire, which does half damage. His Inferno starts on turn one, ignores Resist and keeps growing, so a slow fight gets steadily worse. Being on Fire also matters: Blaze Eruption can only target someone who is Burning. Magma Pillar punishes anyone who attacks him, and it can trigger several times on one attack, so multi-hit moves are a bad idea while it’s up. Armageddon needs six energy and less than half health.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Yar'Thul: attacks and abilities">
+<table>
+<caption>Yar'Thul: attacks and abilities</caption>
+<thead><tr><th scope="col">Move</th><th scope="col">Your defence</th><th scope="col">Type</th><th scope="col" class="num">Energy</th><th scope="col" class="num">Cooldown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Inferno</th><td>–</td><td>Fire</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Blaze Eruption</th><td>Neither</td><td>Fire</td><td class="num">2</td><td class="num">7</td></tr>
+<tr><th scope="row">Blaze Core</th><td>–</td><td>Fire</td><td class="num">3</td><td class="num">8</td></tr>
+<tr><th scope="row">Armageddon</th><td>Neither</td><td>Fire</td><td class="num">6</td><td class="num">13</td></tr>
+<tr><th scope="row">Fire Claw</th><td>Block</td><td>Fire</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Hellfire</th><td>Neither</td><td>Fire</td><td class="num">1</td><td class="num">5</td></tr>
+<tr><th scope="row">Magma Pillar</th><td>–</td><td>Fire</td><td class="num">2</td><td class="num">8</td></tr>
+<tr><th scope="row">Magma Beam</th><td>Neither</td><td>Fire</td><td class="num">4</td><td class="num">9</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="boss" id="thorian">
+<h3>Thorian, The Rotten</h3>
+<p class="facts">2,000 HP (3,000 Corrupted) · weak to Holy ×1.35 · resists Dark, Physical and Hex ×0.7 · five of seven attacks can be neither blocked nor dodged</p>
+<p>He adapts to the last damage type that hit him, and the same type again heals him. So one Holy attacker isn’t enough. Alternate Holy with Fire, his only two weaknesses, and agree on the order in a party. Hex you apply turns into Vulnerable on him, which still helps you. Plague is what makes his strongest attacks grow, and failing the Overflowing Curse QTE gives you two stacks. You can practise that one in the <a href="/#qte">trainer</a>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Thorian: attacks and abilities">
+<table>
+<caption>Thorian: attacks and abilities</caption>
+<thead><tr><th scope="col">Move</th><th scope="col">Your defence</th><th scope="col">Type</th><th scope="col" class="num">Energy</th><th scope="col" class="num">Cooldown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Blasphemous Obliteration</th><td>Neither</td><td>Hex</td><td class="num">5</td><td class="num">13</td></tr>
+<tr><th scope="row">Overflowing Curse</th><td>Neither</td><td>Hex</td><td class="num">0</td><td class="num">4</td></tr>
+<tr><th scope="row">Hexing Burst</th><td>Neither</td><td>Hex</td><td class="num">1</td><td class="num">6</td></tr>
+<tr><th scope="row">Plague Rupture</th><td>Neither</td><td>Poison</td><td class="num">2</td><td class="num">5</td></tr>
+<tr><th scope="row">Cess Breath</th><td>Neither</td><td>Poison</td><td class="num">1</td><td class="num">4</td></tr>
+<tr><th scope="row">Cursed Wave</th><td>Block</td><td>Hex</td><td class="num">2</td><td class="num">5</td></tr>
+<tr><th scope="row">Warped Crush</th><td>Block or dodge</td><td>Physical</td><td class="num">0</td><td class="num">0</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="boss" id="seraphon">
+<h3>Seraphon</h3>
+<p class="facts">3,500 HP (5,250 Corrupted) · weak to Dark ×1.2 · resists Physical ×0.8 · every attack can be blocked or dodged in some way</p>
+<p>The best fight for a Dark class. Every one of his attacks can be blocked. Be careful with debuffs, though: High Retribution heals him more for every stack you’ve put on him. Below half health he calls two allies at a time.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Seraphon: attacks and abilities">
+<table>
+<caption>Seraphon: attacks and abilities</caption>
+<thead><tr><th scope="col">Move</th><th scope="col">Your defence</th><th scope="col">Type</th><th scope="col" class="num">Energy</th><th scope="col" class="num">Cooldown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Searing Light</th><td>Block</td><td>Holy</td><td class="num">3</td><td class="num">4</td></tr>
+<tr><th scope="row">Calling Light</th><td>–</td><td>Holy</td><td class="num">2</td><td class="num">9</td></tr>
+<tr><th scope="row">Justice</th><td>Block</td><td>Holy</td><td class="num">1</td><td class="num">4</td></tr>
+<tr><th scope="row">High Retribution</th><td>–</td><td>Holy</td><td class="num">2</td><td class="num">6</td></tr>
+<tr><th scope="row">Holy Javelin</th><td>Block</td><td>Holy</td><td class="num">0</td><td class="num">0</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="boss" id="arkhaia">
+<h3>Arkhaia</h3>
+<p class="facts">4,000 HP (6,000 Corrupted) · weak to Holy ×1.2 · resists Dark and Physical ×0.8 · one of five attacks can be neither blocked nor dodged</p>
+<p>Styx has the highest base damage of any attack listed here, 65. Above half health it stuns Arkhaia first, so you get a turn to prepare. While Banshee Wail has a player chained, damage you do to Arkhaia lands on them. Slow down until the chain ends. Phlegethon’s Ghostflame sticks even if you dodge, so have a cleanse ready.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Arkhaia: attacks and abilities">
+<table>
+<caption>Arkhaia: attacks and abilities</caption>
+<thead><tr><th scope="col">Move</th><th scope="col">Your defence</th><th scope="col">Type</th><th scope="col" class="num">Energy</th><th scope="col" class="num">Cooldown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Styx</th><td>Neither</td><td>Dark</td><td class="num">3</td><td class="num">8</td></tr>
+<tr><th scope="row">Phlegethon</th><td>Block</td><td>Fire</td><td class="num">2</td><td class="num">5</td></tr>
+<tr><th scope="row">Cocytus</th><td>Dodge</td><td>Ice</td><td class="num">2</td><td class="num">5</td></tr>
+<tr><th scope="row">Acheron</th><td>Block or dodge</td><td>Dark</td><td class="num">1</td><td class="num">5</td></tr>
+<tr><th scope="row">Banshee Wail</th><td>–</td><td>Dark</td><td class="num">0</td><td class="num">7</td></tr>
+<tr><th scope="row">Malfeasance (Celestial Emblem only)</th><td>–</td><td>Dark</td><td class="num">1</td><td class="num">10</td></tr>
+<tr><th scope="row">Maul</th><td>Block or dodge</td><td>Physical</td><td class="num">0</td><td class="num">0</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="boss" id="metroms-vessel">
+<h3>Metrom's Vessel</h3>
+<p class="facts">10,000 HP (15,000 Corrupted) · weak to Holy ×1.2 · resists Hex and Dark ×0.9 · takes two turns in a row · three of seven attacks can be neither blocked nor dodged, five in phase two</p>
+<p>The longest fight, in two phases. Six wings cut your damage at first, and each status effect you apply removes one, so open with cheap statuses and save your big hits. Oblivion then takes half your health as true damage, and damage reduction doesn’t help. He can’t die in phase one: at 100 HP he heals to 5,000 and phase two begins. In his defensive state, Eclipse sends Physical damage straight back. Never use Metrom’s Amulet here, because it heals him.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Metrom's Vessel: attacks and abilities">
+<table>
+<caption>Metrom's Vessel: attacks and abilities</caption>
+<thead><tr><th scope="col">Move</th><th scope="col">Your defence</th><th scope="col">Type</th><th scope="col" class="num">Energy</th><th scope="col" class="num">Cooldown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Unyielding Fury</th><td>–</td><td>Dark</td><td class="num">2</td><td class="num">11</td></tr>
+<tr><th scope="row">Oblivion</th><td>Neither</td><td>Dark</td><td class="num">5</td><td class="num">11</td></tr>
+<tr><th scope="row">Invoke Shadeblades</th><td>–</td><td>Dark</td><td class="num">3</td><td class="num">0</td></tr>
+<tr><th scope="row">Deathbound</th><td>Not dodge</td><td>Dark</td><td class="num">2</td><td class="num">7</td></tr>
+<tr><th scope="row">Eclipse</th><td>–</td><td>Hex</td><td class="num">0</td><td class="num">4</td></tr>
+<tr><th scope="row">Mini Shadebringer</th><td>Neither</td><td>Dark</td><td class="num">0</td><td class="num">4</td></tr>
+<tr><th scope="row">Rending Slash</th><td>Block or dodge</td><td>Physical</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Shadebringer</th><td>Neither</td><td>Dark</td><td class="num">1</td><td class="num">5</td></tr>
+<tr><th scope="row">Blackout</th><td>Dodge, neither in phase 2</td><td>Dark</td><td class="num">2</td><td class="num">4</td></tr>
+<tr><th scope="row">Hexed Rend</th><td>Dodge, neither in phase 2</td><td>Hex</td><td class="num">3</td><td class="num">6</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="boss" id="pterathanaian">
+<h3>Pterathanaian</h3>
+<p class="facts">2,500 HP (3,750 Corrupted) · weak to Holy, Fire and Nature ×1.2 · resists Hex and Dark ×0.75 · one of three attacks can be neither blocked nor dodged</p>
+<p>Like Thorian, it heals from the same type twice in a row, but it has three equal weaknesses to rotate: Holy, Fire and Nature. Below half health it disappears for a turn before Dark Descension, which leaves ten Poison. Keep a cleanse or a heal for that.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Pterathanaian: attacks and abilities">
+<table>
+<caption>Pterathanaian: attacks and abilities</caption>
+<thead><tr><th scope="col">Move</th><th scope="col">Your defence</th><th scope="col">Type</th><th scope="col" class="num">Energy</th><th scope="col" class="num">Cooldown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Humming Strike</th><td>Block or dodge</td><td>Physical</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Shrieking Soul</th><td>–</td><td>Dark</td><td class="num">2</td><td class="num">4</td></tr>
+<tr><th scope="row">Wicked Element</th><td>Block only</td><td>Physical</td><td class="num">2</td><td class="num">4</td></tr>
+<tr><th scope="row">Dark Descension</th><td>Neither</td><td>Dark</td><td class="num">3</td><td class="num">0</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="boss" id="handaconda">
+<h3>Handaconda</h3>
+<p class="facts">7,500 HP (10,000 Corrupted) · weak to Fire ×1.25 · resists Physical, Holy and Arcane ×0.5 · one attack can be neither blocked nor dodged · no rule known for five others</p>
+<p>Fire is the only type it’s weak to. Physical and Holy do half, so the usual Holy plan fails here: the same hit does two and a half times as much as Fire. Grand Slam and Pulverize take a share of <em>your</em> max HP, so stacking health helps less than usual. One More Time makes everything 12.5% stronger each time, so speed matters.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Handaconda: attacks and abilities">
+<table>
+<caption>Handaconda: attacks and abilities</caption>
+<thead><tr><th scope="col">Move</th><th scope="col">Your defence</th><th scope="col">Type</th><th scope="col" class="num">Energy</th><th scope="col" class="num">Cooldown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Grand Slam</th><td>Neither</td><td>Physical</td><td class="num">0</td><td class="num">12</td></tr>
+<tr><th scope="row">Crushing Lunge</th><td>Unknown</td><td>Physical</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Pulverize</th><td>Unknown</td><td>Physical</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Parting Dunes</th><td>Unknown</td><td>Physical</td><td class="num">0</td><td class="num">2</td></tr>
+<tr><th scope="row">Desert Deadeye</th><td>Unknown</td><td>Physical</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Megido</th><td>Unknown</td><td>Physical</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Scissors Stance</th><td>–</td><td>Physical</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">One More Time</th><td>–</td><td>–</td><td class="num">?</td><td class="num">6</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="boss" id="shadeblade">
+<h3>Shadeblade</h3>
+<p class="facts">200 HP (300 Corrupted) · no weakness on record · no resistance on record · its one attack can be blocked or dodged</p>
+<p>Only appears when Metrom’s Vessel summons it, up to two at once. Its one attack steals an energy unless you block or dodge it. At 200 HP it’s worth clearing right away.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Shadeblade: attacks and abilities">
+<table>
+<caption>Shadeblade: attacks and abilities</caption>
+<thead><tr><th scope="col">Move</th><th scope="col">Your defence</th><th scope="col">Type</th><th scope="col" class="num">Energy</th><th scope="col" class="num">Cooldown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Shade Slash</th><td>Block or dodge</td><td>Physical</td><td class="num">0</td><td class="num">0</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="boss" id="slime-king">
+<h3>Slime King</h3>
+<p class="facts">400 HP (600 Corrupted) · weak to Fire and Nature ×1.2 · resists Magic and Poison ×0.7 · one of three attacks can be neither blocked nor dodged</p>
+<p>A good early target for Fire or Nature. Its slime has only 15 HP. Poison Eruption is the attack you can’t avoid, so bring something for poison.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Slime King: attacks and abilities">
+<table>
+<caption>Slime King: attacks and abilities</caption>
+<thead><tr><th scope="col">Move</th><th scope="col">Your defence</th><th scope="col">Type</th><th scope="col" class="num">Energy</th><th scope="col" class="num">Cooldown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Slime Creation</th><td>–</td><td>Poison</td><td class="num">1</td><td class="num">10</td></tr>
+<tr><th scope="row">Crush</th><td>Block or dodge</td><td>Physical</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Poison Eruption</th><td>Neither</td><td>Poison</td><td class="num">2</td><td class="num">5</td></tr>
+<tr><th scope="row">Scalding Spray</th><td>Block</td><td>Poison</td><td class="num">2</td><td class="num">3</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="boss" id="carnis">
+<h3>Carnis</h3>
+<p class="facts">380 HP (570 Corrupted) · no weakness on record · no resistance on record · one of five attacks can be neither blocked nor dodged</p>
+<p>No weakness and no resistance, so use whatever hits hardest. Three of its moves are the Impaler’s, and one of them, Rending Barrage, hits an extra time if you’re already bleeding. Tense Up cuts your damage by 30%. Save your energy for after it.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Carnis: attacks and abilities">
+<table>
+<caption>Carnis: attacks and abilities</caption>
+<thead><tr><th scope="col">Move</th><th scope="col">Your defence</th><th scope="col">Type</th><th scope="col" class="num">Energy</th><th scope="col" class="num">Cooldown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Lesser Heal</th><td>–</td><td>Nature</td><td class="num">2</td><td class="num">0</td></tr>
+<tr><th scope="row">Tense Up</th><td>–</td><td>Physical</td><td class="num">2</td><td class="num">0</td></tr>
+<tr><th scope="row">Strike</th><td>Block or dodge</td><td>Physical</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Triple Stab</th><td>Block or dodge</td><td>Physical</td><td class="num">2</td><td class="num">0</td></tr>
+<tr><th scope="row">Rending Barrage</th><td>Block</td><td>Physical</td><td class="num">2</td><td class="num">0</td></tr>
+<tr><th scope="row">Bloody Burst</th><td>Block</td><td>Physical</td><td class="num">2</td><td class="num">0</td></tr>
+<tr><th scope="row">Blood Eruption</th><td>Neither</td><td>Magic</td><td class="num">3</td><td class="num">0</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="boss" id="shade-of-rex">
+<h3>Shade of Rex</h3>
+<p class="facts">9,000 HP · weak to Holy ×1.35 · resists Dark ×0.6 · takes two turns in a row · gains 2 energy a turn · two of five attacks can be neither blocked nor dodged</p>
+<p>Like all five Shades, he takes two turns in a row and gains two energy a turn, so nobody can heal between his two attacks. He becomes more dangerous as he loses health, with +25% damage below half and Rage that stays on below a quarter. Head Splitter goes for whoever has the lowest health and can’t be avoided, so keep everyone topped up and don’t just protect the tank. Carnage needs at least three energy.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Shade of Rex: attacks and abilities">
+<table>
+<caption>Shade of Rex: attacks and abilities</caption>
+<thead><tr><th scope="col">Move</th><th scope="col">Your defence</th><th scope="col">Type</th><th scope="col" class="num">Energy</th><th scope="col" class="num">Cooldown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Carnage</th><td>Neither</td><td>Dark</td><td class="num">3+X</td><td class="num">7</td></tr>
+<tr><th scope="row">Head Splitter</th><td>Neither</td><td>Physical</td><td class="num">2</td><td class="num">4</td></tr>
+<tr><th scope="row">Rage Empower</th><td>–</td><td>Physical</td><td class="num">1</td><td class="num">0</td></tr>
+<tr><th scope="row">Double Slash</th><td>Block or dodge</td><td>Physical</td><td class="num">2</td><td class="num">4</td></tr>
+<tr><th scope="row">Pommel Strike</th><td>Block or dodge</td><td>Physical</td><td class="num">1</td><td class="num">3</td></tr>
+<tr><th scope="row">Bulk Up</th><td>–</td><td>Physical</td><td class="num">1</td><td class="num">6</td></tr>
+<tr><th scope="row">Strike</th><td>Block or dodge</td><td>Physical</td><td class="num">0</td><td class="num">0</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="boss" id="shade-of-ozurie">
+<h3>Shade of Ozurie</h3>
+<p class="facts">6,000 HP · weak to Holy ×1.35 · resists Dark ×0.6 · takes two turns in a row · gains 2 energy a turn · two of seven attacks can be neither blocked nor dodged</p>
+<p>Shroud blocks a whole hit after every three he takes, or two below 40% health. Let small hits use it up and time the big one after it. On his second turn he can go Invisible, and Stealth Strike follows. Whoever breaks his Invisible gets a Fire attack next, so let someone healthy do it.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Shade of Ozurie: attacks and abilities">
+<table>
+<caption>Shade of Ozurie: attacks and abilities</caption>
+<thead><tr><th scope="col">Move</th><th scope="col">Your defence</th><th scope="col">Type</th><th scope="col" class="num">Energy</th><th scope="col" class="num">Cooldown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Dark Smite</th><td>Neither</td><td>Dark</td><td class="num">2</td><td class="num">4</td></tr>
+<tr><th scope="row">Darkcore Eruption</th><td>Neither</td><td>Dark</td><td class="num">1</td><td class="num">4</td></tr>
+<tr><th scope="row">Call Darkbeast</th><td>–</td><td>Dark</td><td class="num">0</td><td class="num">5</td></tr>
+<tr><th scope="row">Shadow Form</th><td>–</td><td>Physical</td><td class="num">1</td><td class="num">7</td></tr>
+<tr><th scope="row">Stealth Strike</th><td>Block or dodge</td><td>Physical</td><td class="num">2</td><td class="num">6</td></tr>
+<tr><th scope="row">Poison Fan</th><td>Dodge only</td><td>Poison</td><td class="num">3</td><td class="num">7</td></tr>
+<tr><th scope="row">Blazing Barrage</th><td>Block or dodge</td><td>Fire</td><td class="num">2</td><td class="num">5</td></tr>
+<tr><th scope="row">Flame Drop</th><td>Block or dodge</td><td>Fire</td><td class="num">3</td><td class="num">5</td></tr>
+<tr><th scope="row">Fire Sutra</th><td>–</td><td>Fire</td><td class="num">1</td><td class="num">6</td></tr>
+<tr><th scope="row">Holy Mantra</th><td>–</td><td>Holy</td><td class="num">2</td><td class="num">6</td></tr>
+<tr><th scope="row">Strike</th><td>Block or dodge</td><td>Physical</td><td class="num">0</td><td class="num">0</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="boss" id="shade-of-sylvanis">
+<h3>Shade of Sylvanis</h3>
+<p class="facts">6,000 HP · weak to Holy ×1.35 · resists Dark ×0.6 · takes two turns in a row · gains 2 energy a turn · four of nine attacks can be neither blocked nor dodged</p>
+<p>Stab is the attack to stop. It can be blocked or dodged, but if it leaves you bleeding, Slash Barrage follows with 225% extra damage and can’t be avoided. A cleanse in between breaks the chain. He gets stronger every time he dodges, so sure hits are worth more here.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Shade of Sylvanis: attacks and abilities">
+<table>
+<caption>Shade of Sylvanis: attacks and abilities</caption>
+<thead><tr><th scope="col">Move</th><th scope="col">Your defence</th><th scope="col">Type</th><th scope="col" class="num">Energy</th><th scope="col" class="num">Cooldown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Dagger Spread</th><td>Neither</td><td>Physical</td><td class="num">1</td><td class="num">5</td></tr>
+<tr><th scope="row">Slash Barrage</th><td>Neither</td><td>Physical</td><td class="num">2</td><td class="num">5</td></tr>
+<tr><th scope="row">Poison Fan</th><td>Dodge only</td><td>Poison</td><td class="num">3</td><td class="num">7</td></tr>
+<tr><th scope="row">Enrichment</th><td>–</td><td>Nature</td><td class="num">1</td><td class="num">5</td></tr>
+<tr><th scope="row">Perennial Canopy</th><td>Neither</td><td>Nature</td><td class="num">3</td><td class="num">12</td></tr>
+<tr><th scope="row">Flourish</th><td>Neither</td><td>Nature</td><td class="num">2</td><td class="num">6</td></tr>
+<tr><th scope="row">Stinger</th><td>Block or dodge</td><td>Poison</td><td class="num">2</td><td class="num">4</td></tr>
+<tr><th scope="row">Pocket Sand</th><td>Block or dodge</td><td>Physical</td><td class="num">2</td><td class="num">3</td></tr>
+<tr><th scope="row">Stab</th><td>Block or dodge</td><td>Physical</td><td class="num">1</td><td class="num">2</td></tr>
+<tr><th scope="row">Strike</th><td>Block or dodge</td><td>Physical</td><td class="num">0</td><td class="num">0</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="boss" id="shade-of-loras">
+<h3>Shade of Loras</h3>
+<p class="facts">7,500 HP · weak to Holy ×1.35 · resists Dark ×0.6 · takes two turns in a row · gains 2 energy a turn · two of seven attacks can be neither blocked nor dodged</p>
+<p>His attacks scale with your max HP, and he pays for some of them with his own. He gets that health back with Holy Grace, unless you deal 6% of his max HP while he kneels. Keep a burst ready for that moment. Phase two at half health clears his statuses, so don’t apply long ones just before it.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Shade of Loras: attacks and abilities">
+<table>
+<caption>Shade of Loras: attacks and abilities</caption>
+<thead><tr><th scope="col">Move</th><th scope="col">Your defence</th><th scope="col">Type</th><th scope="col" class="num">Energy</th><th scope="col" class="num">Cooldown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Serpent Strike</th><td>Block or dodge</td><td>Physical</td><td class="num">1</td><td class="num">4</td></tr>
+<tr><th scope="row">Rending Barrage</th><td>Block only</td><td>Physical</td><td class="num">2</td><td class="num">5</td></tr>
+<tr><th scope="row">Bloody Burst</th><td>Block only</td><td>Physical</td><td class="num">1</td><td class="num">4</td></tr>
+<tr><th scope="row">Blood Eruption</th><td>Neither</td><td>Magic</td><td class="num">3</td><td class="num">8</td></tr>
+<tr><th scope="row">Discharge</th><td>Block only</td><td>Magic</td><td class="num">2</td><td class="num">4</td></tr>
+<tr><th scope="row">Empowered Pierce</th><td>Block only</td><td>Physical</td><td class="num">3</td><td class="num">6</td></tr>
+<tr><th scope="row">Light Burst</th><td>Neither</td><td>Holy</td><td class="num">2</td><td class="num">5</td></tr>
+<tr><th scope="row">Holy Grace</th><td>–</td><td>Holy</td><td class="num">2</td><td class="num">5</td></tr>
+<tr><th scope="row">Cleansing Prayer</th><td>–</td><td>Holy</td><td class="num">2</td><td class="num">5</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="boss" id="shade-of-kartha">
+<h3>Shade of Kartha</h3>
+<p class="facts">7,500 HP · weak to Holy ×1.35 · resists Dark ×0.6 · takes two turns in a row · gains 2 energy a turn · two of eleven attacks can be neither blocked nor dodged</p>
+<p>The only Shade that resists Fire. Everything she does is better against burning targets, and Blaze often opens with eight Burn and three Vulnerable, so cleanse early. She announces Lightning Crash with a line of dialogue and saves six energy for it. At six energy it always stuns.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Shade of Kartha: attacks and abilities">
+<table>
+<caption>Shade of Kartha: attacks and abilities</caption>
+<thead><tr><th scope="col">Move</th><th scope="col">Your defence</th><th scope="col">Type</th><th scope="col" class="num">Energy</th><th scope="col" class="num">Cooldown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Blaze</th><td>Block or dodge</td><td>Fire</td><td class="num">1</td><td class="num">4</td></tr>
+<tr><th scope="row">Lightning Crash</th><td>Neither</td><td>Magic</td><td class="num">3+X</td><td class="num">8</td></tr>
+<tr><th scope="row">Gale Uplift</th><td>Neither</td><td>Nature</td><td class="num">2</td><td class="num">10</td></tr>
+<tr><th scope="row">Magic Missile</th><td>Block or dodge</td><td>Magic</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Fire Sutra</th><td>–</td><td>Fire</td><td class="num">1</td><td class="num">6</td></tr>
+<tr><th scope="row">Blazing Barrage</th><td>Block or dodge</td><td>Fire</td><td class="num">2</td><td class="num">5</td></tr>
+<tr><th scope="row">Flame Drop</th><td>Block or dodge</td><td>Fire</td><td class="num">3</td><td class="num">5</td></tr>
+<tr><th scope="row">Holy Mantra</th><td>–</td><td>Holy</td><td class="num">2</td><td class="num">6</td></tr>
+<tr><th scope="row">Crushing Strike</th><td>Block only</td><td>Physical</td><td class="num">2</td><td class="num">6</td></tr>
+<tr><th scope="row">Burst Combo</th><td>Dodge only</td><td>Physical</td><td class="num">3</td><td class="num">6</td></tr>
+<tr><th scope="row">Party Table</th><td>Block or dodge</td><td>Physical</td><td class="num">2</td><td class="num">4</td></tr>
+<tr><th scope="row">Barrage</th><td>Block or dodge</td><td>Physical</td><td class="num">2</td><td class="num">4</td></tr>
+<tr><th scope="row">Tense Up</th><td>–</td><td>Physical</td><td class="num">2</td><td class="num">6</td></tr>
+<tr><th scope="row">Endure</th><td>–</td><td>Physical</td><td class="num">1</td><td class="num">5</td></tr>
+<tr><th scope="row">Strike</th><td>Block or dodge</td><td>Physical</td><td class="num">0</td><td class="num">0</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<h2 id="enemies">Other enemies</h2>
+<p>The same table for the 34 other enemies. A minus means the hit heals it: Venom Shroom gains health from Poison.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Damage other enemies take, by type">
+<table class="sortable matrix">
+<caption>Damage other enemies take, by type</caption>
+<thead><tr><th scope="col">Enemy</th><th scope="col" class="num">HP</th><th scope="col" class="num">Physical</th><th scope="col" class="num">Magic</th><th scope="col" class="num">Fire</th><th scope="col" class="num">Ice</th><th scope="col" class="num">Nature</th><th scope="col" class="num">Poison</th><th scope="col" class="num">Holy</th><th scope="col" class="num">Dark</th><th scope="col" class="num">Hex</th></tr></thead>
+<tbody>
+<tr><th scope="row">White Bunny</th><td data-v="50" class="num">50</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Frosted Slime</th><td data-v="20" class="num">20</td><td data-v="1" class="num">1</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1.3" class="num weak">1.3</td><td data-v="0.7" class="num resist">0.7</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Joyous Spirit</th><td data-v="30" class="num">30</td><td data-v="1" class="num">1</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1.3" class="num weak">1.3</td><td data-v="0.7" class="num resist">0.7</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Slime</th><td data-v="15" class="num">15</td><td data-v="1" class="num">1</td><td data-v="0.9" class="num resist">0.9</td><td data-v="1.2" class="num weak">1.2</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Grass Spirit</th><td data-v="20" class="num">20</td><td data-v="1.1" class="num weak">1.1</td><td data-v="0.85" class="num resist">0.85</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="0.6" class="num resist">0.6</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.2" class="num weak">1.2</td><td data-v="0.85" class="num resist">0.85</td></tr>
+<tr><th scope="row">Zombie Mushroom</th><td data-v="35" class="num">35</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1.2" class="num weak">1.2</td><td data-v="1" class="num">1</td><td data-v="0.9" class="num resist">0.9</td></tr>
+<tr><th scope="row">Sand Elemental</th><td data-v="30" class="num">30</td><td data-v="0.9" class="num resist">0.9</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Desert Bandit</th><td data-v="35" class="num">35</td><td data-v="0.95" class="num resist">0.95</td><td data-v="1" class="num">1</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.2" class="num weak">1.2</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Stray Sandstorm</th><td data-v="65" class="num">65</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td><td data-v="0.8" class="num resist">0.8</td><td data-v="0.8" class="num resist">0.8</td></tr>
+<tr><th scope="row">Sand Golem</th><td data-v="70" class="num">70</td><td data-v="0.75" class="num resist">0.75</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Fog Spirit</th><td data-v="45" class="num">45</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1.2" class="num weak">1.2</td><td data-v="1.2" class="num weak">1.2</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="0.6" class="num resist">0.6</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="0.6" class="num resist">0.6</td></tr>
+<tr><th scope="row">Venom Shroom</th><td data-v="50" class="num">50</td><td data-v="0.9" class="num resist">0.9</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1.3" class="num weak">1.3</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="-1.5" class="num resist">-1.5</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="0.7" class="num resist">0.7</td></tr>
+<tr><th scope="row">Cursed Corpse</th><td data-v="95" class="num">95</td><td data-v="0.85" class="num resist">0.85</td><td data-v="1" class="num">1</td><td data-v="1.2" class="num weak">1.2</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="0.5" class="num resist">0.5</td><td data-v="1.3" class="num weak">1.3</td><td data-v="0.7" class="num resist">0.7</td><td data-v="0.2" class="num resist">0.2</td></tr>
+<tr><th scope="row">Cess Horror</th><td data-v="110" class="num">110</td><td data-v="0.9" class="num resist">0.9</td><td data-v="1" class="num">1</td><td data-v="1.3" class="num weak">1.3</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="0.5" class="num resist">0.5</td><td data-v="1.1" class="num weak">1.1</td><td data-v="0.5" class="num resist">0.5</td><td data-v="0.7" class="num resist">0.7</td></tr>
+<tr><th scope="row">Lava Crab</th><td data-v="80" class="num">80</td><td data-v="0.85" class="num resist">0.85</td><td data-v="1" class="num">1</td><td data-v="0.45" class="num resist">0.45</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.2" class="num weak">1.2</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Magma Golem</th><td data-v="120" class="num">120</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1.2" class="num weak">1.2</td><td data-v="0.6" class="num resist">0.6</td><td data-v="1" class="num">1</td><td data-v="0.9" class="num resist">0.9</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Star Slime</th><td data-v="20" class="num">20</td><td data-v="1" class="num">1</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1.2" class="num weak">1.2</td><td data-v="0.7" class="num resist">0.7</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Goblin</th><td data-v="35" class="num">35</td><td data-v="0.9" class="num resist">0.9</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Gon</th><td data-v="20" class="num">20</td><td data-v="1.2" class="num weak">1.2</td><td data-v="1.2" class="num weak">1.2</td><td data-v="1.2" class="num weak">1.2</td><td data-v="1" class="num">1</td><td data-v="0.8" class="num resist">0.8</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1.2" class="num weak">1.2</td><td data-v="1" class="num">1</td><td data-v="0.8" class="num resist">0.8</td></tr>
+<tr><th scope="row">Thanasludd</th><td data-v="30" class="num">30</td><td data-v="0.6" class="num resist">0.6</td><td data-v="1" class="num">1</td><td data-v="0.6" class="num resist">0.6</td><td data-v="1" class="num">1</td><td data-v="0.6" class="num resist">0.6</td><td data-v="0.6" class="num resist">0.6</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td><td data-v="0.6" class="num resist">0.6</td></tr>
+<tr><th scope="row">Night Raider</th><td data-v="65" class="num">65</td><td data-v="0.95" class="num resist">0.95</td><td data-v="1" class="num">1</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.2" class="num weak">1.2</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Duneguard</th><td data-v="100" class="num">100</td><td data-v="0.75" class="num resist">0.75</td><td data-v="1.25" class="num weak">1.25</td><td data-v="0.75" class="num resist">0.75</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="0.75" class="num resist">0.75</td><td data-v="1.25" class="num weak">1.25</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Sentient Darkness</th><td data-v="250" class="num">250</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1" class="num">1</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="0.8" class="num resist">0.8</td><td data-v="1.3" class="num weak">1.3</td><td data-v="0.5" class="num resist">0.5</td><td data-v="0.5" class="num resist">0.5</td></tr>
+<tr><th scope="row">Ptoruco</th><td data-v="50" class="num">50</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.3" class="num weak">1.3</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.3" class="num weak">1.3</td><td data-v="0.8" class="num resist">0.8</td><td data-v="0.8" class="num resist">0.8</td></tr>
+<tr><th scope="row">Sand Bunny</th><td data-v="600" class="num">600</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Magmatic Bunny</th><td data-v="600" class="num">600</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Malevolent Bunny</th><td data-v="215" class="num">215</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Gigapascha</th><td data-v="250" class="num">250</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Reanimant</th><td data-v="145" class="num">145</td><td data-v="0.85" class="num resist">0.85</td><td data-v="1" class="num">1</td><td data-v="1.25" class="num weak">1.25</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td><td data-v="0.4" class="num resist">0.4</td><td data-v="1.4" class="num weak">1.4</td><td data-v="0.7" class="num resist">0.7</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Infused Mushroom</th><td data-v="110" class="num">110</td><td data-v="0.9" class="num resist">0.9</td><td data-v="1" class="num">1</td><td data-v="1.35" class="num weak">1.35</td><td data-v="1.1" class="num weak">1.1</td><td data-v="0.7" class="num resist">0.7</td><td data-v="0.2" class="num resist">0.2</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Tunechudd</th><td data-v="155" class="num">155</td><td data-v="1" class="num">1</td><td data-v="1.1" class="num weak">1.1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1.3" class="num weak">1.3</td><td data-v="0.6" class="num resist">0.6</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Zealot</th><td data-v="120" class="num">120</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="1" class="num">1</td><td data-v="0.7" class="num resist">0.7</td><td data-v="1.35" class="num weak">1.35</td><td data-v="0.6" class="num resist">0.6</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Magical Zealot</th><td data-v="130" class="num">130</td><td data-v="1.2" class="num weak">1.2</td><td data-v="0.8" class="num resist">0.8</td><td data-v="0.6" class="num resist">0.6</td><td data-v="1" class="num">1</td><td data-v="0.9" class="num resist">0.9</td><td data-v="1" class="num">1</td><td data-v="1.15" class="num weak">1.15</td><td data-v="0.9" class="num resist">0.9</td><td data-v="1" class="num">1</td></tr>
+<tr><th scope="row">Arboreal Animant</th><td data-v="175" class="num">175</td><td data-v="0.85" class="num resist">0.85</td><td data-v="1" class="num">1</td><td data-v="1.5" class="num weak">1.5</td><td data-v="1.15" class="num weak">1.15</td><td data-v="0.4" class="num resist">0.4</td><td data-v="0.6" class="num resist">0.6</td><td data-v="1.1" class="num weak">1.1</td><td data-v="0.75" class="num resist">0.75</td><td data-v="1" class="num">1</td></tr>
+</tbody>
+</table>
+</div>
+<p>To see your own damage against any of these, choose the target in the <a href="/#builder">Builder’s</a> Dmg Calc tab. How weaknesses combine with your other bonuses is explained in <a href="/guides/damage-formula/">how damage is calculated</a>.</p>
+<nav class="more" aria-label="More guides"><h2>More guides</h2><ul><li><a href="/guides/balance-history/">Balance history</a></li><li><a href="/guides/class-damage/">Class moves compared</a></li><li><a href="/guides/damage-formula/">How damage is calculated</a></li><li><a href="/guides/gear-tiers/">Gear tiers, traits and Unique Tiers</a></li><li><a href="/guides/qte/">QTE timing, in milliseconds</a></li><li><a href="/guides/races/">Races compared</a></li><li><a href="/guides/stats/">Stats, milestones and crit</a></li></ul></nav>
+</main>
+<footer>
+  <nav aria-label="Site"><a href="/guides/">Guides</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/help/">Help</a><a href="/changelog/">Changelog</a><a href="/html/privacy.html">Privacy Policy</a><a href="/html/terms.html">Terms and Conditions</a></nav>
+  <p>Unofficial fan site. Not affiliated with or endorsed by the creators of Arcane Lineage.</p>
+</footer>
+<script src="/js/pages.js?v=1" defer></script>
+</body>
+</html>

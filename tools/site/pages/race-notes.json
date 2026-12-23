@@ -1,0 +1,23 @@
+{
+  "Estella": "Below 40% HP: 10% defence and, for two turns, 50% more healing. From Lv 35 it starts at 50% HP and adds 25% damage.",
+  "Stultus": "Every 10 Speed adds 1% crit chance.",
+  "Nisse": "Chance of extra energy each turn. Potions you make may be doubled. From Lv 30, 15% more Fire and Magic damage.",
+  "Vastayan": "Magic and Hex skills deal 10% more. Has a tail and jumps higher.",
+  "Veneri": "Up to 20% more damage from gold carried, full at 50,000. Enchants trigger more often.",
+  "Ophimar": "Poison, Bleed and Burn wear off twice as fast. Starts with 4 turns of Thorns. Its poison deals 10% more.",
+  "Drauga": "Crits heal for 10% of the damage. From Lv 25 each kill gives 15% damage and 15% Speed for the rest of the fight, up to 4 kills.",
+  "Corvolus": "Holy and Magic skills deal 30% more. Chance of extra energy. 15% more essence.",
+  "Daminos": "4 lives. 20% more outgoing healing. Regenerates 2% max HP a turn after a hit at 25% HP or lower.",
+  "Dullahan": "4 more stat points every 10 levels. 4 lives. 20% Fire resistance. More essence.",
+  "Vydeer": "Dodges build Sense, each worth 7.5% damage. Can’t be blinded. Crit chance grows to +15% over 10 turns.",
+  "Boreas": "Physical and Magic moves become Ice. Each Ice move adds 7% damage and 4% damage reduction, up to 5 times.",
+  "Lentum": "Regenerates 2 HP a turn. Can talk to the King Slime statue.",
+  "Amorus": "Can’t be stunned. Takes 15% more from Holy and Nature.",
+  "Sheea": "Every cooldown is 1 turn shorter. 4 lives.",
+  "Inferion": "Only 2 lives. About 15% more damage while burning. 5% damage and defence every 5 turns, up to 5 times. Takes 25% more Magic damage.",
+  "Gynx": "Meditating gives 2 energy, not 1.",
+  "Arborivia": "Attacking builds 2.5% damage reduction, regen and energy chance, up to 5 times. Bonus crit, defence and Speed after casting at full HP.",
+  "Calvariae": "Hits worth 15% of max HP are halved, and the rest lands next turn. Heals after losing 5% HP or more.",
+  "Pumpulp": "8% chance to burn on hit. Can use Wind Reflect on any class.",
+  "Fulgora": "Moves of your Star Core’s element deal 15% more and ignore some resistance. Takes 10% more from other elements."
+}

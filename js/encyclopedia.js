@@ -362,7 +362,7 @@
 
     /* ── RACES ────────────────────────────────────────────────────────── */
     ['Estella (24%)',    'Race', 'Common race (24% chance). An endurance-focused race that gains defensive power at low HP.\n\nInnate: While below 40% max HP, gain a permanent 10% defense buff and a 50% healing buff for two turns after triggering.'],
-    ['Stultus (20%)',    'Race', 'Common race (20% chance). A speed-to-crit race where every 10 Speed equals 1% bonus critical chance. Crit chance from this passive is uncapped at 100%.'],
+    ['Stultus (20%)',    'Race', 'Common race (20% chance). A speed-to-crit race where every 10 Speed equals 1% bonus critical chance. This passive can add at most 100% crit chance.'],
     ['Nisse (20%)',      'Race', 'Common race (20% chance). An energy-generating race with a passive chance to gain extra energy each turn.'],
     ['Vastayan (9%)',    'Race', 'Uncommon race (9% chance). A hybrid race with a prehensile tail, higher jump, and summon affinity. Magic and Hex affinity moves deal 10% more damage.'],
     ['Veneri (6%)',      'Race', 'Rare race (6% chance). A gold-oriented race — gain a damage buff based on gold held (0.2% per 500g, capped at 20% at 50k gold). Higher enchant proc chance.'],
@@ -3059,7 +3059,6 @@
   let _activeType   = 'all';
   let _searchTerm   = '';
   let _selectedIdx  = -1;
-  let _currentView  = 'empty'; // 'empty' | 'item' | 'class' | 'move'
   let _moveSource   = null;    // { idx, isRace, moveIdx }
 
   /* ── Helpers ────────────────────────────────────────────────────────────── */
@@ -3815,7 +3814,6 @@
   /* ── Item detail panel ──────────────────────────────────────────────────── */
   function showItemDetail(idx) {
     const it     = ENC_ITEMS[idx];
-    _currentView = 'item';
     showPanel('enc-detail-card');
 
     const nameEl  = document.getElementById('enc-detail-name');
@@ -3863,7 +3861,6 @@
     const type = it[1];
     const raw  = it[2] || '';
 
-    _currentView = 'scroll';
     showPanel('enc-scroll-card');
 
     const card = document.getElementById('enc-scroll-card');
@@ -3952,7 +3949,6 @@
     const name = it[0];
     const data = MECHANIC_DATA[name] || {};
 
-    _currentView = 'item';
     showPanel('enc-mechanic-card');
 
     const card = document.getElementById('enc-mechanic-card');
@@ -4247,7 +4243,6 @@
     const name = it[0];
     const data = EVENT_DATA[name] || {};
 
-    _currentView = 'item';
     showPanel('enc-event-card');
 
     const card = document.getElementById('enc-event-card');
@@ -4373,7 +4368,6 @@
     const name = it[0];
     const data = QUEST_DATA[name] || {};
 
-    _currentView = 'item';
     showPanel('enc-quest-card');
 
     const card = document.getElementById('enc-quest-card');
@@ -4552,7 +4546,6 @@
     const name = it[0];
     const data = NPC_DATA[name] || {};
 
-    _currentView = 'item';
     showPanel('enc-npc-card');
 
     const card = document.getElementById('enc-npc-card');
@@ -4686,7 +4679,6 @@
   function showArtifactDetail(idx) {
     const it   = ENC_ITEMS[idx];
     const data = ARTIFACT_DATA[it[0]] || null;
-    _currentView = 'item';
     showPanel('enc-detail-card');
 
     const nameEl  = document.getElementById('enc-detail-name');
@@ -4797,7 +4789,6 @@
   /* ── Boss detail panel ──────────────────────────────────────────────────── */
   function showBossDetail(idx) {
     const it = ENC_ITEMS[idx];
-    _currentView = 'item';
     showPanel('enc-detail-card');
 
     const nameEl  = document.getElementById('enc-detail-name');
@@ -5038,7 +5029,7 @@
           const costText = m.cost !== undefined ? `${m.cost}E` : '';
           const cdText   = m.cooldown           ? `CD${m.cooldown}` : '';
           const metaStr  = [costText, cdText].filter(Boolean).join(' · ');
-          btn.innerHTML  = `<span class="enc-move-btn-name">${m.name}</span><span class="enc-move-btn-meta"><span style="font-size:10px;color:#555">${metaStr}</span></span>`;
+          btn.innerHTML  = `<span class="enc-move-btn-name">${m.name}</span><span class="enc-move-btn-meta"><span style="font-size:10px;color:#8a8a8a">${metaStr}</span></span>`;
           btn.addEventListener('click', () => showBossMoveDetail(idx, mi));
           body.appendChild(btn);
         });
@@ -5059,7 +5050,6 @@
   /* ── Boss move detail panel ─────────────────────────────────────────────── */
   function showBossMoveDetail(bossIdx, moveIdx) {
     _moveSource  = { classIdx: bossIdx, moveIdx, isBoss: true };
-    _currentView = 'move';
     showPanel('enc-move-card');
 
     const bossName = ENC_ITEMS[bossIdx][0];
@@ -5110,7 +5100,6 @@
     const isRace  = type === 'Race';
     const moveData = getMoveData(idx);
 
-    _currentView = 'class';
     showPanel('enc-class-card');
 
     const card = document.getElementById('enc-class-card');
@@ -5249,7 +5238,6 @@
   /* ── Move detail panel ──────────────────────────────────────────────────── */
   function showMoveDetail(classIdx, moveIdx, isRace) {
     _moveSource  = { classIdx, moveIdx, isRace };
-    _currentView = 'move';
     showPanel('enc-move-card');
 
     const moveData = getMoveData(classIdx);
@@ -5332,7 +5320,6 @@
   function showObtainDetail(idx) {
     const it = ENC_ITEMS[idx];
     _moveSource  = { classIdx: idx, isRace: true };
-    _currentView = 'move';
     showPanel('enc-move-card');
 
     const card = document.getElementById('enc-move-card');
@@ -5357,6 +5344,9 @@
   window._ENC_TYPE_ORDER     = TYPE_ORDER;
   window._ENC_TYPE_ICONS     = TYPE_ICONS;
   window._ENC_TRAINER_GROUPS = TRAINER_GROUPS;
+  // Read only, for Lost Lore's questions (js/lore.js).
+  window._ENC_BOSS_MOVES     = BOSS_MOVE_DATA;
+  window._ENC_STATUSES       = MECHANIC_DATA['Status Effects'].statuses;
   window._encGotoItem  = function (idx) {
     if (window.switchPage) window.switchPage('encyclopedia');
     setTimeout(() => selectItem(idx), 80);
@@ -5367,11 +5357,11 @@
     if (!it) return '';
     const [name, type, desc] = it;
     const S = (css) => `style="${css}"`;
-    const sectionLabel = `font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#555;margin:10px 0 4px;`;
+    const sectionLabel = `font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#8a8a8a;margin:10px 0 4px;`;
     const passiveName  = `font-size:12px;font-weight:600;color:#ddd;margin-bottom:2px;`;
     const passiveDesc  = `font-size:12px;color:#aaa;line-height:1.5;margin-bottom:8px;`;
     const moveName     = `font-size:12px;font-weight:600;color:#ddd;margin-bottom:2px;`;
-    const moveMeta     = `font-size:10px;color:#555;margin-left:6px;`;
+    const moveMeta     = `font-size:10px;color:#8a8a8a;margin-left:6px;`;
     const moveEff      = `font-size:12px;color:#aaa;line-height:1.5;margin-bottom:8px;`;
 
     let h = `<div ${S('display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;')}>

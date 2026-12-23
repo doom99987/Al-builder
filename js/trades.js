@@ -439,6 +439,7 @@
   // supporters list, so everyone is shown the notice once more.
   const CHAT_CONSENT_VERSION = '2.1';
   const CONSENT_LS_KEY = 'alb_consent_version';
+  const DECLINED_LS_KEY = 'alb_consent_declined';
 
   const hasLocalConsent = () => {
     try { return localStorage.getItem(CONSENT_LS_KEY) === CHAT_CONSENT_VERSION; }
@@ -537,7 +538,6 @@
 
   function applySearch() {
     const q = getSearchQuery();
-    const hasAdv = _advFilters.items.length || _advFilters.lf_items.length;
 
     const filtered = _allListings.filter(l => {
       const itemNames = Array.isArray(l.items)    ? l.items.map(i => i.item)    : (l.item    ? [l.item]    : []);
@@ -1158,7 +1158,16 @@
   // remembered in localStorage; for logged-in users it is also synced to the DB.
   function checkSiteConsent() {
     if (hasLocalConsent()) return;
+    // Declined on this device: that was an answer, so don't ask again on every visit.
+    try { if (localStorage.getItem(DECLINED_LS_KEY) === CHAT_CONSENT_VERSION) return; } catch (_) {}
     showChatConsentModal(null);
+  }
+
+  async function declineChatConsent() {
+    if (hasLocalConsent()) await withdrawChatConsent();   // changed their mind, from "Privacy choices"
+    try { localStorage.setItem(DECLINED_LS_KEY, CHAT_CONSENT_VERSION); } catch (_) {}
+    document.getElementById('chat-consent-modal')?.remove();
+    window._pendingConsentCallback = null;
   }
 
   // Gate for the messaging feature. Messaging still requires an account, but
@@ -1199,20 +1208,20 @@
     el.className = 'sb-delete-confirm-overlay';
     el.innerHTML = `
       <div class="sb-delete-confirm-box" style="max-width:440px">
-        <h3 class="sb-delete-confirm-title" style="color:#aaaaee">Privacy &amp; Terms</h3>
+        <h2 class="sb-delete-confirm-title" style="color:#aaaaee">Privacy &amp; Terms</h2>
         <p class="trd-disc-text" style="color:#999;font-size:13px;line-height:1.6;margin-bottom:10px">
           Welcome to AL Builder. Before continuing, please review how we handle your data:
         </p>
-        <ul style="color:#888;font-size:12px;line-height:1.8;margin:0 0 12px;padding-left:18px">
+        <ul style="color:#a0a0a0;font-size:12px;line-height:1.8;margin:0 0 12px;padding-left:18px">
           <li>We use cookies and similar technologies for core site functionality.</li>
-          <li>We show ads via <strong style="color:#ccc">Google AdSense</strong>, which may use cookies to personalize the ads you see.</li>
+          <li>We show ads via <strong style="color:#ccc">Google AdSense</strong>, which may use cookies to personalize the ads you see. If you decline, or have not chosen yet, we ask Google for non-personalized ads.</li>
           <!-- Messages are disabled (2026-09-24)
           <li>If you use messaging: messages are monitored for safety; harassment, spam, or abuse will result in account termination; message history is retained for moderation and deleted <strong style="color:#ccc">12 months</strong> after account termination.</li> -->
           <!-- Donations are disabled (2026-09-22)
           <li>If you donate: payments are processed by <strong style="color:#ccc">Stripe</strong>, and your donor name and amount appear on the public supporters list.</li> -->
-          <li>You can withdraw consent at any time in your account settings.</li>
+          <li>You can change your answer at any time with “Privacy choices” at the bottom of the home page.</li>
         </ul>
-        <p style="font-size:11px;color:#555;margin-bottom:4px">
+        <p style="font-size:11px;color:#8a8a8a;margin-bottom:4px">
           By clicking "Accept" you acknowledge you have read our
           <a href="html/privacy.html" target="_blank" rel="noopener" style="color:#7777cc">Privacy Policy</a> and
           <a href="html/terms.html" target="_blank" rel="noopener" style="color:#7777cc">Terms and Conditions</a>.
@@ -1220,7 +1229,7 @@
         <div id="chat-consent-err" style="color:#ff8888;font-size:12px;min-height:14px"></div>
         <div class="sb-delete-confirm-actions" style="margin-top:10px">
           <button class="auth-btn" style="flex:1" onclick="window._grantChatConsent()">Accept</button>
-          <button class="auth-btn auth-btn-reject" style="flex:1" onclick="document.getElementById('chat-consent-modal').remove()">Decline</button>
+          <button class="auth-btn auth-btn-reject" style="flex:1" onclick="window._declineChatConsent()">Decline</button>
         </div>
       </div>`;
     document.body.appendChild(el);
@@ -1680,8 +1689,8 @@
     }
   }
 
-  setInterval(checkAuth, 1500);
-  setTimeout(checkAuth, 400);
+  window.addEventListener('alb-auth-changed', checkAuth);   // sb.js: every login, logout and restored session
+  setTimeout(checkAuth, 400);   // one that settled before this file ran
 
   // ============================================================
   //  TRADE TABS
@@ -1875,6 +1884,7 @@
   window._grantChatConsent    = grantChatConsent;
   window._withdrawChatConsent = withdrawChatConsent;
   window._showChatConsentModal = showChatConsentModal;
+  window._declineChatConsent = declineChatConsent;
   window._toggleDm      = toggleDm;
   window._dmTogglePopout = dmTogglePopout;
   window._dmOpenThread  = openThread;

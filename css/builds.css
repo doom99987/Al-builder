@@ -40,7 +40,7 @@
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: #555;
+  color: #848484;
 }
 .blds-submit-fields {
   display: grid;
@@ -62,7 +62,7 @@
 .blds-input:focus {
   border-color: #444;
 }
-.blds-input::placeholder { color: #444; }
+.blds-input::placeholder { color: #828282; }
 .blds-input-link { grid-column: 1 / -1; }
 .blds-input-desc { grid-column: 1 / 2; }
 .blds-submit-btn {
@@ -107,7 +107,7 @@
   transition: border-color 0.15s;
 }
 .blds-search:focus { border-color: #333; }
-.blds-search::placeholder { color: #444; }
+.blds-search::placeholder { color: #828282; }
 
 .blds-filter-btn {
   background: #0e0e0e;
@@ -163,7 +163,7 @@
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #555;
+  color: #848484;
   flex: 0 0 84px;
   padding-top: 6px;
 }
@@ -209,7 +209,7 @@
 .blds-chip-count {
   font-size: 10px;
   font-weight: 700;
-  color: #666;
+  color: #868686;
   background: #1e1e1e;
   border-radius: 8px;
   padding: 1px 6px;
@@ -217,7 +217,7 @@
 }
 .blds-chip.active .blds-chip-count {
   background: rgba(0,0,0,0.12);
-  color: #333;
+  color: #828282;
 }
 
 /* Alignment path legend */
@@ -235,7 +235,7 @@
   font-weight: 600;
   letter-spacing: 0.8px;
   text-transform: uppercase;
-  color: #4a4a4a;
+  color: #838383;
 }
 
 /* Build list */
@@ -245,7 +245,7 @@
   gap: 10px;
 }
 .blds-state {
-  color: #555;
+  color: #848484;
   font-size: 14px;
   padding: 40px 0;
   text-align: center;
@@ -294,7 +294,7 @@
   font-weight: 700;
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  color: #777;
+  color: #878787;
   background: #141414;
   border: 1px solid #242424;
   border-radius: 4px;
@@ -329,9 +329,9 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: #444;
+  color: #828282;
 }
-.blds-card-dot { color: #333; }
+.blds-card-dot { color: #828282; }
 
 .blds-card-actions {
   display: flex;
@@ -367,7 +367,7 @@
   background: transparent;
   border: 1px solid #222;
   border-radius: 5px;
-  color: #555;
+  color: #848484;
   font-size: 13px;
   font-family: 'Inter', Arial, sans-serif;
   padding: 5px 12px;
@@ -396,7 +396,7 @@
   background: transparent;
   border: 1px solid #2a1a1a;
   border-radius: 5px;
-  color: #5a3333;
+  color: #af7373;
   font-size: 12px;
   padding: 5px 10px;
   cursor: pointer;
@@ -409,7 +409,7 @@
 }
 .blds-delete-btn--admin {
   border-color: #2a1a2a;
-  color: #6a3a6a;
+  color: #ae6cae;
 }
 .blds-delete-btn--admin:hover {
   background: #150a15;

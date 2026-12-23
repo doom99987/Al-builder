@@ -52,3 +52,5 @@ User-agent: Kangaroo Bot
 User-agent: img2dataset
 User-agent: Scrapy
 Disallow: /
+
+Sitemap: https://arcanelineagebuilder.com/sitemap.xml

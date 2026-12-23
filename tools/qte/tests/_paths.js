@@ -76,3 +76,15 @@ fs.readFileSync = function (p, opts) {
   }
   return realRead.apply(fs, arguments);
 };
+
+// The trainers draw their targets with Math.random. Seeded here, so a run of a
+// suite repeats exactly and a failure can be replayed: unseeded, an honest
+// player was "too lucky" (held for review, by design) about once in 30 runs and
+// failed the suite. QTE_SEED=<n> tries another set of draws.
+let a = (Number(process.env.QTE_SEED) || 1) * 7919 | 0;
+Math.random = function () {
+  a = (a + 0x6D2B79F5) | 0;
+  let t = Math.imul(a ^ (a >>> 15), 1 | a);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};

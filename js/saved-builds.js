@@ -41,11 +41,38 @@ function _updateSavedBuildsCount(n) {
   el.classList.toggle('full', n >= _MAX_SAVED_BUILDS);
 }
 
+// What balance patches have changed since a build was saved (written by
+// tools/site/build-pages.js). Asked for once, when there is a build to compare.
+let _patches = null;
+function _loadPatches() {
+  if (_patches) return;
+  _patches = [];
+  fetch('guides/balance-history/changes.json').then(r => (r.ok ? r.json() : [])).then(p => {
+    _patches = p;
+    if (p.length) renderSavedBuilds();
+  }).catch(() => { _patches = null; });   // nothing is missing from the list without it
+}
+function _changesSince(b) {
+  const s = b.state || {};
+  const uses = new Set([s.race, s.cls, s.sup, s.sub, s.ench, s.mark, s.cov, s.art, s.wm, s.wo, s.ls, s.sc1, s.sc2, s.sc3, s.sc4].concat(s.g || []).filter(Boolean));
+  return (_patches || []).filter(p => p.at > b.ts).flatMap(p => p.changes.filter(c => uses.has(c.of)).map(c => ({ date: p.date, name: c.name, c: c.c })));
+}
+function _changesHtml(b) {
+  const list = _changesSince(b);
+  if (!list.length) return '';
+  const what = ([f, was, now]) => f === 'Effect' || f === 'New' || f === 'Removed' ? (now || 'removed') : `${f} ${was} → ${now}`;
+  const day = d => new Date(d + 'T12:00:00').toLocaleDateString();
+  return `<details class="saved-build-changes"><summary>${list.length} balance change${list.length === 1 ? '' : 's'} since you saved this</summary><ul>` +
+    list.map(x => `<li><b>${_escHtml(x.name)}</b> <span>${day(x.date)}</span><br>${x.c.map(c => _escHtml(what(c))).join('<br>')}</li>`).join('') +
+    '</ul><a href="guides/balance-history/">The full balance history</a></details>';
+}
+
 function renderSavedBuilds() {
   const list = document.getElementById('saved-builds-list');
   if (!list) return;
   const allBuilds = _getSavedBuilds();
   _updateSavedBuildsCount(allBuilds.length);
+  if (allBuilds.length && list.offsetParent) _loadPatches();
 
   // Sort: favourites first, then by saved date descending
   const sorted = [...allBuilds].sort((a, b) => {
@@ -92,6 +119,7 @@ function renderSavedBuilds() {
         <button class="saved-build-del-btn" onclick="deleteSavedBuild(${realIdx})">Delete</button>
         <button class="${starClass}" title="${starTitle}" onclick="toggleFavBuild(${realIdx})">&#9733;</button>
       </div>
+      ${_changesHtml(b)}
     </div>`;
   }).join('');
 }
@@ -365,5 +393,6 @@ async function _buildsSync() {
   // Sync whenever auth settles (session restore, login, account switch), plus a
   // fallback in case the auth event fired before this script loaded.
   window.addEventListener('alb-auth-changed', _scheduleBuildsSync);
-  setTimeout(_scheduleBuildsSync, 4000);
+  if (window._sbGetUserId && window._sbGetUserId()) _scheduleBuildsSync();
+  else setTimeout(_scheduleBuildsSync, 4000);
 })();

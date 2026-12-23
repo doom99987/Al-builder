@@ -57,7 +57,7 @@ body {
   background: none;
   border: none;
   color: #888;
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 14px;
   font-weight: 600;
   padding: 6px 16px;
@@ -67,6 +67,17 @@ body {
   transition: background 0.15s, color 0.15s;
 }
 .site-nav-btn:hover { background: #1a1a1a; color: #fff; }
+/* Eight tabs and the account buttons are wider than a small window: tighten
+   first, then let the tabs scroll rather than push Login off the edge.
+   Phones have their own rules in mobile.css. */
+.site-nav-btn { white-space: nowrap; }
+@media (min-width: 769px) and (max-width: 1040px) {
+  .site-nav { gap: 6px; padding: 0 10px; }
+  .site-nav-tabs { gap: 0; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .site-nav-tabs::-webkit-scrollbar { display: none; }
+  .site-nav-btn { padding: 6px 9px; }
+  #auth-bar { flex-shrink: 0; }
+}
 .site-nav-btn.active { background: #242424; color: #fff; border-bottom: 2px solid #8b74e0; }
 
 /* --- Top-level page containers --- */
@@ -103,6 +114,17 @@ body {
   from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: none; }
 }
+
+/* The title only moves. Fading it in from nothing held back the biggest thing
+   on the page, which is what the browser times as "loaded". */
+@keyframes homeRiseTitle {
+  from { transform: translateY(16px); }
+  to   { transform: none; }
+}
+
+/* Stand-ins sized to the web fonts, so the page does not jump when they arrive */
+@font-face { font-family: 'Cinzel Fallback';   src: local('Georgia'), local('Noto Serif'), local('Times New Roman'); size-adjust: 104.5%; }
+@font-face { font-family: 'Rajdhani Fallback'; src: local('Arial'), local('Roboto'); size-adjust: 91%; }
 
 .home-hero {
   position: relative;
@@ -141,7 +163,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 4px;
@@ -159,7 +181,7 @@ body {
 .home-hero-eyebrow::before { background: linear-gradient(90deg, transparent, #443a70); }
 .home-hero-eyebrow::after  { background: linear-gradient(90deg, #443a70, transparent); }
 .home-title {
-  font-family: 'Cinzel', 'Rajdhani', serif;
+  font-family: 'Cinzel', 'Cinzel Fallback', serif;
   font-size: 58px;
   font-weight: 700;
   margin: 0 0 14px;
@@ -167,7 +189,7 @@ body {
   color: #ece8df;
   line-height: 1.05;
   text-shadow: 0 2px 30px rgba(110, 86, 200, 0.25);
-  animation: homeRise 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) 0.12s backwards;
+  animation: homeRiseTitle 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) 0.12s backwards;
 }
 .home-title-accent {
   background: linear-gradient(180deg, var(--vio-hi) 10%, #9d82ec 55%, #5b449f 95%);
@@ -192,7 +214,7 @@ body {
 }
 .home-subtitle {
   font-size: 15px;
-  color: #686878;
+  color: #848495;
   max-width: 480px;
   margin: 0 auto 30px;
   line-height: 1.7;
@@ -210,7 +232,7 @@ body {
   background: linear-gradient(180deg, #c0adf7, #8568d8 85%);
   color: #140d28;
   border: 1px solid var(--vio-dark);
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 14px;
   font-weight: 700;
   padding: 10px 32px;
@@ -282,7 +304,7 @@ body {
   padding: 0 36px;
 }
 .home-stat-num {
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 26px;
   font-weight: 700;
   color: #e2dcf2;
@@ -290,7 +312,7 @@ body {
 }
 .home-stat-label {
   font-size: 10px;
-  color: #4f4b66;
+  color: #8580a1;
   margin-top: 4px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -324,12 +346,12 @@ body {
   display: flex;
   align-items: center;
   gap: 14px;
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 3px;
   text-transform: uppercase;
-  color: #7d76a2;
+  color: #8a83ab;
   margin-bottom: 16px;
 }
 .home-section-label::after {
@@ -369,6 +391,7 @@ body {
 .hnc-vl      { --ac: #58b878; }
 .hnc-party   { --ac: #b070d8; }
 .hnc-enc     { --ac: #b8a878; }
+.hnc-lore    { --ac: #c9a2ff; }
 /* Accent spine on the left edge */
 .home-nav-card::before {
   content: '';
@@ -413,7 +436,7 @@ body {
 }
 .home-nav-info { flex: 1; min-width: 0; }
 .home-nav-title {
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 16px;
   font-weight: 700;
   color: #ccc;
@@ -423,7 +446,7 @@ body {
 }
 .home-nav-desc {
   font-size: 12px;
-  color: #51515e;
+  color: #828293;
   line-height: 1.55;
 }
 .home-nav-arrow {
@@ -448,6 +471,7 @@ body {
   margin-top: 20px;
 }
 .home-credits-panel {
+  box-sizing: border-box;
   width: 100%;
 }
 .home-credits-grid {
@@ -465,7 +489,7 @@ body {
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #555;
+  color: #848484;
   margin-bottom: 4px;
 }
 .home-credits-name {
@@ -484,7 +508,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -512,7 +536,7 @@ body {
   gap: 10px;
 }
 .home-cl-tag {
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.8px;
@@ -527,7 +551,7 @@ body {
 .home-cl-tag-upd { background: #0d1a2a; color: #4488cc; border: 1px solid #1a2a4a; }
 .home-cl-text {
   font-size: 12px;
-  color: #555;
+  color: #848484;
   line-height: 1.5;
 }
 
@@ -552,14 +576,14 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 12px;
   font-weight: 700;
   color: #9d8fd0;
   flex-shrink: 0;
 }
 .home-step-title {
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 14px;
   font-weight: 700;
   color: #888;
@@ -568,7 +592,7 @@ body {
 }
 .home-step-body {
   font-size: 12px;
-  color: #444;
+  color: #828282;
   line-height: 1.5;
 }
 
@@ -586,7 +610,7 @@ body {
 }
 .home-donate-desc {
   font-size: 13px;
-  color: #555;
+  color: #848484;
   line-height: 1.6;
   margin: 0;
 }
@@ -596,7 +620,7 @@ body {
   border: none;
   border-radius: 6px;
   color: #fff;
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -607,7 +631,7 @@ body {
 .home-donate-btn:hover { opacity: 0.85; }
 .home-donate-stripe-note {
   font-size: 11px;
-  color: #333;
+  color: #828282;
   margin: 0;
 }
 .home-donors-panel {
@@ -628,10 +652,10 @@ body {
 }
 .don-lb-row:last-child { border-bottom: none; }
 .don-lb-rank {
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 13px;
   font-weight: 700;
-  color: #444;
+  color: #828282;
   width: 24px;
   flex-shrink: 0;
   text-align: center;
@@ -645,16 +669,16 @@ body {
   white-space: nowrap;
 }
 .don-lb-amt {
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 13px;
   font-weight: 700;
-  color: #7a60dd;
+  color: #8e78e2;
   flex-shrink: 0;
 }
 .don-lb-empty,
 .don-lb-loading {
   font-size: 12px;
-  color: #333;
+  color: #828282;
   padding: 8px 0;
 }
 
@@ -677,7 +701,7 @@ body {
 .home-unofficial-note {
   text-align: center;
   font-size: 11px;
-  color: #555;
+  color: #848484;
   padding: 12px 24px 24px;
   letter-spacing: 0.3px;
 }
@@ -692,27 +716,28 @@ body {
   display: block;
   margin-top: 6px;
 }
-.home-legal-links a {
-  color: #666;
+.home-legal-links button { background: none; border: 0; font: inherit; cursor: pointer; }
+.home-legal-links a, .home-legal-links button {
+  color: #868686;
   text-decoration: none;
   border-bottom: 1px solid transparent;
   transition: color .15s, border-color .15s;
 }
-.home-legal-links a:hover,
-.home-legal-links a:focus-visible {
+.home-legal-links a:hover, .home-legal-links button:hover,
+.home-legal-links a:focus-visible, .home-legal-links button:focus-visible {
   color: #aaa;
   border-bottom-color: #333;
 }
 .home-legal-sep {
-  color: #333;
+  color: #828282;
   margin: 0 8px;
 }
 
 /* Old card classes kept for any lingering references */
 .home-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 1100px; margin: 0 auto 60px; padding: 0 24px; }
 .home-card { background: #000; border: 1px solid #1a1a1a; border-radius: 8px; padding: 24px; }
-.home-card-title { font-family: 'Rajdhani', Arial, sans-serif; font-size: 17px; font-weight: 700; color: #999; margin-bottom: 8px; }
-.home-card-body { font-size: 13px; color: #555; line-height: 1.6; }
+.home-card-title { font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif; font-size: 17px; font-weight: 700; color: #999; margin-bottom: 8px; }
+.home-card-body { font-size: 13px; color: #848484; line-height: 1.6; }
 
 /* --- Soul Tree action buttons --- */
 .soul-tree-actions {
@@ -724,7 +749,7 @@ body {
   padding: 6px 18px;
   border: none;
   border-radius: 4px;
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.5px;
@@ -817,3 +842,105 @@ body {
   line-height: 1;
 }
 
+/* ============================================================
+   PAGE FRAME AND KEYBOARD USE
+   ============================================================ */
+
+/* <main> holds every page and takes the space the nav bar leaves, so a page's
+   own "flex: 1" still measures against the window. */
+#main {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+.site-page.active { min-width: 0; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: fixed;
+  top: 6px;
+  left: 8px;
+  z-index: 1000;
+  padding: 8px 14px;
+  background: #14121f;
+  border: 1px solid #8b74e0;
+  border-radius: 5px;
+  color: #ece8df;
+  font-size: 13px;
+  text-decoration: none;
+  transform: translateY(-60px);
+}
+.skip-link:focus { transform: none; }
+
+/* One visible focus ring everywhere. Many controls switch theirs off with a
+   single class, so this selector is deliberately heavier than one class. */
+:is(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible:not(.lore-input) {
+  outline: 2px solid #8b74e0;
+  outline-offset: 2px;
+}
+
+.site-nav-home { display: block; margin-right: 8px; border-radius: 50%; flex-shrink: 0; }
+.site-nav-home .site-nav-logo { margin-right: 0; }
+
+/* Sideways-scrolling tab strips: fade the edge that has more tabs behind it */
+.more-right { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.more-left  { -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(270deg, #000 calc(100% - 28px), transparent); }
+.more-left.more-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+
+/* Real headings now; same look as the divs they replaced */
+h2.home-section-label { margin-top: 0; }
+h3.home-panel-title { margin-top: 0; }
+.home-lower > * { min-width: 0; }
+
+.home-legal-links a, .home-legal-links button { display: inline-block; padding: 5px 2px; }
+
+.load-failed { text-align: center; color: #9a9aa6; font-size: 14px; padding: 28px 16px; }
+.load-failed button {
+  display: block;
+  margin: 12px auto 0;
+  padding: 8px 18px;
+  background: #14121f;
+  border: 1px solid #4a3f7a;
+  border-radius: 5px;
+  color: #cfc4f5;
+  font: 600 14px 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
+  cursor: pointer;
+}
+#page-status { position: sticky; top: 46px; z-index: 50; padding: 9px 16px; background: #14121f; border-bottom: 1px solid #2f2a48; color: #cfc4f5; font-size: 14px; text-align: center; }
+#page-status button { margin-left: 12px; padding: 4px 12px; background: none; border: 1px solid #77728f; border-radius: 4px; color: #fff; font: inherit; cursor: pointer; }
+.load-failed button:hover { border-color: #8b74e0; color: #fff; }
+
+/* The trainers draw their timing with animations, so they keep theirs. */
+@media (prefers-reduced-motion: reduce) {
+  .site-page:not(#page-qte) *, .site-nav * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 480px) { .br-wide { display: none; } }
+
+a.site-nav-btn { text-decoration: none; }
+
+/* Home: links to the guide pages, and the dated news */
+.home-guides { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px 28px; margin: 0 0 40px; padding: 0; list-style: none; }
+.home-guides a { color: #cfc4f5; font: 700 16px/1.3 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif; text-decoration: none; display: inline-block; padding: 3px 0; }
+.home-guides a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.home-guides span { display: block; color: #9a9aa6; font-size: 13px; line-height: 1.5; }
+.home-cl-date { flex: 0 0 52px; color: #9a9aa6; font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.home-more { display: inline-block; margin-top: 14px; padding: 4px 0; color: #b9aaf2; font-size: 14px; }

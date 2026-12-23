@@ -477,11 +477,10 @@
   let run           = null;  // QteRules.Run of the current Start
   let runComp       = false; // mode at Start (switching is blocked mid-run)
 
-  // Circle constants — INNER_R and HIT_TOLERANCE are updated in resizeCanvas
+  // Circle constants — INNER_R is updated in resizeCanvas
   let geo             = RL.geom(200); // R 52, HT 22: the defaults below, until the first resize
   let INNER_R         = 52;
   let OUTER_R_START   = INNER_R * 2.2;
-  let HIT_TOLERANCE   = 22; // scaled with INNER_R so hit-window fraction stays constant regardless of canvas size
   const FADE_MS       = 280;
 
   const r1 = v => Math.round(v * 10) / 10;
@@ -528,7 +527,6 @@
     geo           = RL.geom(canvas.height);
     INNER_R       = geo.R;
     OUTER_R_START = geo.OUT;
-    HIT_TOLERANCE = geo.HT; // keep hit-window ~35% of approach regardless of canvas size
   }
 
   // ---- spawn ----
@@ -1464,9 +1462,6 @@
   let roundGT           = 0;     // this round's game time, ms (sum of the clamped frame dts)
 
   const RING_THICK = 16;
-  const RING_GAP   = 12;
-  const BASE_R     = 48;
-  const RING_STEP  = RING_THICK + RING_GAP;
 
   function getRingCount()  { return R.ringCount(streak, runComp); }
   function getGapSize()    { return R.gapSize(streak, runComp); }
@@ -2626,13 +2621,13 @@
 
   // ── drawing ────────────────────────────────────────────────
   function drawTile(x, y, key, state) {
-    var textCol, labelCol;
+    var textCol;
     if (state === 'correct') {
-      textCol = '#4de89a'; labelCol = 'rgba(150,255,200,0.7)';
+      textCol = '#4de89a';
     } else if (state === 'drag') {
-      textCol = '#fff'; labelCol = 'rgba(255,255,255,0.75)';
+      textCol = '#fff';
     } else { // bank
-      textCol = '#e0d4ff'; labelCol = 'rgba(220,200,255,0.6)';
+      textCol = '#e0d4ff';
     }
     // rune glow
     ctx.shadowColor = state === 'correct' ? '#4de89a' : state === 'drag' ? '#c8aaff' : '#b090ff';
@@ -3158,7 +3153,7 @@
   function spawnHeart(side, dtMs) {
     const speed   = getSpeed();
     const spread  = BAR_LEN * R.SPREAD;  // lateral spread within bar coverage
-    const W = canvas.width, H = canvas.height;
+    const W = canvas.width;
     const u = Math.random();
     let x, y;
     if (side === 'top') {
@@ -3789,34 +3784,6 @@
     return R.orbSpeed(round, runComp);
   }
 
-  // ---- Collision ----
-  // (Not called: releaseDrag is what judges a drop.)
-  function checkCollisions() {
-    if (!heldYellow) return;
-    const threshold = (PLAYER_R + TARGET_R * 0.72) ** 2;
-    let hit = false;
-    targets = targets.filter(t => {
-      if (!hit && dist2(heldYellow.x, heldYellow.y, t.x, t.y) < threshold) {
-        hit = true;
-        if (t.type === 'red') {
-          lives--;
-          flashTimer = 0.55;
-          if (lives <= 0) {
-            yellows = yellows.filter(y => y !== heldYellow);
-            heldYellow = null;
-            onGameOver('D');
-            return false;
-          }
-        }
-        // Both yellow diamond and target disappear together
-        yellows = yellows.filter(y => y !== heldYellow);
-        heldYellow = null;
-        return false;
-      }
-      return true;
-    });
-  }
-
   // ---- Between-round transition ----
   function drawTransition() {
     drawBg();
@@ -4180,11 +4147,9 @@
 
   // Mode is fixed for the run at Start (switching mid-run is blocked anyway).
   function getBaseSpeed()     { return R.speed(level, runComp); }
-  function getSpawnInterval() { return Math.max(window._qteCompMode ? 0.8 : 1.0, (window._qteCompMode ? 2.5 : 3.2) - level * 0.15); }
   function getMaxBars()       { return R.bars(level); }
   function hitsNeeded()       { return R.hitsNeeded(level); }
 
-  const normalise = R.normalise;
   const angDist   = R.angDist;
   function barInZone(bar)    { return angDist(bar.angle, NEEDLE_ANGLE) <= getZoneHalf(); }
 

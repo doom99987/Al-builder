@@ -64,6 +64,18 @@ function itAsync(name, fn) {
   if (ONLY && name.indexOf(ONLY) === -1 && group.indexOf(ONLY) === -1) return;
   _asyncTests.push({ group, name, fn });
 }
+// A test of the Build AI that the last content updates outdated. The owner has
+// parked the Build AI (2026-12-14: "can be ignored until i mention it again"), so
+// these are counted apart from failures. A parked test that passes FAILS the run:
+// the engine has caught up, so turn it back into it().
+const parked = [];
+function itParked(name, fn) {
+  if (ONLY && name.indexOf(ONLY) === -1 && group.indexOf(ONLY) === -1) return;
+  let why = null;
+  try { fn(); } catch (e) { why = e.message; }
+  if (why === null) return it(name, () => { throw new Error('passes again: change itParked back to it'); });
+  parked.push({ group, name, why });
+}
 async function runAsyncTests() {
   let lastGroup = '';
   for (const t of _asyncTests) {
@@ -98,7 +110,7 @@ describe('data snapshot', () => {
     eq(fresh.missing.length, 0, 'missing tables: ' + fresh.missing.join(', '));
   });
 
-  it('committed ai-data.json matches the source files', () => {
+  itParked('committed ai-data.json matches the source files', () => {
     // A stale snapshot is the quiet failure mode of this whole tool: the engine
     // keeps answering, just with last week's game data. Compare table by table
     // so the message says WHICH one drifted.
@@ -2771,7 +2783,7 @@ describe('Luck buys crit chance at half rate', () => {
     eq(M.critTier(r.ctx.critChance) >= 1, true, 'crit tier never reached 1');
   });
 
-  it('a Lancer climbs past the last Luck breakpoint only when the climb pays', () => {
+  itParked('a Lancer climbs past the last Luck breakpoint only when the climb pays', () => {
     // The tension worth knowing about: the owner's stat-decay rule counts points
     // past the last breakpoint at half rate, and crit tier 1 needs roughly 200
     // Luck. For a class whose moves scale on Strength, the climb never pays, so
@@ -5230,9 +5242,10 @@ describe('Ivory stat multiplier', () => {
   it('has exactly one definition of the multiplier', () => {
     const defs = src.match(/function ivoryStatMult\(/g) || [];
     eq(defs.length, 1, 'expected one ivoryStatMult definition');
-    // Nobody may recompute 4%-per-stack for themselves; that is the drift.
-    const inline = src.match(/ivoryNrgStacks\s*\*\s*0\.04/g) || [];
-    eq(inline.length, 1, 'the 4%-per-stack figure is written out in more than one place');
+    // Nobody may recompute the per-stack figure for themselves; that is the drift.
+    // 3% since the 2026-11-24 patch, in one constant.
+    eq((src.match(/const IVORY_STAT_PCT = 3;/g) || []).length, 1, 'the per-stack figure is not one constant of 3');
+    eq((src.match(/ivoryNrgStacks\s*\*\s*[\d.]/g) || []).length, 0, 'the per-stack figure is written out as a number somewhere');
   });
 
   it('is used by the stat total, the breakdown and getTotalStat alike', () => {
@@ -6534,9 +6547,10 @@ describe('cache busting', () => {
   // it has to name the same publisher as the tag in index.html - if the two
   // drift, ads still load and the revenue is flagged as unauthorised.
   it('ads.txt authorises the publisher the AdSense tag uses', () => {
-    const html = readRoot('index.html');
-    const tag = /adsbygoogle\.js\?client=ca-(pub-\d+)/.exec(html);
-    ok(tag, 'no AdSense tag in index.html');
+    const tag = /google-adsense-account" content="ca-(pub-\d+)"/.exec(readRoot('index.html'));
+    ok(tag, 'index.html does not name the AdSense account');
+    const guide = /adsbygoogle\.js\?client=ca-(pub-\d+)/.exec(readRoot('guides/bosses/index.html'));
+    ok(guide && guide[1] === tag[1], 'the guides load ads for another account');
     let ads = '';
     try { ads = readRoot('ads.txt'); } catch (e) { ads = ''; }
     ok(ads, 'ads.txt is missing from the site root');
@@ -6929,14 +6943,17 @@ describe('Monk against burning targets', () => {
   const src = fs.readFileSync(path.join(root, 'js', 'builder.js'), 'utf8');
   const classSrc = fs.readFileSync(path.join(root, 'js', 'data-class-moves.js'), 'utf8');
 
-  it('Blazing Barrage scales on STR/75', () => {
+  it('Blazing Barrage scales on STR/65', () => {
     // Owner, 2026-09-13: it was entered as STR/55 to match observed hits, but
-    // those hits carried Monk's unlisted x1.2 against a Burning target.
-    ok(/name: "Blazing Barrage",[\s\S]{0,200}scaling: "STR\/75",/.test(classSrc),
-       'js/data-class-moves.js does not give Blazing Barrage STR/75');
+    // those hits carried Monk's unlisted x1.2 against a Burning target. A later
+    // patch raised it to STR/65.
+    ok(/name: "Blazing Barrage",[\s\S]{0,200}scaling: "STR\/65",/.test(classSrc),
+       'js/data-class-moves.js does not give Blazing Barrage STR/65');
+  });
+  itParked('...and in the Build AI snapshot', () => {
     const mv = (((data.classMoves || {})['Monk (Or)'] || {}).learns || []).find(m => m.name === 'Blazing Barrage');
     ok(mv, 'no Blazing Barrage in the data snapshot');
-    eq(mv.scaling, 'STR/75', 'Blazing Barrage scaling in the data snapshot');
+    eq(mv.scaling, 'STR/65', 'Blazing Barrage scaling in the data snapshot');
   });
 
   it('the DMG calc offers a Monk the Burning Target toggle', () => {
@@ -7106,15 +7123,18 @@ describe('Lancer and Ranger rework', () => {
   });
 
   it('Stinger and Perennial Canopy scale on SPD/80', () => {
-    for (const n of ['Stinger', 'Perennial Canopy']) {
-      ok(new RegExp('name: "' + n + '",[^}]{0,400}scaling: "ARC/70 \\+ SPD/80",').test(classSrc),
-         n + ' is not ARC/70 + SPD/80 in js/data-class-moves.js');
-      eq((learn('Ranger (Or)', n) || {}).scaling, 'ARC/70 + SPD/80', n + ' scaling in the data snapshot');
+    // ARC/65 on Stinger since the 2026-11-24 patch (ARC/70 before).
+    for (const [n, sc] of [['Stinger', 'ARC/65 + SPD/80'], ['Perennial Canopy', 'ARC/70 + SPD/80']]) {
+      ok(new RegExp('name: "' + n + '",[^}]{0,400}scaling: "' + sc.replace('+', '\\+') + '",').test(classSrc),
+         n + ' is not ' + sc + ' in js/data-class-moves.js');
     }
-    eq(K.MOVE_OVERRIDES.Stinger[0].second.scaling, 'ARC/70 + SPD/80', "the Build AI's Stinger arrows");
-    ok(/10 \* \(1 \+ _arcVal \/ 70 \+ _spdVal \/ 80\)/.test(src), "the DMG calc's Stinger arrows are not ARC/70 + SPD/80");
-    ok(/Arrows \(Poison\): 10\(1 \+ ARC\(\$\{_arcVal\}\)\/70 \+ SPD\(\$\{_spdVal\}\)\/80\)/.test(src),
-       'the Stinger formula label does not say SPD/80');
+    ok(/10 \* \(1 \+ _arcVal \/ 65 \+ _spdVal \/ 80\)/.test(src), "the DMG calc's Stinger arrows are not ARC/65 + SPD/80");
+    ok(/Arrows \(Poison\): 10\(1 \+ ARC\(\$\{_arcVal\}\)\/65 \+ SPD\(\$\{_spdVal\}\)\/80\)/.test(src),
+       'the Stinger formula label does not say ARC/65 + SPD/80');
+  });
+  itParked('...and in the Build AI', () => {
+    eq((learn('Ranger (Or)', 'Stinger') || {}).scaling, 'ARC/65 + SPD/80', 'Stinger scaling in the data snapshot');
+    eq(K.MOVE_OVERRIDES.Stinger[0].second.scaling, 'ARC/65 + SPD/80', "the Build AI's Stinger arrows");
   });
 
   it('Verdant Archer and Poised Slayer stack up to their caps', () => {
@@ -7348,7 +7368,7 @@ describe('Boreas and Vydeer rework', () => {
     const step = counter('changeVydeerSense', 'vydeerSenseConsumed', 1);
     eq(step(100), 10, 'the Sense counter does not stop at its UI limit of 10');
     eq(step(-100), 1, 'the Sense counter goes under 1');
-    ok(/if \(raceName === "Vydeer \(1%\)"\) \{\s*const srKey = "buff:Soul Reversal";/.test(src),
+    ok(/if \(raceName === "Vydeer \(1%\)"\) \{(?:(?!\n  \}).)*?const srKey = "buff:Soul Reversal";/s.test(src),
        'no Soul Reversal entry for a Vydeer');
     ok(/^\s+vydeerSenseConsumed = 1;/m.test(src), 'the Sense counter is not reset when a build loads');
     const sr = (data.raceMoves['Vydeer (1%)'].learns || []).find(m => m.name === 'Soul Reversal');
@@ -7373,15 +7393,15 @@ describe('Berserker, Brawler, Midas and crit sources', () => {
     eq(pct(4, true), 40, 'four stacks in Rage');
     near(activeMult(['Bloodlust'], { bloodlustPct: () => pct(4, false) }), 1.2, 'the multiplier at four stacks');
     near(activeMult(['Bloodlust'], { bloodlustPct: () => pct(4, true) }), 1.4, 'the multiplier at four stacks in Rage');
-    // The counter runs 1-20 and the switch flips the per-stack figure.
+    // The counter runs 1-11 (patch 2026-11-24, 20 before) and the switch flips the per-stack figure.
     const run = new Function('renderDmgBonusSection', 'recalcOpenDetails',
       'let bloodlustStacks = 1, bloodlustRage = false;\n' + siteFn('bloodlustPct') + '\n' +
       siteFn('changeBloodlustStacks') + '\n' + siteFn('toggleBloodlustRage') +
       '\nreturn { pct: bloodlustPct, add: changeBloodlustStacks, rage: toggleBloodlustRage };')(() => {}, () => {});
     run.add(100);
-    eq(run.pct(), 100, 'the Bloodlust counter does not stop at 20');
+    eq(run.pct(), 55, 'the Bloodlust counter does not stop at 11');
     run.rage();
-    eq(run.pct(), 200, 'the In Rage switch does not double the per-stack figure');
+    eq(run.pct(), 110, 'the In Rage switch does not double the per-stack figure');
     run.add(-100);
     eq(run.pct(), 10, 'the Bloodlust counter goes under 1');
     run.rage();
@@ -7789,11 +7809,12 @@ describe('additive damage (Withered Grove §12)', () => {
     // 10 x 1.50 = 15, x 3.24 = 48.6
     ok(/× 1\.50 \[\+50%: Buff A \+50\] = 15\.0 × 3\.24 \[Vuln ×1\.20, Hexed ×2, Frac ×1\.35\] = 48\.6/.test(text),
        'the statuses are not a separate multiplied step: ' + text);
-    // Condemned and the Sinister Gaze reflections moved out of the sum into the statuses.
+    // Condemned moved out of the sum into the statuses. (Sinister Gaze's reflections
+    // did too, until the 2026-11-24 patch removed them.)
     site('statusEffectsActive.vulnerable = false; statusEffectsActive.hexed = false; statusEffectsActive.fractured = false');
     const form = additiveSite({ form: 'Tyranny' });
-    form('corruptionBuffsActive.condemned = true; condemnedPct = 10; sinisterGazeBloodProf = true');
-    near(form('getStatusMultiplier')('Physical').mult, 1.1 * 1.2, 'Condemned and the Blood Eruption reflection');
+    form('corruptionBuffsActive.condemned = true; condemnedPct = 10');
+    near(form('getStatusMultiplier')('Physical').mult, 1.1, 'Condemned');
     eq(form('getDmgMulti')(probe(), 'Physical', 0).pct, 0, 'a target status leaked into the Multi sum');
   });
 
@@ -7964,7 +7985,7 @@ describe('additive damage (Withered Grove §12)', () => {
     ok(/vs burning: 10\.0 × 1\.55 \[\+55%: Blaze Prof\. \+30, Blaze vs burning \+25\] = 15\.5/.test(site('__work')(blaze)),
        'no vs-burning line with the sum: ' + site('__work')(blaze));
     const slash = probe({ name: 'Slash Barrage', damage: 16, scaling: 'STR/85' });
-    eq(pctOf(multiOf(site, slash).terms, 'Slash Barrage vs bleeding'), 30, 'Slash Barrage is not +30 in its sum');
+    eq(pctOf(multiOf(site, slash).terms, 'Slash Barrage vs bleeding'), 50, 'Slash Barrage is not +50 in its sum (30 before 2026-11-24)');
     eq(multiOf(site, probe()).pct, 0, 'a move-innate term reached another move');
     // Blazing Barrage Proficiency (Monk lm2): +20 against a burning target only.
     const monk = additiveSite({ sup: 'Monk (Or)', mastery: { lm2: true } });
@@ -7973,6 +7994,16 @@ describe('additive damage (Withered Grove §12)', () => {
     eq(monk('getOutsideDmgMult')(bb, { vsBurning: true }).pct, 20, 'Blazing Barrage vs burning is not +20');
     eq(additiveSite({ sup: 'Monk (Or)' })('getOutsideDmgMult')(bb, { vsBurning: true }).pct, 0,
        'Blazing Barrage has a vs-burning term without its mastery');
+  });
+
+  it("Burst Combo scales its first hit with STR/50 and the other three with STR/75", () => {
+    // The move's own text. Both used to be given to all four hits: 52 at 100 STR, not 30.
+    const bc = require('../site/tables.js').src.classMoves['Brawler (N)'].learns.find(m => m.name === 'Burst Combo');
+    ok(/1st hit has STR\/50 scaling; the 3 following hits have STR\/75/.test(bc.effect) && bc.damage === '3x4', 'the move changed: re-read its text');
+    const site = additiveSite({ sup: 'Brawler (N)' }); site('getTotalStat = () => 100');
+    const text = site('__work')(bc);
+    ok(/3\(1 \+ STR\(100\)\/66\.67\) = 7\.5/.test(text) && /30\.0/.test(text), 'at 100 STR: ' + text);
+    eq(+require('../site/tables.js').strength(bc).dmg.toFixed(6), 30, 'the class guide');
   });
 
   it('the side lines print every step their figure has (§4)', () => {
@@ -8004,8 +8035,8 @@ describe('additive damage (Withered Grove §12)', () => {
     site('__rows(' + rows([['Buff A', 50]]) + ')');
     // Stinger: both parts carry the sum. 5 x 1.5 = 7.5, 10 x 1.5 = 15, total 22.5.
     const st = site('__work')(probe({ name: 'Stinger', damage: '5 + 10', scaling: 'ARC/75' }));
-    ok(/Stab \(Physical\): 5\(1 \+ ARC\(0\)\/75\) = 5\.0 × 1\.50 \[\+50%: Buff A \+50\] = 7\.5/.test(st) &&
-       /Arrows \(Poison\): 10\(1 \+ ARC\(0\)\/70 \+ SPD\(0\)\/80\) = 10\.0 × 1\.50 \[\+50%: Buff A \+50\] = 15\.0/.test(st) &&
+    ok(/Stab \(Physical\): 5\(1 \+ ARC\(0\)\/65\) = 5\.0 × 1\.50 \[\+50%: Buff A \+50\] = 7\.5/.test(st) &&
+       /Arrows \(Poison\): 10\(1 \+ ARC\(0\)\/65 \+ SPD\(0\)\/80\) = 10\.0 × 1\.50 \[\+50%: Buff A \+50\] = 15\.0/.test(st) &&
        /Total: 7\.5 \+ 15\.0 = 22\.5/.test(st), "Stinger's parts do not both carry the sum: " + st);
     // The Frosted AOE: 10 through the switches, summed - two +10s are x1.20.
     const fr = additiveSite({ enchant: 'Frosted' });
@@ -8080,9 +8111,9 @@ describe('additive damage (Withered Grove §12)', () => {
     const tag = '× 0\\.70 \\[−30%: Probe Debuff −30\\]';
     const f1 = n => n.toFixed(1).replace('.', '\\.');
     const debuffed = o => { const s = additiveSite(o); s('__rows(' + rows([['Probe Debuff', -30]]) + ')'); return s; };
-    // Crucible (Citadel): hit 1 and hits 2-3 each print the factor.
-    const cr = debuffed({ sup: 'Citadel (Or)' })('__work')(probe({ name: 'Crucible', damage: 9, scaling: 'STR/65' }));
-    ok(new RegExp('Hit 1: 9\\(1 \\+ STR\\(0\\)/65\\) = 9\\.0 ' + tag + ' = ' + f1(9 * 0.7)).test(cr) &&
+    // Crucible (Citadel): hit 1 and hits 2-3 each print the factor. Its base is 10.5 since 2026-11-24.
+    const cr = debuffed({ sup: 'Citadel (Or)' })('__work')(probe({ name: 'Crucible', damage: 10.5, scaling: 'STR/65' }));
+    ok(new RegExp('Hit 1: 10\\.5\\(1 \\+ STR\\(0\\)/65\\) = 10\\.5 ' + tag + ' = ' + f1(10.5 * 0.7)).test(cr) &&
        new RegExp('Hits 2–3: 3\\.6\\(1 \\+ STR\\(0\\)/90\\) = 3\\.6 ' + tag + ' = ' + f1(3.6 * 0.7)).test(cr),
        'Crucible hides a factor under 1: ' + cr);
     // Rending Barrage's extra hit.
@@ -8091,8 +8122,8 @@ describe('additive damage (Withered Grove §12)', () => {
        'the Rending Barrage extra hit hides a factor under 1: ' + rb);
     // Stinger's two parts, each at its own sum.
     const st = debuffed()('__work')(probe({ name: 'Stinger', damage: '5 + 10', scaling: 'ARC/75' }));
-    ok(new RegExp('Stab \\(Physical\\): 5\\(1 \\+ ARC\\(0\\)/75\\) = 5\\.0 ' + tag + ' = 3\\.5').test(st) &&
-       new RegExp('Arrows \\(Poison\\): 10\\(1 \\+ ARC\\(0\\)/70 \\+ SPD\\(0\\)/80\\) = 10\\.0 ' + tag + ' = 7\\.0').test(st),
+    ok(new RegExp('Stab \\(Physical\\): 5\\(1 \\+ ARC\\(0\\)/65\\) = 5\\.0 ' + tag + ' = 3\\.5').test(st) &&
+       new RegExp('Arrows \\(Poison\\): 10\\(1 \\+ ARC\\(0\\)/65 \\+ SPD\\(0\\)/80\\) = 10\\.0 ' + tag + ' = 7\\.0').test(st),
        "Stinger's parts hide a factor under 1: " + st);
     // Self Destruct at full HP.
     const sdSite = debuffed();
@@ -8219,7 +8250,7 @@ describe('the Build AI composes damage the way the site does (Withered Grove §1
     eq(M.trueFlatHits(be, { name: 'Probe', damage: '5x(Darkcores)', scaling: 'STR/100' }), 0, 'a move with no damage');
   });
 
-  it("for real builds, the site composes the engine's own terms into the engine's figure", () => {
+  itParked("for real builds, the site composes the engine's own terms into the engine's figure", () => {
     // Each build is evaluated by the engine; the site is then given the same
     // stats, crit and gear and the switches the engine's terms stand for. Its
     // composition - the factor, the crit-only ratio, the expected crit and
@@ -8840,9 +8871,9 @@ describe("Astra's Utor in the DMG calc", () => {
     return { html: detail.innerHTML, text: detail.innerHTML.replace(/<[^>]+>/g, '') };
   };
 
-  it('Utor heals 10/20/33/40% of max HP for 1-4 stars', () => {
+  it('Utor heals 2.5/5/10/15% of max HP for 1-4 stars', () => {   // 10/20/33/40 before the 2026-11-24 patch
     ok(utor, 'no Utor in markMoves.Astra');
-    eq(JSON.stringify(utor.healingPctHpByStars || null), '{"1":10,"2":20,"3":33,"4":40}', 'Utor heal per stars');
+    eq(JSON.stringify(utor.healingPctHpByStars || null), '{"1":2.5,"2":5,"3":10,"4":15}', 'Utor heal per stars');
   });
 
   it('the Support list takes a heal that is only a share of max HP', () => {
@@ -8855,10 +8886,10 @@ describe("Astra's Utor in the DMG calc", () => {
   });
 
   it('works out the heal for the stars on the counter, through both heal stats', () => {
-    // 200 max HP, x1.5 outgoing, x1.2 incoming: 1 star 20 -> 30 -> 36,
-    // 2 stars 40 -> 60 -> 72, 3 stars 66 -> 99 -> 118.8, 4 stars 80 -> 120 -> 144.
-    const cases = { 1: ['20.0', '30.0', '36.0'], 2: ['40.0', '60.0', '72.0'],
-                    3: ['66.0', '99.0', '118.8'], 4: ['80.0', '120.0', '144.0'] };
+    // 200 max HP, x1.5 outgoing, x1.2 incoming: 1 star 5 -> 7.5 -> 9,
+    // 2 stars 10 -> 15 -> 18, 3 stars 20 -> 30 -> 36, 4 stars 30 -> 45 -> 54.
+    const cases = { 1: ['5.0', '7.5', '9.0'], 2: ['10.0', '15.0', '18.0'],
+                    3: ['20.0', '30.0', '36.0'], 4: ['30.0', '45.0', '54.0'] };
     for (const [stars, nums] of Object.entries(cases)) {
       const { text } = working(utor, { maxHp: 200, out: 1.5, inc: 1.2, stars: +stars });
       for (const n of nums) ok(text.indexOf(n) !== -1, stars + ' star(s): the working is missing ' + n + ': ' + text);
@@ -9012,7 +9043,7 @@ describe('QTE score submission', () => {
       'confirmed: Object.assign({}, _confirmed), sessions: Object.assign({}, _sessionIds) }) };'
     )(sb, { id: 'u1' }, 'C', () => '2026-09',
       (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, () => {},
-      { log() {}, warn() {}, error() {} }, (m) => toasts.push(m));
+      { log() {}, debug() {}, warn() {}, error() {} }, (m) => toasts.push(m));
     return { api, calls, timers, toasts, invokes, scores: () => calls.filter(c => c.name === 'submit_score').map(c => c.score),
              retries: () => timers.filter(t => t.ms !== Number(ticketMs[1]) && t.ms > 0 && SCORE_RETRY_MS_SET.has(t.ms)),
              gaps: () => timers.filter(t => t.ms !== Number(ticketMs[1]) && !SCORE_RETRY_MS_SET.has(t.ms)) };
@@ -9327,7 +9358,15 @@ describe('QTE score submission', () => {
   it('a local best the server does not hold is cleared, never re-sent without its run log', () => {
     const body = siteFn('reconcileServerScores');
     ok(body.indexOf('submitScore(') === -1, 'reconcileServerScores sends a local best with no run log');
-    ok(body.indexOf("new Event('alb-scores-reset')") !== -1, 'a local best the server does not hold would gate every later run');
+    ok(body.indexOf('resetLocalBests()') !== -1, 'a local best the server does not hold would gate every later run');
+    // The trainers clear their own bests on the event, but js/qte.js may not be
+    // loaded (js/loader.js): the saved ones have to go too, in all three spellings.
+    const store = { 'alb:dagger-hs': '9', 'alb:sword-new-hs': '9', 'alb:thorian-new-hs-v2': '9', 'alb:sword-new-hs-comp': '9', 'alb:hs-month': 'x', 'alb:autosave': 'x', 'al-bank': 'x' };
+    const told = [];
+    new Function('localStorage', 'window', 'Event', siteFn('resetLocalBests') + '; resetLocalBests();')(
+      new Proxy(store, { get: (o, k) => (k === 'removeItem' ? x => { delete o[x]; } : o[k]) }), { dispatchEvent: e => told.push(e.t) }, function (t) { this.t = t; });
+    eq(Object.keys(store).join(), 'alb:hs-month,alb:autosave,al-bank', 'the wrong keys were cleared');
+    eq(told.join(), 'alb-scores-reset', 'the trainers were not told');
   });
 
   it('a player with a PC and a mobile row is still given a rank', () => {
@@ -9371,7 +9410,7 @@ describe('QTE score submission', () => {
     ok(/\.qte-guard-toast\s*\{/.test(qteCss), 'the toast styles are not in a stylesheet the page loads');
     ok(/\.qte-guard-toast\.show\s*\{/.test(qteCss), 'the toast has no shown state');
     const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
-    ok(/<link rel="stylesheet" href="css\/qte\.css\?v=\d+">/.test(html), 'index.html does not load css/qte.css');
+    ok(/<link rel="stylesheet" href="css\/qte\.css\?v=\d+"[^>]*data-lazy="qte">/.test(html), 'index.html does not load css/qte.css');
     const guard = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'qte-guard.js'), 'utf8');
     ok(/toast:\s*toast/.test(guard) || /toast,/.test(guard), 'qte-guard does not share its toast, so sb.js cannot report a lost score');
     ok(src.indexOf('function scoreToast(') !== -1, 'sb.js never tells the player a score was not saved');
@@ -9928,19 +9967,23 @@ describe('database lockdown (client and sessions)', () => {
       for (; i < sb.length; i++) { if (sb[i] === '{') depth++; else if (sb[i] === '}') { depth--; if (!depth) { end = i + 1; break; } } }
       return sb.slice(start, end);
     };
-    const run = async (rows, user, profileName) => {
-      let signedOut = 0;
+    const run = async (rows, user, profileName, { listed = true, perma = [], down = false } = {}) => {
       const h = new Function('rows', 'user', 'stubs',
         'let currentUser = user, currentProfile = null;\n' +
-        'const sb = { auth: { signOut: async () => { stubs.out++; } } };\n' +
-        'const _bannedReady = Promise.resolve(), _permaBannedIdSet = new Set();\n' +
-        'const _bannedSet = new Set(rows.map(r => r.username));\n' +
-        'const _bannedIdSet = new Set(rows.filter(r => r.user_id).map(r => r.user_id));\n' +
+        'let _banCheckedFor = null;\n' +
+        // Each query answers for one account or one name, as the real tables would.
+        'const from = t => ({ select: () => { const all = t === "perma_banned_usernames" ? stubs.perma : rows, say = f => { stubs.asked++; return stubs.down ? { error: 1 } : { data: all.filter(f) }; };\n' +
+        '  return { eq: (c, v) => say(r => r[c] === v), ilike: (c, v) => say(r => r[c].toLowerCase() === v) }; } });\n' +
+        'const sb = { from, auth: { signOut: async () => { stubs.out++; } } };\n' +
+        'const _permaBannedIdSet = new Set();\n' +
+        'const _bannedSet = stubs.listed ? new Set(rows.map(r => r.username)) : null;\n' +
+        'const _bannedIdSet = new Set(stubs.listed ? rows.filter(r => r.user_id).map(r => r.user_id) : []);\n' +
         'const _bannedNameIds = new Map(rows.map(r => [r.username.toLowerCase(), r.user_id || null]));\n' +
         'const resetScoreState = () => {}, renderAuthBar = () => {}, alert = () => {};\n' +
         body('checkIfBanned') + '\n' + body('enforceBanOnRestore') + '\nreturn enforceBanOnRestore;');
-      const stubs = { out: 0 };
-      await h(rows, user, stubs)(user, profileName);
+      const stubs = { out: 0, asked: 0, listed, perma, down }, check = h(rows, user, stubs);
+      await check(user, profileName); const once = stubs.asked;
+      if (!stubs.out && !down) { await check(user, profileName); eq(stubs.asked, once, 'the check is made again each time the tab is shown'); }
       return stubs.out;
     };
     const me = { id: 'u-new', user_metadata: { username: 'OldName' } };
@@ -9950,6 +9993,13 @@ describe('database lockdown (client and sessions)', () => {
     eq(await run([{ username: 'Fool', user_id: null }], me, 'fool'), 1, 'a name-only ban no longer applies');
     // A ban on my account bites whatever I am called now.
     eq(await run([{ username: 'Whatever', user_id: 'u-new' }], me, 'Renamed'), 1, 'a renamed banned account keeps its session');
+    // The same on a page where nothing has loaded the list: it asks about me alone.
+    const alone = { listed: false };
+    eq(await run([{ username: 'Whatever', user_id: 'u-new' }], me, 'Renamed', alone), 1, 'without the list, a banned account keeps its session');
+    eq(await run([], me, 'Renamed', { listed: false, perma: [{ username: 'x', user_id: 'u-new' }] }), 1, 'without the list, a permanently banned account keeps its session');
+    eq(await run([{ username: 'Fool', user_id: null }], me, 'fool', alone), 1, 'without the list, a name-only ban no longer applies');
+    eq(await run([{ username: 'Fool', user_id: 'u-other' }], me, 'Fool', alone), 0, 'without the list, another account\'s ban lands on me');
+    eq(await run([], me, 'Me', { listed: false, down: true }), 0, 'a player is signed out because the database was unreachable');
     // The stale signup name is not used when the profile name is known.
     eq(await run([{ username: 'OldName', user_id: null }], me, 'NewName'), 0, 'the signup name (never updated by a rename) is used instead of the profile name');
   });
@@ -10073,7 +10123,7 @@ describe('password confirmation', () => {
   });
 
   it('every new-password form draws the confirm box', () => {
-    ok(/\$\{isReg \? `<input class="sb-input" id="sb-pass2" type="password"/.test(src), 'sign-up has no confirm box');
+    ok(/\$\{isReg \? `<label class="sb-label" for="sb-pass2">[^<]*<\/label>\s*<input class="sb-input" id="sb-pass2" type="password"/.test(src), 'sign-up has no confirm box');
     ok(/<input class="sb-input" id="np-pass2" type="password"/.test(src) && /pass2El\.disabled = false/.test(src), 'the reset page has no (enabled) confirm box');
     ok(/id="sb-conf-pass"/.test(src) && /newVal !== confVal/.test(src), 'change-password lost its confirm box');
   });
@@ -10085,7 +10135,7 @@ describe('password confirmation', () => {
 describe('GDPR erasure', () => {
   const root = path.join(__dirname, '..', '..');
   const sql = fs.readFileSync(path.join(root, 'supabase', 'gdpr-erase.sql'), 'utf8');
-  const claude = fs.readFileSync(path.join(root, 'CLAUDE.md'), 'utf8');
+  const claude = fs.readFileSync(path.join(root, 'CLAUDE.md'), 'utf8').replace(/\r\n/g, '\n');
 
   it('covers every table the site stores player data in', () => {
     const block = /\| Table \| Owner \|([\s\S]*?)\n\n/.exec(claude);
@@ -10351,6 +10401,7 @@ describe('verified QTE runs', () => {
 // file the site itself loads - the Build AI fetches its engine from tools/ai/.
 describe('site publishing', () => {
   const root = path.join(__dirname, '..', '..');
+  const PAGES = require('../site/build-pages.js').pages;
   const cfg = fs.readFileSync(path.join(root, '_config.yml'), 'utf8');
   const excludes = [...cfg.matchAll(/^\s+-\s+(\S+)\s*$/gm)].map(m => m[1]);
   // Jekyll 3's rule (EntryFilter#glob_include?): a pattern hides a path that
@@ -10361,12 +10412,12 @@ describe('site publishing', () => {
 
   it('hides the SQL, the docs and the dev tooling', () => {
     for (const p of ['supabase/lockdown.sql', 'supabase/functions/stripe-webhook/index.ts', 'CLAUDE.md', 'docs/tos-ai-clause-draft.md',
-                     'tools/ai/test.js', 'tools/ai/LEARNING.md', 'tools/ai/README.md', 'tools/ai/golden/saint-healer.json', 'ep.txt'])
+                     'tools/ai/test.js', 'tools/ai/LEARNING.md', 'tools/ai/README.md', 'tools/ai/golden/saint-healer.json', 'ep.txt', 'tools/site/journeys.js', 'tools/lore/test.js'])
       ok(hidden(p), p + ' is still published');
   });
 
   it('never hides a file the site loads', () => {
-    const needed = new Set(['index.html', 'ads.txt', 'CNAME', 'version.json', 'tools/ai/ai-data.json', 'tools/ai/verify.js']);
+    const needed = new Set(['index.html', '404.html', 'sitemap.xml', 'robots.txt', 'ads.txt', 'CNAME', 'version.json', 'tools/ai/ai-data.json', 'tools/ai/verify.js']);
     const bai = fs.readFileSync(path.join(root, 'js', 'build-ai.js'), 'utf8');
     const engine = /ENGINE_FILES\s*=\s*\[([\s\S]*?)\]/.exec(bai);
     ok(engine, 'js/build-ai.js has no ENGINE_FILES list');
@@ -10377,7 +10428,8 @@ describe('site publishing', () => {
     const walk = d => fs.readdirSync(path.join(root, d), { withFileTypes: true })
       .flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
     for (const d of ['css', 'js', 'html', 'images', 'sfx']) walk(d).forEach(p => needed.add(p));
-    const pages = ['index.html', ...fs.readdirSync(path.join(root, 'html')).map(f => 'html/' + f)];
+    const pages = ['index.html', ...fs.readdirSync(path.join(root, 'html')).map(f => 'html/' + f), ...PAGES.map(p => p.path + 'index.html')];
+    pages.forEach(p => needed.add(p));
     for (const page of pages) {
       const src = fs.readFileSync(path.join(root, page), 'utf8');
       for (const m of src.matchAll(/(?:src|href)="([^"#?:]+)(?:[?#][^"]*)?"/g)) {
@@ -10392,6 +10444,199 @@ describe('site publishing', () => {
   });
 });
 
+// The guides, about, contact, help and changelog pages: plain HTML written by
+// tools/site/build-pages.js out of the site's own data. They are what a reader
+// (or a crawler) can see without running the app, and the only pages with ads.
+describe('plain pages', () => {
+  const root = path.join(__dirname, '..', '..');
+  const read = f => fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n');
+  const { stale, output } = require('../site/build-pages.js'), t = require('../site/tables.js');
+  const out = [...output()].filter(([f]) => f.endsWith('.html')), served = ['index.html', '404.html', ...fs.readdirSync(path.join(root, 'html')).map(f => 'html/' + f), ...out.map(([f]) => f)];
+  const live = html => html.replace(/<!--[\s\S]*?-->/g, '');
+  const near = (x, y) => ok(Math.abs(x - y) < 1e-9, x + ' is not ' + y);
+
+  it('are up to date with the data (node tools/site/build-pages.js)', () => eq(stale().join(', '), ''));
+  it('each has its own title, description, heading and address', () => {
+    for (const re of [/<title>([^<]+)/, /name="description" content="([^"]+)/, /<h1>([^<]+)/, /rel="canonical" href="([^"]+)/]) {
+      const seen = out.map(([f, h]) => (re.exec(h) || [])[1]);
+      ok(seen.every(Boolean), 'one has none: ' + re); eq(new Set(seen).size, seen.length, 'two pages share one: ' + re);
+    }
+    for (const [f, h] of out) { eq((h.match(/<h1\b/g) || []).length, 1, f); ok(h.includes('href="https://arcanelineagebuilder.com/' + f.replace('index.html', '') + '"'), f + ' has the wrong canonical'); }
+  });
+  it('no link between our pages is broken, anchors included', () => {
+    const tabs = /_validPages = \[([^\]]*)\]/.exec(read('index.html'))[1].match(/[a-z]+/g);
+    let checked = 0;
+    for (const f of served) for (const m of live(read(f)).matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
+      if (/^(https?:|mailto:|tel:)/.test(m[1]) || /[$+]/.test(m[1])) continue;
+      const u = new URL(m[1].replace(/&amp;/g, '&'), 'https://x.test/' + f.replace(/index\.html$/, '')), file = decodeURIComponent(u.pathname.slice(1)).replace(/(^|\/)$/, '$1index.html'), id = u.hash.slice(1);
+      ok(fs.existsSync(path.join(root, file)), f + ' links to ' + m[1]);
+      if (id) ok(file === 'index.html' ? tabs.includes(id) || /id="main"/.test(read(file)) && id === 'main' : read(file).includes('id="' + id + '"'), f + ' links to a missing part: ' + m[1]);
+      checked++;
+    }
+    ok(checked > 200, 'only ' + checked + ' links were found');
+  });
+  it('every page is reached from the home page and is in the sitemap', () => {
+    const home = live(read('index.html')), map = read('sitemap.xml');
+    for (const [f] of out) { const p = f.replace('index.html', ''); ok(home.includes('href="' + p + '"'), p + ' is not linked from Home'); ok(map.includes('/' + p + '</loc>'), p + ' is not in the sitemap'); }
+  });
+  it('the trait table follows the builder: slots, extra copies and caps', () => {
+    // The guide taught two traits a gear for a month after the game went to one.
+    const b = read('js/builder.js'), k = c => +new RegExp('^const ' + c + '\\s*= ([\\d.]+);', 'm').exec(b)[1];
+    const html = t.traitTable(), rows = html.split('<tr>').slice(2);
+    eq(rows.length, Object.keys(t.src.gearTraits).length, 'rows');
+    for (const tr of Object.values(t.src.gearTraits)) {
+      const n = tr.noStack ? 1 : 4 * k('TRAIT_SLOTS_UNLOCKED') + (tr.gearOnly ? 0 : 2);
+      let sum = 0; for (let i = 0; i < n; i++) sum += tr.t2 * (i < k('TRAIT_FULL_COPIES') ? 1 : k('TRAIT_EXTRA_COPY_SHARE'));
+      const row = rows.find(r => r.includes('>' + tr.name + '<')), want = Math.min(sum, tr.cap || Infinity);
+      ok(row && row.includes('data-l="Most from a full set" data-v="' + want + '"'), tr.name + ' should reach ' + want + ': ' + row);
+      if (tr.cap) eq(/out of reach/.test(row), sum < tr.cap, tr.name + ': whether its cap can be reached');
+    }
+    const text = read('tools/site/pages/gear-tiers.html');
+    ok(k('TRAIT_SLOTS_UNLOCKED') === 1 && /a gear holds one trait/.test(text) && k('TRAIT_EXTRA_COPY_SHARE') === 0.25 && /only a quarter/.test(text), 'the writing around the table is about another rule');
+  });
+  it('the balance history is what the saved builds compare with, and names things the builder has', () => {
+    const served = JSON.parse(read('guides/balance-history/changes.json')); eq(JSON.stringify(served), JSON.stringify(t.PATCHES), 'changes.json');
+    ok(served.length >= 3 && served.every((p, i) => p.at > 0 && (!i || served[i - 1].at > p.at)), 'the patches are not newest first');
+    const have = new Set([t.src.classMoves, t.src.raceMoves, t.src.races].flatMap(o => Object.keys(o)));
+    for (const p of served) for (const c of p.changes) if (/^(class|race|gear)$/.test(c.kind)) ok(have.has(c.of) || new RegExp('"' + c.of.replace(/[()]/g, '\\$&') + '"').test(read('js/builder.js')), p.date + ': the builder has no ' + c.of);
+    const nov = served.find(p => p.date === '2026-11-24').changes, was = (of, name) => JSON.stringify((nov.find(c => c.of === of && c.name === name) || {}).c);
+    ok(/"Damage",5,8/.test(was('Dullahan (1%)', 'Ghostflame')) && /15%.*20%/.test(was('Vulcan Knuckle', 'Vulcan Knuckle')), 'a move or a gear passive of the November patch is missing');
+  });
+  it('ads load only on the guides', () => {
+    const withAds = served.filter(f => /adsbygoogle\.js/.test(live(read(f))));
+    ok(withAds.length && withAds.every(f => /^guides\/[^/]+\/index\.html$/.test(f)), 'ads on: ' + withAds.join(', '));
+    for (const f of served.filter(f => /-popup\.html$|^404/.test(f))) ok(/name="robots" content="noindex/.test(read(f)), f + ' can be indexed');
+  });
+  it('their maths is the calculator\'s maths', () => {
+    const src = read('js/builder.js'), get = n => new Function(new RegExp('^function ' + n + '\\([\\s\\S]*?^}', 'm').exec(src)[0] + '; return ' + n)();
+    const crit = get('getExpectedCritMult'), dr = get('drDamageTakenMult');
+    for (const m of [2, 2.25, 3]) for (const c of [0, 30, 100, 101, 150, 200, 340]) near(t.expectedCrit(m, c), crit(m, c));
+    for (const d of [-150, -20, 0, 35, 400]) near(t.drTaken(d), dr(d));
+    const w = {}; new Function('window', 'document', read('js/pages.js'))(w, { querySelectorAll: () => [], getElementById: () => null });
+    const d = w._pageDamage({ base: 14, stat: 110, div: 80, multi: 35, boss: 0.7, status: 1.2, cc: 150, cm: 2.25 });
+    near(d.hit, 14 * 2.375 * 1.35 * 0.7 * 1.2); near(d.average, d.hit * crit(2.25, 150));
+    ok(read('guides/damage-formula/index.html').includes((14 * 2.375 * 1.35 * 0.7 * 1.2 * 2).toFixed(1)), 'the worked example ends elsewhere');
+  });
+});
+
+// What the 2026-12-22 audit fixed and nothing else would notice breaking.
+// tools/site/journeys.js checks the same things by using the page.
+describe('page basics', () => {
+  const root = path.join(__dirname, '..', '..');
+  const read = f => fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n');
+  const page = read('index.html').replace(/<!--[\s\S]*?-->/g, '');
+
+  it('Back and Forward move between pages', () => {
+    ok(/if \(_navReady && !_navBack && location\.hash !== '#' \+ name\) history\.pushState/.test(page), 'switchPage no longer adds a history entry');
+    ok(/addEventListener\('popstate'/.test(page), 'nothing listens for Back');
+    const valid = /_validPages = \[([^\]]*)\]/.exec(page)[1].match(/[a-z]+/g), titles = /_PAGE_TITLES = \{([\s\S]*?)\}/.exec(page)[1];
+    for (const p of valid) ok(p === 'home' || new RegExp('\\b' + p + ':').test(titles), p + ' has no title');
+  });
+  it('no content policy in a <meta> tag', () => {
+    // Chrome stops looking ahead for scripts when it meets one: they then load one
+    // by one, 3 seconds slower on a phone. It belongs in a Cloudflare header.
+    ok(!/http-equiv="Content-Security-Policy"/i.test(page));
+  });
+  it('one <main>, and one <h1> on every page', () => {
+    eq((page.match(/<main\b/g) || []).length, 1);
+    for (const part of page.split(/<div id="page-(?=[\w-]+" class="site-page)/).slice(1)) {
+      const id = /^[\w-]+/.exec(part)[0]; if (id === 'lore') continue;   // drawn by js/lore.js
+      eq((part.split('</main>')[0].match(/<h1\b/g) || []).length, 1, 'page-' + id);
+    }
+  });
+  it('every picker and field has a name', () => {
+    for (const m of page.matchAll(/<(select|input|textarea)\b[^>]*>/g)) {
+      const t = m[0], id = (/\bid="([^"]+)"/.exec(t) || [])[1];
+      if (/type="(hidden|checkbox|file)"|data-shard=/.test(t)) continue;   // checkboxes and shards sit inside their label
+      ok(/aria-label=/.test(t) || (id && page.includes('for="' + id + '"')) || /title=/.test(t), 'no name: ' + t.slice(0, 120));
+    }
+  });
+  it('declining the privacy prompt means non-personalised ads', () => {
+    const guide = read('guides/bosses/index.html');
+    ok(guide.indexOf('requestNonPersonalizedAds') !== -1 && guide.indexOf('requestNonPersonalizedAds') < guide.indexOf('adsbygoogle.js'), 'the ad script loads before the choice is read');
+    ok(guide.includes(/CONSENT_LS_KEY = '([^']+)'/.exec(read('js/trades.js'))[1]), 'the page reads a different consent key than trades.js writes');
+  });
+  it('every pop-up in the markup is one js/dialogs.js knows', () => {
+    const known = read('js/dialogs.js');
+    for (const m of page.matchAll(/id="([\w-]+-overlay)"/g)) ok(known.includes('#' + m[1]), m[1] + ' is missing from OVERLAYS');
+    ok(page.lastIndexOf('-overlay"') < page.indexOf('js/dialogs.js'), 'js/dialogs.js runs before some pop-ups exist');
+  });
+  it('search engines and wrong addresses get a proper answer', () => {
+    ok(/<link rel="canonical" href="https:\/\/arcanelineagebuilder\.com\/">/.test(page) && /og:image" content="https:/.test(page));
+    ok(/Sitemap: https:\/\/arcanelineagebuilder\.com\/sitemap\.xml/.test(read('robots.txt')));
+    for (const m of read('sitemap.xml').matchAll(/<loc>https:\/\/arcanelineagebuilder\.com\/([^<]*)<\/loc>/g)) ok(fs.existsSync(path.join(root, m[1].replace(/(^|\/)$/, '$1index.html'))), m[1] + ' is not a file');
+    for (const m of read('404.html').matchAll(/(?:src|href)="([^"]+)"/g)) ok(/^\//.test(m[1]), m[1] + ' breaks on a deep address');
+  });
+});
+
+// ── scripts that load with the page that needs them (js/loader.js) ──────────
+describe('on-demand loading', () => {
+  const read = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8').replace(/\r\n/g, '\n');
+  const page = read('index.html').replace(/<!--[\s\S]*?-->/g, '');
+  const tags = [...page.matchAll(/<script([^>]*)\ssrc="(js\/[\w.-]+)\?v=\d+"/g)].map(m => ({ f: m[2], g: (/type="lazy\/(\w+)"/.exec(m[1]) || [])[1] || '' }));
+  const lazy = tags.filter(t => t.g), eager = tags.filter(t => !t.g);
+
+  // A stub page: `fail` holds the scripts whose download fails.
+  function stub(fail) {
+    const ran = [], script = f => ({ src: f });
+    const all = { app: ['a', 'b', 'c'].map(script), qte: ['q'].map(script) };
+    const win = { calls: [] };
+    const doc = {
+      querySelectorAll: s => { const m = /^script\[type="lazy\/(\w+)"\]$/.exec(s); return m ? all[m[1]] : []; },
+      createElement: () => ({ remove() {} }), head: { appendChild() {} },
+      body: { appendChild(s) { setTimeout(() => { if (fail.has(s.src)) s.onerror(); else { ran.push(s.src); s.onload(); } }); } },
+    };
+    new Function('window', 'document', 'location', 'requestAnimationFrame', read('js/loader.js'))(win, Object.assign(doc, { querySelector: () => null, addEventListener() {} }), { hash: '#x' }, f => setTimeout(f));
+    return { win, ran };
+  }
+  itAsync('a group runs its scripts in order, once, however often it is asked for', async () => {
+    const { win, ran } = stub(new Set());
+    await Promise.all([win._need('app'), win._need('app')]); await win._need('app');
+    eq(ran.join(), 'a,b,c', 'the order they ran in');
+    eq(win._startHash, 'x', 'the address the visit began with');
+  });
+  itAsync('after a failed download, trying again goes on from the script that failed', async () => {
+    const fail = new Set(['b']), { win, ran } = stub(fail);
+    let failed = 0; await win._need('app').catch(() => failed++);
+    eq(failed + ran.join(), '1a', 'the first try');
+    fail.clear(); await win._need('app');
+    eq(ran.join(), 'a,b,c', 'after the second try');
+  });
+  itAsync('_run waits for the group, and offers a retry when it cannot load', async () => {
+    const fail = new Set(['a']), { win } = stub(fail); let retry = null; const got = [];
+    win._bankOpen = x => got.push(x); win._pageStatus = (what, f) => { got.push(what); retry = f; };
+    await win._run('_bankOpen', 7); eq(got.join(), 'failed', 'the failed try');
+    fail.clear(); await retry(); eq(got.join(), 'failed,,7', 'the retry clears the notice, then runs');
+  });
+  it('every page that needs a group names one that exists, and the loader itself is not lazy', () => {
+    const needs = new Function('return ' + /const _PAGE_NEEDS = (\{[^}]*\})/.exec(page)[1])();
+    const groups = new Set(lazy.map(t => t.g));
+    for (const [p, g] of Object.entries(needs)) { ok(groups.has(g), p + ' needs an unknown group ' + g); ok(page.includes('id="page-' + p + '"'), 'no page ' + p); }
+    ok(eager.length && eager[0].f === 'js/loader.js', 'js/loader.js is not the first script');
+    for (const m of page.matchAll(/<link[^>]*data-lazy="(\w+)"[^>]*>/g)) { ok(groups.has(m[1]), m[0]); ok(/media="not all"/.test(m[0]), 'holds up the page: ' + m[0]); }
+  });
+  it('nothing loaded at once calls straight into a script that may not be there yet', () => {
+    const inLazy = new Map();
+    for (const t of lazy) for (const m of read(t.f).matchAll(/window\.(_\w+)\s*=(?!=)/g)) if (!inLazy.has(m[1])) inLazy.set(m[1], t.f);
+    // Top-level functions of a lazy file are globals too (saved-builds.js's _escHtml).
+    for (const t of lazy) for (const m of read(t.f).matchAll(/^(?:async )?function (_\w+)/gm)) if (!inLazy.has(m[1])) inLazy.set(m[1], t.f);
+    const inline = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n').replace(/const _PAGE_FILL = \{[\s\S]*?\n  \};/, '');   // showPage calls those once the group is up
+    ok(inline.includes('function switchPage'), 'the inline script was not found');
+    const sources = eager.map(t => [t.f, read(t.f)]).concat([['index.html (inline)', inline]]);
+    for (const [, s] of sources) for (const m of s.matchAll(/window\.(_\w+)\s*=(?!=)|function (_\w+)/g)) inLazy.delete(m[1] || m[2]);
+    ok(inLazy.size > 100, 'the scan found nothing');
+    const bad = [];
+    for (const [f, s] of sources) s.split('\n').forEach((line, i, all) => {
+      for (const m of line.replace(/\/\/ .*$/, '').matchAll(/(?<![\w.])(?:window\.)?(_\w+)\(/g)) {
+        if (!inLazy.has(m[1])) continue;
+        if (all.slice(Math.max(0, i - 6), i + 1).join('\n').match(new RegExp('(if\\s*\\(|&&|typeof )[^\\n]*' + m[1] + '\\b(?!\\()'))) continue;   // asked first
+        bad.push(f + ':' + (i + 1) + ' ' + m[1] + ' (' + inLazy.get(m[1]) + ')');
+      }
+    });
+    eq(bad.join('; '), '', 'use window._run(name, ...) or ask whether it is there');
+  });
+});
+
 describe('performance', () => {
   it('answers a request well inside budget', () => {
     // ~60ms when this was written; ~260ms after the trait work; 265-420ms
@@ -10401,7 +10646,8 @@ describe('performance', () => {
     // than waste (a CPU profile is in the README). 600 still catches a real
     // blow-up - a doubled search trips it - without tripping on machine
     // load. The figure itself prints with --verbose; watch it, not the limit.
-    const BUDGET_MS = 600;
+    // (GitHub's shared machines are several times slower than a desktop.)
+    const BUDGET_MS = process.env.CI ? 2500 : 600;
     const t0 = Date.now();
     for (const q of REQUESTS) ask(q);
     const avg = (Date.now() - t0) / REQUESTS.length;
@@ -10413,7 +10659,8 @@ describe('performance', () => {
 // ── report ──────────────────────────────────────────────────────────────────
 runAsyncTests().then(() => {
   console.log('\n' + '─'.repeat(58));
-  console.log(passed + ' passed, ' + failed + ' failed');
+  console.log(passed + ' passed, ' + failed + ' failed' + (parked.length ? ', ' + parked.length + ' parked (Build AI, see itParked)' : ''));
+  if (VERBOSE) for (const p of parked) console.log('  parked ' + p.group + ' › ' + p.name + ': ' + p.why.slice(0, 160));
   if (failed) {
     console.log('\nFailures:');
     for (const f of failures) console.log('  ' + f.group + ' › ' + f.name + '\n    ' + f.message);

@@ -1462,11 +1462,7 @@
     // On failure keep the previous cache (if any) instead of blanking the list.
     if (loadedList) _banksCache = loadedList;
     if (!loadedList && !_banksCache) {
-      listEl.innerHTML = '';
-      const err = document.createElement('div');
-      err.className = 'pt-info-note';
-      err.textContent = "Couldn't load banks — check your connection and try again.";
-      listEl.appendChild(err);
+      listEl.innerHTML = '<div class="load-failed" role="alert">Couldn’t load the banks. Check your connection and try again.<button type="button" onclick="window._banksLoad()">Try again</button></div>';
       return;
     }
     bkRenderBanksList();
@@ -1553,6 +1549,7 @@
   // switch) so changes made on other devices are pulled in, plus a fallback
   // timer in case the auth event fired before this script loaded.
   window.addEventListener('alb-auth-changed', bkScheduleSync);
-  setTimeout(bkScheduleSync, 4000);
+  if (window._sbGetUserId && window._sbGetUserId()) bkScheduleSync();
+  else setTimeout(bkScheduleSync, 4000);
 })();
 

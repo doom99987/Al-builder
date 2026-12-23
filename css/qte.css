@@ -103,7 +103,7 @@
   align-items: center;
   justify-content: center;
   font-size: 26px;
-  color: #666;
+  color: #868686;
   transition: background 0.1s, border-color 0.1s, color 0.1s;
   user-select: none;
 }
@@ -129,7 +129,7 @@
 .fist-qte-streak {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 14px;
-  color: #555;
+  color: #848484;
   letter-spacing: 1px;
   min-height: 20px;
 }
@@ -137,7 +137,7 @@
 .fist-qte-highscore {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #666;
+  color: #868686;
   letter-spacing: 1px;
   min-height: 18px;
 }
@@ -145,7 +145,7 @@
 .fist-qte-avgtime {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #555;
+  color: #848484;
   letter-spacing: 1px;
   min-height: 18px;
 }
@@ -207,7 +207,7 @@
 .spear-qte-highscore {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #666;
+  color: #868686;
   min-width: 70px;
 }
 
@@ -277,14 +277,14 @@
 .dagger-qte-highscore {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #666;
+  color: #868686;
   min-width: 70px;
 }
 
 .dagger-qte-avgtime {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #555;
+  color: #848484;
   min-width: 70px;
 }
 
@@ -339,7 +339,7 @@
 .dodge-qte-highscore {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #666;
+  color: #868686;
   min-width: 70px;
 }
 
@@ -393,7 +393,7 @@
 .hammer-qte-highscore {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #666;
+  color: #868686;
   min-width: 70px;
 }
 .hammer-qte-canvas {
@@ -450,7 +450,7 @@
 .sword-qte-highscore {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #666;
+  color: #868686;
   min-width: 70px;
 }
 
@@ -508,7 +508,7 @@
 .thorian-qte-highscore {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #666;
+  color: #868686;
   min-width: 70px;
 }
 
@@ -567,7 +567,7 @@
 .thorian-new-qte-highscore {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #666;
+  color: #868686;
   min-width: 70px;
 }
 
@@ -608,7 +608,7 @@
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 15px;
   font-weight: 600;
-  color: #555;
+  color: #848484;
   letter-spacing: 2px;
   text-transform: uppercase;
 }
@@ -656,33 +656,6 @@
   z-index: 2;
 }
 
-.gear-sub-header {
-  border-top: none;
-}
-
-/* Home page hero logo */
-.home-hero-logo {
-  width: 180px;
-  height: auto;
-  object-fit: contain;
-  margin: 0 auto 24px;
-  display: block;
-  opacity: 0.9;
-}
-
-/* Builder page watermark logo — fixed bottom-right */
-.builder-logo-watermark {
-  position: fixed;
-  bottom: 18px;
-  right: 18px;
-  height: 52px;
-  width: auto;
-  object-fit: contain;
-  opacity: 0.18;
-  pointer-events: none;
-  z-index: 10;
-}
-
 /* QTE page watermark logo — fixed bottom-right */
 .qte-logo-watermark {
   position: fixed;
@@ -712,7 +685,7 @@
 
 .qte-ping-label {
   font-size: 11px;
-  color: #555;
+  color: #848484;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   white-space: nowrap;
@@ -722,9 +695,9 @@
 .qte-ping-slider {
   -webkit-appearance: none;
   width: 130px;
-  height: 3px;
+  height: 24px;         /* the line is 3px; the rest is room to grab it */
   border-radius: 2px;
-  background: #2a2a2a;
+  background: linear-gradient(#3a3a3a, #3a3a3a) center / 100% 3px no-repeat;
   outline: none;
   cursor: pointer;
 }
@@ -741,7 +714,7 @@
 
 .qte-ping-display {
   font-size: 12px;
-  color: #555;
+  color: #848484;
   min-width: 42px;
   font-variant-numeric: tabular-nums;
 }
@@ -774,62 +747,6 @@
   color: #dd8888;
 }
 .qte-mode-btn:hover { opacity: 0.85; }
-
-/* Leaderboard tabs – inside modals */
-.sb-lb-tabs {
-  display: flex;
-  gap: 6px;
-  margin: -4px 0 12px;
-}
-.sb-lb-tab {
-  flex: 1;
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 5px 10px;
-  background: #111120;
-  border: 1.5px solid #2a2a5a;
-  border-radius: 6px;
-  color: #555;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
-}
-.sb-lb-tab.active          { background: #1e1e45; border-color: #5555aa; color: #aaaaff; }
-.sb-lb-tab.comp-tab.active { background: #200e0e; border-color: #aa5555; color: #ff9999; }
-
-/* Leaderboard mode tabs – on leaderboards page */
-.all-lb-mode-tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.all-lb-mode-tab {
-  padding: 6px 20px;
-  font-family: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  background: #111120;
-  border: 1.5px solid #2a2a5a;
-  border-radius: 8px;
-  color: #555;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
-}
-.all-lb-mode-tab.active          { background: #1e1e45; border-color: #5555aa; color: #aaaaff; }
-.all-lb-mode-tab.comp-tab.active { background: #200e0e; border-color: #aa5555; color: #ff9999; }
-
-@keyframes move-card-ping {
-  0%   { box-shadow: 0 0 0 0 rgba(120, 180, 255, 0.8), 0 0 0 0 rgba(120, 180, 255, 0.4); border-color: #78b4ff; }
-  50%  { box-shadow: 0 0 0 6px rgba(120, 180, 255, 0.3), 0 0 12px 4px rgba(120, 180, 255, 0.2); border-color: #aad4ff; }
-  100% { box-shadow: none; border-color: inherit; }
-}
-.move-card-ping {
-  animation: move-card-ping 1.4s ease-out forwards;
-}
 
 .dagger-new-qte-wrap {
   flex: 1;
@@ -868,7 +785,7 @@
 .dagger-new-qte-highscore {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #666;
+  color: #868686;
   min-width: 70px;
 }
 
@@ -916,7 +833,7 @@
 .yarthul-new-qte-highscore {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #666;
+  color: #868686;
   min-width: 70px;
 }
 
@@ -995,7 +912,7 @@
 .sword-new-qte-highscore {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #666;
+  color: #868686;
   min-width: 70px;
 }
 
@@ -1067,7 +984,7 @@
 .spear-new-qte-highscore {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #666;
+  color: #868686;
   min-width: 70px;
 }
 
@@ -1125,7 +1042,7 @@
 .axe-new-qte-highscore {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #666;
+  color: #868686;
   min-width: 70px;
 }
 
@@ -1227,7 +1144,7 @@
 .hammer-new-qte-highscore {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #666;
+  color: #868686;
   min-width: 70px;
 }
 
@@ -1283,7 +1200,7 @@
 .duraelis-qte-highscore {
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 13px;
-  color: #666;
+  color: #868686;
   min-width: 70px;
 }
 
@@ -1332,3 +1249,21 @@
   .duraelis-qte-status { min-width: 0; font-size: 15px; }
 }
 /* <<< duraelis styles (keep this line) */
+
+/* Which trainer is open. The trainer tabs collapse, so without this the page
+   never says what Start will start. */
+.qte-page-title {
+  margin: 0;
+  padding: 12px 16px 2px;
+  font-family: 'Rajdhani', Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-align: center;
+  color: #8f8f9c;
+}
+.qte-page-title span { color: #ece8df; }
+.qte-page-how { margin: 0; padding: 0 16px; font-size: 13px; line-height: 1.4; text-align: center; color: #a5a1b5; }
+
+/* Before a run the header is all empty boxes, which pushed Leaderboard off centre */
+[class$="-qte-header"] > span:empty { display: none; }

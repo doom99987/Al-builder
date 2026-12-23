@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
   <title>AL Builder — Bank</title>
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
@@ -41,7 +42,7 @@
     }
     .vt-tab-wrap.vt-tab-active { border-color: #4a3a88; background: #1a1230; }
     .vt-tab-btn {
-      background: none; border: none; color: #666;
+      background: none; border: none; color: #868686;
       font-family: 'Rajdhani', Arial, sans-serif; font-size: 13px; font-weight: 600;
       padding: 5px 12px; cursor: pointer; letter-spacing: 0.3px;
       transition: color 0.15s; white-space: nowrap;
@@ -49,13 +50,13 @@
     .vt-tab-wrap.vt-tab-active .vt-tab-btn { color: #c4b5fd; }
     .vt-tab-btn:hover { color: #aaa; }
     .vt-tab-del {
-      background: none; border: none; border-left: 1px solid #252525; color: #444;
+      background: none; border: none; border-left: 1px solid #252525; color: #828282;
       font-size: 14px; padding: 4px 7px; cursor: pointer; line-height: 1;
       transition: color 0.15s, background 0.15s;
     }
     .vt-tab-del:hover { color: #ee5555; background: #2a0f0f; }
     .vt-tab-add {
-      background: none; border: 1px dashed #2a2a2a; border-radius: 4px; color: #484848;
+      background: none; border: 1px dashed #2a2a2a; border-radius: 4px; color: #838383;
       font-family: 'Rajdhani', Arial, sans-serif; font-size: 12px; font-weight: 600;
       padding: 5px 10px; cursor: pointer; letter-spacing: 0.3px;
       transition: color 0.15s, border-color 0.15s; white-space: nowrap;
@@ -66,10 +67,10 @@
     .pt-tier-bar { display: flex; align-items: center; gap: 6px; }
     .pt-tier-label {
       font-family: 'Rajdhani', Arial, sans-serif; font-size: 11px; font-weight: 700;
-      letter-spacing: 1px; text-transform: uppercase; color: #444; margin-right: 2px;
+      letter-spacing: 1px; text-transform: uppercase; color: #828282; margin-right: 2px;
     }
     .pt-tier-btn {
-      background: #111; border: 1px solid #252525; border-radius: 4px; color: #555;
+      background: #111; border: 1px solid #252525; border-radius: 4px; color: #848484;
       font-family: 'Rajdhani', Arial, sans-serif; font-size: 12px; font-weight: 700;
       padding: 4px 14px; cursor: pointer; letter-spacing: 0.3px;
       transition: background 0.15s, color 0.15s, border-color 0.15s;
@@ -79,16 +80,16 @@
 
     .pt-section-hdr {
       font-family: 'Rajdhani', Arial, sans-serif; font-size: 10px; font-weight: 700;
-      letter-spacing: 2px; text-transform: uppercase; color: #444;
+      letter-spacing: 2px; text-transform: uppercase; color: #828282;
       padding: 8px 0 4px; border-top: 1px solid #1a1a1a; margin-top: 4px;
     }
     .pt-section-hdr:first-child { border-top: none; margin-top: 0; padding-top: 0; }
-    .pt-info-note { font-size: 11px; color: #4a4a4a; font-style: italic; padding: 2px 0 4px; line-height: 1.5; }
+    .pt-info-note { font-size: 11px; color: #838383; font-style: italic; padding: 2px 0 4px; line-height: 1.5; }
 
     /* Item picker */
     .trd-pick-wrap { flex: 1; min-width: 0; position: relative; }
     .trd-pick-display {
-      background: #1a1a1a; border: 1px solid #333; color: #666;
+      background: #1a1a1a; border: 1px solid #333; color: #868686;
       padding: 6px 10px; border-radius: 4px; font-size: 13px; cursor: pointer; user-select: none;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
@@ -103,11 +104,11 @@
       background: #111; border: none; border-bottom: 1px solid #2a2a2a;
       color: #ddd; padding: 7px 10px; font-size: 13px; outline: none;
     }
-    .trd-pick-search::placeholder { color: #444; }
+    .trd-pick-search::placeholder { color: #828282; }
     .trd-pick-list { max-height: 220px; overflow-y: auto; }
     .trd-pick-group {
       padding: 6px 10px 3px; font-size: 10px; font-weight: 700;
-      letter-spacing: 1.5px; text-transform: uppercase; color: #555;
+      letter-spacing: 1.5px; text-transform: uppercase; color: #848484;
     }
     .trd-pick-item { padding: 5px 12px; font-size: 13px; color: #aaa; cursor: pointer; }
     .trd-pick-item:hover { background: #242424; color: #fff; }
@@ -161,7 +162,7 @@
     }
     .bank-step-btn:hover { color: #c4b5fd; border-color: #4a3a88; background: #1a1230; }
     .bank-row-del {
-      background: none; border: none; color: #444; font-size: 15px;
+      background: none; border: none; color: #828282; font-size: 15px;
       padding: 2px 6px; cursor: pointer; line-height: 1; transition: color 0.15s; flex-shrink: 0;
     }
     .bank-row-del:hover { color: #ee5555; }
@@ -186,10 +187,12 @@
       font-family: inherit;
     }
     .bank-note-input:focus { border-color: #4a3a88; }
-    .bank-note-input::placeholder { color: #444; }
+    .bank-note-input::placeholder { color: #828282; }
   </style>
 </head>
 <body>
+<main style="display:contents">
+<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Bank</h1>
 <div id="app">
   <div id="hdr">
     <span class="tracker-title">Bank</span>
@@ -211,7 +214,7 @@
         <div class="trd-pick-list" id="bank-pick-list"></div>
       </div>
     </div>
-    <input class="bank-qty-input" id="bank-add-qty" type="number" min="1" max="999999" value="1" title="Amount">
+    <input class="bank-qty-input" id="bank-add-qty" aria-label="Amount" type="number" min="1" max="999999" value="1" title="Amount">
     <label class="bank-shard-wrap" id="bank-shard-wrap"><input type="checkbox" id="bank-shard-chk">Sharded</label>
     <button class="bank-add-btn" id="bank-add-btn" onclick="window._bankAdd()">Add</button>
   </div>
@@ -231,6 +234,7 @@
   <div id="bank-list"></div>
 </div>
 
+</main>
 <script>
 (function () {
   'use strict';

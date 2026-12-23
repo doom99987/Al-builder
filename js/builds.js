@@ -83,7 +83,7 @@
   // ── Fetch builds + like counts + deleted set ──────────────────────────────────
   async function _fetchBuilds() {
     const sb = window._sbClient;
-    if (!sb) return [];
+    if (!sb) return null;
 
     // Newest first (the server dates every row now), so a new upload is always
     // in the page and a pile of old junk rows cannot push it out.
@@ -278,13 +278,19 @@
   }
 
   // ── Public API ────────────────────────────────────────────────────────────────
+  let _autofillReady = false;
   window._buildsLoad = async function () {
     if (_loaded) { _render(); return; }
     const list = document.getElementById('blds-list');
     if (list) list.innerHTML = '<div class="blds-state">Loading builds…</div>';
     _loadLikedCache();
-    _setupLinkAutofill();
-    _allBuilds = (await _fetchBuilds()) || [];   // null = the fetch failed
+    if (!_autofillReady) { _setupLinkAutofill(); _autofillReady = true; }
+    const got = await _fetchBuilds().catch(e => { console.error('[builds] fetch error:', e); return null; });
+    if (!got) {   // not the same thing as "no builds yet", and worth another try
+      if (list) list.innerHTML = '<div class="load-failed" role="alert">Couldn’t load the builds. Check your connection and try again.<button type="button" onclick="window._buildsLoad()">Try again</button></div>';
+      return;
+    }
+    _allBuilds = got;
     _loaded    = true;
     _renderClassChips();
     _render();

@@ -97,10 +97,10 @@
   border-color: #7c66c8;
   box-shadow: 0 0 0 1px rgba(139, 116, 224, 0.3);
 }
-.saved-builds-search::placeholder { color: #444; }
+.saved-builds-search::placeholder { color: #828282; }
 
 .saved-builds-empty {
-  color: #555;
+  color: #848484;
   font-size: 14px;
   text-align: center;
   margin-top: 48px;
@@ -110,11 +110,13 @@
 .saved-builds-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  align-items: start;
   gap: 10px;
 }
 
 .saved-build-card {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   background: linear-gradient(180deg, #0b0b10, #09090c);
@@ -127,7 +129,7 @@
 .saved-build-card:hover { border-color: #2e2e40; }
 .saved-build-card.is-fav { border-color: #3a3020; }
 
-.saved-build-info { min-width: 0; }
+.saved-build-info { min-width: 0; flex: 1 1 0; }
 
 .saved-build-name {
   font-family: 'Rajdhani', Arial, sans-serif;
@@ -151,9 +153,19 @@
 
 .saved-build-date {
   font-size: 11px;
-  color: #494952;
+  color: #828290;
   margin-top: 3px;
 }
+
+/* what patches changed since it was saved */
+.saved-build-changes { flex: 0 0 100%; margin-top: 10px; padding-top: 8px; border-top: 1px solid #1d1d28; font-size: 12px; color: #b9b3c8; }
+.saved-build-changes summary { cursor: pointer; padding: 4px 0; color: #d8b66a; }
+.saved-build-changes ul { list-style: none; margin: 6px 0 8px; padding: 0; max-height: 260px; overflow-y: auto; }
+.saved-build-changes li { padding: 5px 0; line-height: 1.45; }
+.saved-build-changes li + li { border-top: 1px solid #16161f; }
+.saved-build-changes b { color: #ece8df; }
+.saved-build-changes li span { margin-left: 6px; font-size: 11px; color: #828290; }
+.saved-build-changes a { color: #a99cf0; }
 
 .saved-build-actions {
   display: flex;
@@ -214,7 +226,7 @@
   background: none;
   border: 1px solid #26262e;
   border-radius: 5px;
-  color: #444;
+  color: #828282;
   font-size: 14px;
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s, background 0.15s;
@@ -233,7 +245,9 @@
 
 @media (max-width: 640px) {
   .saved-builds-list { grid-template-columns: 1fr; }
-  .saved-build-card { flex-direction: column; align-items: stretch; gap: 10px; }
+  .saved-build-card { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; }
+  .saved-build-info, .saved-build-changes { flex: none; }
+  .saved-build-changes { margin-top: 0; }
   .saved-build-actions { margin-left: 0; justify-content: flex-end; }
 }
 
@@ -284,7 +298,7 @@
 .cmp-status.cmp-bad { color: #e07a7a; }
 .cmp-actions { display: flex; justify-content: flex-end; margin-bottom: 4px; }
 .cmp-title { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #9d8fd0; margin: 18px 0 8px; }
-.cmp-sub { font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #666; margin-left: 6px; }
+.cmp-sub { font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #868686; margin-left: 6px; }
 .cmp-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #252525; border-radius: 8px; margin-bottom: 10px; }
 .cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .cmp-table th, .cmp-table td { padding: 6px 10px; text-align: left; border-bottom: 1px solid #1f1f24; white-space: nowrap; }
@@ -295,7 +309,7 @@
 .cmp-table tr.cmp-diff td:first-child { color: #c9b8ff; }
 .cmp-up { color: #7ec87e; font-variant-numeric: tabular-nums; }
 .cmp-down { color: #e07a7a; font-variant-numeric: tabular-nums; }
-.cmp-eq, .cmp-none { color: #555; }
+.cmp-eq, .cmp-none { color: #848484; }
 @media (max-width: 600px) {
   .cmp-wrap { padding: 16px 12px; }
   .cmp-table th, .cmp-table td { padding: 5px 7px; font-size: 12px; }
@@ -376,7 +390,7 @@
 
 .rr-note {
   font-size: 11px;
-  color: #666;
+  color: #868686;
   font-style: italic;
   margin-top: 2px;
   line-height: 1.4;
@@ -402,7 +416,7 @@
   flex-shrink: 0;
   background: none;
   border: none;
-  color: #8c7a44;
+  color: #9a864b;
   font-size: 18px;
   line-height: 1;
   cursor: pointer;

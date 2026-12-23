@@ -82,10 +82,12 @@ Deno.serve(async (req) => {
         user_id:           userId,
       });
       if (error) {
-        // Log but don't return 500 — Stripe would retry, causing duplicates.
-        // The UNIQUE constraint on stripe_payment_id already prevents duplicate rows.
+        // 23505 = already recorded, so this delivery is done. Anything else is a
+        // paid donation that did not reach the table: answer 500 and Stripe sends
+        // it again. The UNIQUE constraint on stripe_payment_id makes that safe.
         if (error.code !== '23505') {
           console.error('[stripe-webhook] DB insert error:', error.message);
+          return new Response('Database error', { status: 500 });
         }
       } else {
         console.log('[stripe-webhook] Donation logged:', session.payment_intent, session.amount_total);
@@ -93,7 +95,7 @@ Deno.serve(async (req) => {
     }
   }
 
-  // Always return 200 so Stripe doesn't retry unnecessarily
+  // Handled, or not an event this function records
   return new Response(JSON.stringify({ received: true }), {
     headers: { 'Content-Type': 'application/json' },
   });

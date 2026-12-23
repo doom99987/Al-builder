@@ -92,6 +92,8 @@ as $$
     (12, 'qte_sessions',           'user_id = $1',                                                                                 'delete'),
     (12, 'qte_run_rejects',        'user_id = $1',                                                                                 'delete'),
     (12, 'score_reviews',          'user_id = $1',                                                                                 'delete'),
+    (12, 'lore_rounds',            'user_id = $1',                                                                                 'delete'),
+    (12, 'lore_games',             'user_id = $1',                                                                                 'delete'),
     (13, 'leaderboard_records',    'user_id = $1',                                                                                 'records'),
     (14, 'player_vaults',          'user_id = $1',                                                                                 'delete'),
     (15, 'player_vaults_full',     'user_id = $1',                                                                                 'delete'),

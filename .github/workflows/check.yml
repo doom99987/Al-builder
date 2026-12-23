@@ -1,0 +1,52 @@
+# Runs every check on each push and pull request. It only reads the repo: it has no
+# secrets, deploys nothing, and the browser tests answer the database themselves.
+name: Check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      # The whole history: the trainer suites compare with js/qte.js as it was (tools/qte/tests/_paths.js).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26 }
+      - run: node tools/ai/test.js
+  rest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26 }
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund eslint@10.17.0 globals@17.15.1 @electric-sql/pglite@0.6.4
+      - run: npx eslint -c tools/site/eslint.config.mjs js
+      - run: node tools/site/build-pages.js --check
+      - run: node tools/lore/test.js
+      - run: node tools/lore/sql-test.js node_modules/@electric-sql/pglite
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { browser: [chromium, firefox, webkit] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26 }
+      - run: npm install --no-save --no-audit --no-fund playwright@1.66.1
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: |
+          python3 -m http.server 8000 > /dev/null 2>&1 &
+          sleep 1
+          node tools/site/journeys.js playwright ${{ matrix.browser }}

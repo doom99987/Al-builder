@@ -125,6 +125,13 @@
   box-sizing: border-box;
 }
 .sb-input:focus { border-color: #6666cc; }
+.sb-label {
+  display: block;
+  margin: 0 0 -6px 2px;
+  color: #a5a5b8;
+  font-size: 12px;
+  text-align: left;
+}
 
 .sb-err {
   color: #ff8888;
@@ -142,7 +149,7 @@
 
 .sb-divider {
   display: flex; align-items: center; gap: 8px;
-  margin: 8px 0; color: #666; font-size: 12px;
+  margin: 8px 0; color: #868686; font-size: 12px;
 }
 .sb-divider::before, .sb-divider::after {
   content: ''; flex: 1; height: 1px; background: #444;
@@ -211,7 +218,7 @@
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #8a6010;
+  color: #b27c15;
   background: #2a1e04;
   border: 1px solid #3a2e0a;
   border-radius: 3px;
@@ -348,7 +355,7 @@
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
-  color: #777;
+  color: #878787;
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -403,7 +410,7 @@
 }
 .sb-admin-user-meta {
   font-size: 12px;
-  color: #666;
+  color: #868686;
   margin-top: 2px;
 }
 /* The selected user's ID, click to copy. Deliberately quiet: it is a lookup
@@ -415,7 +422,7 @@
   background: #0d0d18;
   border: 1px solid #2a2a4a;
   border-radius: 4px;
-  color: #667;
+  color: #848496;
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 10.5px;
   letter-spacing: 0.2px;
@@ -454,7 +461,7 @@
 .sb-admin-btn-ban:hover  { background: #2a1010; border-color: #aa4444; color: #ffbbbb; }
 .sb-admin-btn-perma { border-color: #6a2080; color: #dd88ff; }
 .sb-admin-btn-perma:hover { background: #1e0a2a; border-color: #9944cc; color: #eebeff; }
-.sb-admin-btn-perma:disabled { border-color: #444; color: #555; background: none; cursor: default; }
+.sb-admin-btn-perma:disabled { border-color: #444; color: #848484; background: none; cursor: default; }
 .sb-admin-perma-btn {
   background: #1e0a2a;
   border: 1px solid #6a2080;
@@ -473,7 +480,7 @@
 .sb-admin-btn-scores-one:hover { background: #0a1e1e; border-color: #3a8888; color: #aaffff; }
 .sb-admin-btn-tester { border-color: #2a4a3a; color: #88ddaa; }
 .sb-admin-btn-tester:hover { background: #0a1a12; border-color: #3a8860; color: #aaffcc; }
-.sb-admin-btn-tester:disabled { border-color: #444; color: #555; background: none; cursor: default; }
+.sb-admin-btn-tester:disabled { border-color: #444; color: #848484; background: none; cursor: default; }
 .sb-admin-btn-listings { border-color: #4a4a20; color: #dddd88; }
 .sb-admin-btn-listings:hover { background: #1a1a08; border-color: #777730; color: #eeeeaa; }
 .sb-admin-btn-wipe {
@@ -514,9 +521,9 @@
   transition: background 0.15s;
 }
 .sb-admin-unban-btn:hover { background: #1a3a1a; color: #aaffaa; }
-.sb-admin-empty { font-size: 13px; color: #555; font-style: italic; padding: 8px 0; }
+.sb-admin-empty { font-size: 13px; color: #848484; font-style: italic; padding: 8px 0; }
 /* Second line of a tester row: when it was granted, and by whom. */
-.sb-admin-tester-meta { font-size: 11px; color: #666; margin-top: 2px; }
+.sb-admin-tester-meta { font-size: 11px; color: #868686; margin-top: 2px; }
 .sb-admin-listing-list {
   display: flex;
   flex-direction: column;
@@ -549,7 +556,7 @@
 .sb-listing-buying  { color: #ffb74d; }
 .sb-admin-listing-items { font-size: 12px; color: #ccc; }
 .sb-admin-listing-lf    { font-size: 11px; color: #888; }
-.sb-admin-listing-age   { font-size: 11px; color: #444; }
+.sb-admin-listing-age   { font-size: 11px; color: #828282; }
 .sb-admin-del-listing-btn {
   background: #2a1616;
   border: 1px solid #4a2020;
@@ -604,7 +611,7 @@
 /* ---- Settings modal extras ---- */
 .sb-field-label {
   font-size: 11px;
-  color: #666;
+  color: #868686;
   margin: 0 0 5px;
   text-transform: uppercase;
   letter-spacing: 0.6px;
@@ -643,7 +650,7 @@
 
 .sb-btn-delete-account {
   border-color: #4a1a1a;
-  color: #cc4444;
+  color: #d56464;
   margin-top: 2px;
 }
 .sb-btn-delete-account:hover { background: #2a0a0a; border-color: #883333; color: #ff6666; }
@@ -670,7 +677,7 @@
   font-family: 'Rajdhani', Arial, sans-serif;
   font-size: 20px;
   font-weight: 700;
-  color: #cc4444;
+  color: #d56464;
   margin: 0 0 12px;
 }
 .sb-delete-confirm-body {
@@ -729,7 +736,7 @@
 
 .sb-avatar-hint {
   font-size: 11px;
-  color: #666;
+  color: #868686;
   text-align: center;
 }
 
@@ -810,7 +817,7 @@
   font-size: 12px;
 }
 
-.all-lb-rank { color: #666; width: 24px; }
+.all-lb-rank { color: #868686; width: 24px; }
 .all-lb-name { color: #ccc; max-width: 0; width: 100%; }
 .all-lb-score { color: #e0d8c8; text-align: right; white-space: nowrap; }
 
@@ -820,7 +827,7 @@
 }
 .dc-vastic-formula {
   font-size: 11px;
-  color: #666;
+  color: #868686;
   padding: 1px 10px 6px;
 }
 
@@ -853,7 +860,7 @@
 }
 
 .all-lb-empty {
-  color: #555;
+  color: #848484;
   text-align: center;
   font-style: italic;
   padding: 6px 0;
@@ -882,7 +889,7 @@
   background: #111118;
   border: 1.5px solid #252535;
   border-radius: 6px;
-  color: #666;
+  color: #868686;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
@@ -910,7 +917,7 @@
   background: #111120;
   border: 1.5px solid #2a2a5a;
   border-radius: 8px;
-  color: #555;
+  color: #848484;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
@@ -937,7 +944,7 @@
   background: #111118;
   border: 1.5px solid #252535;
   border-radius: 5px;
-  color: #555;
+  color: #848484;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }

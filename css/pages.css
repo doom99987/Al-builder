@@ -1,0 +1,124 @@
+/* The plain pages: guides, about, contact, help, changelog
+   (written by tools/site/build-pages.js). They load nothing else, so this file
+   repeats the site's colours and fallback fonts from nav.css. */
+@font-face { font-family: 'Cinzel Fallback';   src: local('Georgia'), local('Noto Serif'), local('Times New Roman'); size-adjust: 104.5%; }
+@font-face { font-family: 'Rajdhani Fallback'; src: local('Arial'), local('Roboto'); size-adjust: 91%; }
+*, *::before, *::after { box-sizing: border-box; }
+html { background: #0d0d0d; color-scheme: dark; scroll-padding-top: 60px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: #c3c3cd; font: 16px/1.65 Inter, Arial, sans-serif; }
+a { color: #b9aaf2; text-underline-offset: 3px; }
+a:hover { color: #fff; }
+:focus-visible { outline: 2px solid #8b74e0; outline-offset: 2px; }
+main:focus { outline: none; }
+b { color: #ece8df; font-weight: 600; }
+.skip { position: absolute; left: -9999px; top: 6px; z-index: 200; padding: 8px 14px; background: #14121f; }
+.skip:focus { left: 8px; }
+
+.top { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 20px; background: #0a0a0a; border-bottom: 1px solid #222; }
+.brand, .brand img { display: block; flex-shrink: 0; border-radius: 50%; }
+.top nav { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.top nav::-webkit-scrollbar { display: none; }
+.top nav a { padding: 5px 14px; border-radius: 4px; color: #929292; font: 600 14px/22px Rajdhani, 'Rajdhani Fallback', Arial, sans-serif; letter-spacing: .5px; text-decoration: none; white-space: nowrap; }
+.top nav a:hover { background: #1a1a1a; color: #fff; }
+.top nav a[aria-current] { background: #242424; color: #fff; box-shadow: inset 0 -2px #8b74e0; }
+
+main { max-width: 860px; margin: 0 auto; padding: 30px 20px 50px; }
+.crumbs { font-size: 14px; }
+.crumbs a { display: inline-block; padding: 3px 0; }
+h1, h2, h3 { color: #ece8df; line-height: 1.25; text-wrap: balance; }
+h1 { margin: 6px 0 8px; font: 700 34px/1.2 Cinzel, 'Cinzel Fallback', Georgia, serif; }
+h2 { margin: 44px 0 12px; font: 700 25px/1.25 Rajdhani, 'Rajdhani Fallback', Arial, sans-serif; }
+h3 { margin: 28px 0 6px; font: 700 19px/1.3 Rajdhani, 'Rajdhani Fallback', Arial, sans-serif; }
+p, ul, ol, dl { margin: 0 0 16px; }
+main > p, main > ul, main > ol, main > dl, .boss > p { max-width: 70ch; }
+li { margin-bottom: 6px; }
+.byline, .small, .facts { color: #9a9aa6; font-size: 14px; }
+.lead { color: #dcd9e6; font-size: 18px; line-height: 1.6; }
+.note { padding: 12px 16px; background: #14121f; border: 1px solid #2f2a48; border-radius: 6px; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; padding: 0; max-width: none !important; list-style: none; }
+.cards li { position: relative; margin: 0; padding: 16px 18px; background: linear-gradient(180deg, #0a0a0e, #08080a); border: 1px solid #23222e; border-radius: 8px; }
+.cards li:hover { border-color: #4a3f7a; }
+.cards a { font: 700 18px/1.3 Rajdhani, 'Rajdhani Fallback', Arial, sans-serif; text-decoration: none; }
+.cards a::after { content: ''; position: absolute; inset: 0; }
+.cards span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.55; }
+
+.table-wrap { margin: 0 0 20px; overflow-x: auto; border: 1px solid #23222e; border-radius: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+caption { padding: 10px 12px; color: #9a9aa6; font-size: 13px; text-align: left; }
+th, td { padding: 8px 12px; border-top: 1px solid #1c1c24; text-align: left; vertical-align: top; }
+thead th { color: #a9a3c4; font-weight: 600; vertical-align: bottom; }
+tbody th { color: #ece8df; font-weight: 600; }
+tbody th a { display: inline-block; margin: -4px 0; padding: 4px 0; }
+tbody tr:hover > * { background: #121218; }
+.num { text-align: right; white-space: nowrap; }
+.weak { color: #7fd0a0; font-weight: 600; }
+.resist { color: #e59a92; }
+table.long td:last-child { min-width: 260px; }
+.matrix th, .matrix td { padding: 7px 9px; }
+thead button { display: inline; margin: 0; padding: 3px 0; background: none; border: 0; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+thead button:hover { color: #fff; }
+thead button::after { content: ' ↕'; color: #77728f; }
+[aria-sort=ascending] button::after { content: ' ↑'; color: #cfc4f5; }
+[aria-sort=descending] button::after { content: ' ↓'; color: #cfc4f5; }
+
+.formula { margin: 0 0 16px; padding: 14px 18px; background: #14121f; border: 1px solid #2f2a48; border-radius: 6px; }
+.formula p { margin: 0; }
+.formula p + p { margin-top: 6px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 32px; }
+.two h3 { margin-top: 0; }
+.defs dt { color: #ece8df; font-weight: 600; }
+.defs dd { margin: 0 0 12px; }
+.log { display: grid; grid-template-columns: 68px 1fr; gap: 10px 12px; }
+.log dt { color: #9a9aa6; font-variant-numeric: tabular-nums; }
+.log dd { margin: 0; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.toc a { padding: 4px 0; }
+
+.calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 18px; margin: 0 0 18px; padding: 18px; background: #0a0a0e; border: 1px solid #23222e; border-radius: 8px; }
+.calc > label { display: flex; flex-direction: column; justify-content: space-between; gap: 5px; font-size: 14px; }
+.calc input[type=number], .calc select { width: 100%; height: 40px; padding: 0 10px; background: #14141a; border: 1px solid #77728f; border-radius: 4px; color: #fff; font: 16px Inter, Arial, sans-serif; }
+.calc fieldset { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 0; border: 0; font-size: 14px; }
+.calc legend { padding: 0; margin-bottom: 4px; }
+.calc fieldset label { display: flex; align-items: center; gap: 7px; min-height: 28px; }
+.calc fieldset label.off { color: #828282; }
+.calc input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: #8b74e0; }
+.calc output { grid-column: 1 / -1; padding: 14px 16px; background: #14121f; border-radius: 6px; line-height: 1.7; }
+.calc output strong { color: #fff; font-size: 20px; }
+
+.more { margin-top: 48px; padding-top: 4px; border-top: 1px solid #23222e; }
+.more h2 { margin-top: 24px; font-size: 19px; }
+.more ul { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 0; list-style: none; }
+.more a { display: inline-block; padding: 3px 0; }
+footer { padding: 22px 20px 30px; border-top: 1px solid #1c1c24; color: #8e8e98; font-size: 14px; text-align: center; }
+footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin-bottom: 8px; }
+footer a { padding: 4px 0; color: #a5a5b0; }
+footer p { margin: 0; }
+
+@media (max-width: 768px) {
+  .top { height: 44px; padding: 0 8px; gap: 6px; }
+  main { padding: 20px 16px 40px; }
+  h1 { font-size: 27px; }
+  h2 { margin-top: 36px; font-size: 22px; }
+  .lead { font-size: 17px; }
+  th, td { padding: 8px 9px; }
+  .table-wrap tbody th { min-width: 104px; }
+}
+
+/* balance history: one line per change inside the last cell */
+table.patch td, table.patch th { vertical-align: top; }
+table.patch td:last-child { min-width: 320px; }
+table.patch td:last-child span { display: block; }
+table.patch td:last-child span + span { margin-top: 4px; }
+table.patch .was { color: #9a94ac; }
+/* On a phone these tables become a list: the last column is the point of them, and it
+   would otherwise be off the screen. Each number carries its heading (data-l). */
+@media (max-width: 640px) {
+  table.stack thead { display: none; }
+  table.stack, table.stack caption, table.stack tbody { display: block; min-width: 0; }
+  table.stack tr { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 10px 12px; border-top: 1px solid #1f1f29; }
+  table.stack th, table.stack td { padding: 0; border: 0; text-align: left; }
+  table.stack tbody th { flex: 0 0 100%; }
+  table.stack td[data-l]::before { content: attr(data-l) ' '; color: #9a94ac; font-size: 12px; }
+  table.stack td:last-child { flex: 0 0 100%; min-width: 0; margin-top: 2px; }
+}

@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
   <title>AL Builder — Tracker</title>
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
@@ -35,7 +36,7 @@
       color: #fff;
       letter-spacing: 0.5px;
     }
-    .vt-modal-hint { font-size: 12px; color: #555; }
+    .vt-modal-hint { font-size: 12px; color: #848484; }
     .vt-hint-green { color: #55ee77; font-weight: 600; }
     .vt-hint-red   { color: #ee5555; font-weight: 600; }
 
@@ -50,7 +51,7 @@
     }
     .vt-tab-wrap.vt-tab-active { border-color: #4a3a88; background: #1a1230; }
     .vt-tab-btn {
-      background: none; border: none; color: #666;
+      background: none; border: none; color: #868686;
       font-family: 'Rajdhani', Arial, sans-serif; font-size: 13px; font-weight: 600;
       padding: 5px 12px; cursor: pointer; letter-spacing: 0.3px;
       transition: color 0.15s; white-space: nowrap;
@@ -58,13 +59,13 @@
     .vt-tab-wrap.vt-tab-active .vt-tab-btn { color: #c4b5fd; }
     .vt-tab-btn:hover { color: #aaa; }
     .vt-tab-del {
-      background: none; border: none; border-left: 1px solid #252525; color: #444;
+      background: none; border: none; border-left: 1px solid #252525; color: #828282;
       font-size: 14px; padding: 4px 7px; cursor: pointer; line-height: 1;
       transition: color 0.15s, background 0.15s;
     }
     .vt-tab-del:hover { color: #ee5555; background: #2a0f0f; }
     .vt-tab-add {
-      background: none; border: 1px dashed #2a2a2a; border-radius: 4px; color: #484848;
+      background: none; border: 1px dashed #2a2a2a; border-radius: 4px; color: #838383;
       font-family: 'Rajdhani', Arial, sans-serif; font-size: 12px; font-weight: 600;
       padding: 5px 10px; cursor: pointer; letter-spacing: 0.3px;
       transition: color 0.15s, border-color 0.15s; white-space: nowrap;
@@ -75,10 +76,10 @@
     .pt-tier-bar { display: flex; align-items: center; gap: 6px; padding: 6px 0 2px; }
     .pt-tier-label {
       font-family: 'Rajdhani', Arial, sans-serif; font-size: 11px; font-weight: 700;
-      letter-spacing: 1px; text-transform: uppercase; color: #444; margin-right: 2px;
+      letter-spacing: 1px; text-transform: uppercase; color: #828282; margin-right: 2px;
     }
     .pt-tier-btn {
-      background: #111; border: 1px solid #252525; border-radius: 4px; color: #555;
+      background: #111; border: 1px solid #252525; border-radius: 4px; color: #848484;
       font-family: 'Rajdhani', Arial, sans-serif; font-size: 12px; font-weight: 700;
       padding: 4px 14px; cursor: pointer; letter-spacing: 0.3px;
       transition: background 0.15s, color 0.15s, border-color 0.15s;
@@ -96,20 +97,20 @@
     }
     .vt-col-warn { font-size: 10px; font-weight: 700; color: #cc8833; letter-spacing: 0.3px; margin-left: auto; margin-right: 6px; }
     .vt-reset-btn {
-      background: none; border: 1px solid #252525; border-radius: 3px; color: #555;
+      background: none; border: 1px solid #252525; border-radius: 3px; color: #848484;
       font-size: 10px; padding: 2px 6px; cursor: pointer; font-family: inherit;
       transition: color 0.12s, border-color 0.12s;
     }
-    .vt-reset-btn:hover { color: #cc5555; border-color: #cc5555; }
+    .vt-reset-btn:hover { color: #d26868; border-color: #cc5555; }
     .vt-cat-label {
-      font-size: 9px; font-weight: 700; color: #444; text-transform: uppercase;
+      font-size: 9px; font-weight: 700; color: #828282; text-transform: uppercase;
       letter-spacing: 0.6px; padding: 7px 0 2px;
     }
 
     /* Rows */
     .vt-artifact-row {
       display: flex; align-items: center; gap: 6px; width: 100%;
-      background: #111; border: 1px solid #1e1e1e; border-radius: 4px; color: #777;
+      background: #111; border: 1px solid #1e1e1e; border-radius: 4px; color: #878787;
       font-size: 11px; padding: 5px 8px; cursor: pointer; text-align: left;
       font-family: inherit; transition: background 0.1s, border-color 0.1s, color 0.1s;
     }
@@ -120,18 +121,18 @@
     .vt-state-red   { background: #1a0808; border-color: #4a1a1a; color: #ee5555; }
     .vt-state-red:hover   { background: #200d0d; border-color: #552525; color: #ff7777; }
     .vt-state-collected { background: #0a0a0a; border-color: #1a1a1a; color: #2a2a2a; }
-    .vt-state-collected:hover { background: #111; border-color: #222; color: #333; }
+    .vt-state-collected:hover { background: #111; border-color: #222; color: #828282; }
 
     /* Petent */
     .pt-loc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     .pt-section-hdr {
       font-family: 'Rajdhani', Arial, sans-serif; font-size: 10px; font-weight: 700;
-      letter-spacing: 2px; text-transform: uppercase; color: #444;
+      letter-spacing: 2px; text-transform: uppercase; color: #828282;
       padding: 8px 0 4px; border-top: 1px solid #1a1a1a; margin-top: 4px;
     }
     .pt-section-hdr:first-child { border-top: none; margin-top: 0; padding-top: 0; }
-    .pt-info-note { font-size: 11px; color: #4a4a4a; font-style: italic; padding: 2px 0 4px; line-height: 1.5; }
-    .pt-mob-note { font-size: 10px; color: #555; font-style: italic; }
+    .pt-info-note { font-size: 11px; color: #838383; font-style: italic; padding: 2px 0 4px; line-height: 1.5; }
+    .pt-mob-note { font-size: 10px; color: #848484; font-style: italic; }
 
     @media (max-width: 600px) {
       .vt-grid { grid-template-columns: repeat(2, 1fr); }
@@ -140,6 +141,8 @@
   </style>
 </head>
 <body>
+<main style="display:contents">
+<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Tracker</h1>
 <div id="app">
   <div id="hdr">
     <span class="tracker-title" id="tracker-title">Tracker</span>
@@ -172,6 +175,7 @@
     <div id="amorus-tracker-grid"></div>
   </div>
 </div>
+</main>
 <script>
 (function () {
   const params  = new URLSearchParams(location.search);

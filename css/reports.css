@@ -102,7 +102,7 @@
 .rep-status-open { background: #2a2440; color: #b9a8ff; }
 .rep-status-reviewed { background: #1d3a26; color: #7fe0a0; }
 .rep-status-dismissed { background: #2a2a36; color: #8a84a8; }
-.rep-time { margin-left: auto; color: #7e7aa0; font-size: 12px; }
+.rep-time { margin-left: auto; color: #8885a8; font-size: 12px; }
 .rep-who { color: #d6cff2; font-size: 14px; }
 .rep-who b { color: #fff; }
 .rep-detail { margin-top: 6px; color: #b9b0e0; font-size: 13px; background: #0e0e18; border-radius: 7px; padding: 7px 9px; }
@@ -121,5 +121,5 @@
 .rep-score-table th { color: #9a93b8; font-weight: 700; }
 .rep-score-table td { color: #d6cff2; font-variant-numeric: tabular-nums; }
 .rep-score-table td.rep-w { color: #67e08a; font-weight: 800; }
-.rep-score-meta { margin-top: 5px; color: #7e7aa0; font-size: 12px; text-transform: capitalize; }
+.rep-score-meta { margin-top: 5px; color: #8885a8; font-size: 12px; text-transform: capitalize; }
 .rep-noscores { color: #8a84a8; font-size: 13px; padding: 6px 0; }

@@ -101,7 +101,7 @@
     if (openBtn) openBtn.onclick = () => { document.getElementById('report-form').style.display = 'block'; openBtn.style.display = 'none'; };
 
     const bankBtn = document.getElementById('report-bank-btn');
-    if (bankBtn) bankBtn.onclick = () => { removeModal(); window._bankViewUser?.(p.userId, p.username); };
+    if (bankBtn) bankBtn.onclick = () => { removeModal(); window._run('_bankViewUser', p.userId, p.username); };
 
     let reason = null, subReason = null;
     const subBox = document.getElementById('report-subreasons');

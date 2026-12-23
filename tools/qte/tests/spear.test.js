@@ -666,11 +666,14 @@ function makePage(opt, seed) {
     addEventListener(t, f) { (this._l[t] = this._l[t] || []).push(f); },
     fire(t) { (this._l[t] || []).forEach(f => f({})); } };
   globalThis._sbSubmitScore = (type, score, packet) => { pg.subs.push({ type, score, log: packet.log, run: Q.Run.current }); };
-  const fn = new Function('window', 'document', 'localStorage', 'requestAnimationFrame', 'cancelAnimationFrame', 'IS_MOBILE', 'QteRules', 'setTimeout', src);
+  // the page's Math.random (the IIFE's target draws) seeded, so a failure replays
+  // (unseeded, an honest run was "too lucky" about once in 30 runs of this file)
+  const pageMath = Object.create(Math, { random: { value: mulberry32((seed * 7919 + 13) >>> 0) } });
+  const fn = new Function('window', 'document', 'localStorage', 'requestAnimationFrame', 'cancelAnimationFrame', 'IS_MOBILE', 'QteRules', 'setTimeout', 'Math', src);
   fn(pg.win, { getElementById: id => pg.els[id] || null }, localStorage,
     f => { pg.raf.push({ id: ++pg.rafId, f }); return pg.rafId; },
     id => { pg.raf = pg.raf.filter(x => x.id !== id); },
-    !!opt.mob, Q, (f, ms) => { pg.timers.push({ at: pg.clock + ms, f }); });
+    !!opt.mob, Q, (f, ms) => { pg.timers.push({ at: pg.clock + ms, f }); }, pageMath);
   return pg;
 }
 const shown = b => b.style.display !== 'none';

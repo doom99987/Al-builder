@@ -31,6 +31,7 @@
       alert('UI Overlay requires Chrome 116+.\nOpen Chrome to use this feature.');
       return;
     }
+    _saveState();   // they use it: its key works from now on
 
     if (_pipWin && !_pipWin.closed) {
       _pipWin.focus();
@@ -570,8 +571,12 @@
   document.addEventListener('keydown', e => {
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    const bind = _getState('overlay').keybind || 'Tab';
-    if (e.key === bind) {
+    // Tab is the default only once the overlay has been opened. Before that it moves the
+    // focus, as it does on every site (js/loader.js has the same rule).
+    let used = false;
+    try { used = localStorage.getItem('al_overlay') !== null; } catch {}
+    const bind = _getState('overlay').keybind || (used ? 'Tab' : '');
+    if (bind && e.key === bind) {
       e.preventDefault();
       if (_pipWin && !_pipWin.closed) { _pipWin.close(); } else { openOverlay(); }
     }

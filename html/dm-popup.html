@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
   <title>AL Builder — Messages</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
@@ -33,13 +34,13 @@
       -webkit-app-region: drag; /* allows dragging the window via header in Electron-style */
     }
     #hdr-back {
-      background: none; border: none; color: #7777cc; font-size: 15px;
+      background: none; border: none; color: #8181d0; font-size: 15px;
       cursor: pointer; padding: 0 4px; display: none;
       -webkit-app-region: no-drag;
     }
     #hdr-back:hover { color: #ccccff; }
     #hdr-title { flex: 1; font-weight: 700; font-size: 13px; color: #d0c8f0; }
-    #hdr-status { font-size: 11px; color: #555; }
+    #hdr-status { font-size: 11px; color: #848484; }
 
     /* ── Conv list ── */
     #conv-list {
@@ -66,9 +67,9 @@
     }
     .conv-info { flex: 1; min-width: 0; }
     .conv-name { font-weight: 600; color: #d0c8f0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .conv-preview { font-size: 11px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .conv-preview { font-size: 11px; color: #868686; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
     .conv-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
-    .conv-time { font-size: 11px; color: #444; }
+    .conv-time { font-size: 11px; color: #828282; }
     .conv-unread { background: #5555cc; color: #fff; border-radius: 10px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
 
     /* ── Thread ── */
@@ -88,7 +89,7 @@
     }
     .dm-msg.mine .dm-bubble { background: #222244; }
     .dm-msg-name { font-size: 11px; color: #8877cc; font-weight: 600; margin-bottom: 2px; }
-    .dm-msg-time { font-size: 10px; color: #444; margin-top: 2px; }
+    .dm-msg-time { font-size: 10px; color: #828282; margin-top: 2px; }
     #thread-footer {
       display: flex; gap: 6px; padding: 8px 12px;
       border-top: 1px solid #2a2a44; flex-shrink: 0;
@@ -108,7 +109,7 @@
     /* ── States ── */
     .state-msg {
       flex: 1; display: flex; align-items: center; justify-content: center;
-      color: #555; font-size: 13px; text-align: center; padding: 20px;
+      color: #848484; font-size: 13px; text-align: center; padding: 20px;
     }
     .unread-dot {
       width: 8px; height: 8px; background: #5555cc; border-radius: 50; flex-shrink: 0;

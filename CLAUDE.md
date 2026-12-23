@@ -8,19 +8,34 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Running it
 
-There is **no build step, no bundler, no package.json, and no test framework.** Files are served exactly as they sit on disk, deployed via GitHub Pages (`CNAME` → arcanelineagebuilder.com).
+There is **no build step, no bundler and no package.json**, and the tests are plain node scripts. Files are served exactly as they sit on disk, deployed via GitHub Pages (`CNAME` → arcanelineagebuilder.com).
 
 ```bash
 python -m http.server 8000
 ```
 
-Verification is browser-based. There is nothing to `npm test`.
+Checks (GitHub runs them all on every push, `.github/workflows/check.yml`, but Pages publishes `main` whatever they say):
+
+```bash
+node tools/ai/test.js                      # the whole site, not just the Build AI; minutes. --only=<text>
+node tools/lore/test.js
+node tools/site/build-pages.js --check
+node tools/site/journeys.js <playwright>   # real browsers; its header says how
+```
+
+`itParked` in `tools/ai/test.js` marks Build AI tests the parked engine fails after content updates; they are listed apart, and one that passes again fails the run until it is turned back into `it`. Headers, backups and undoing a release: `docs/operations.md`.
 
 **Every asset is cache-busted by hand.** `index.html` references `js/foo.js?v=12`. If you edit a JS or CSS file and do not bump its `?v=`, returning users keep the stale copy. This is the single easiest thing to forget.
 
 ## Architecture
 
 Vanilla ES2015+ browser JS. No modules, no imports — every file is a `<script>` tag and an IIFE, and **all cross-file communication happens through `window.*` globals.** Load order in `index.html` is therefore load-bearing; the comment blocks above the `<link>` and `<script>` lists document it and should be kept accurate.
+
+**The big scripts load on demand** (`js/loader.js`, 2026-12-22). `<script type="lazy/app">` (planner, encyclopedia, banks, lore) and `lazy/qte` (trainers) are not run until a page needs them, in the order they stand in `index.html`; their stylesheets carry `data-lazy`. So:
+- Code that loads with every page (`sb.js`, `trades.js`, `reports.js`, `core.js`, inline scripts) must not call into a lazy file directly: `window._run('_bankOpen', …)`, or ask whether it is there (a test scans the always-loaded files and `index.html` for it).
+- A page that needs a group is named in `_PAGE_NEEDS`, and what fills it goes in `_PAGE_FILL` (both by `switchPage`).
+- A rule another page uses must not live in a lazy stylesheet. Shared ones are at the end of `css/base.css`.
+- A lazy file cannot count on `load` or `DOMContentLoaded`, or on having heard the first `alb-auth-changed`: check the state when it runs, as `bank.js` does.
 
 Two files hold most of the mass: `builder.js` (~7.3k lines) and `encyclopedia.js` (~5.9k). Do not read them whole — jump by section header (below).
 
@@ -39,6 +54,7 @@ Each module owns a `window._` prefix. To find a feature, grep the prefix rather 
 | `_builds*` | `builds.js` (community builds) | not to be confused with `saved-builds.js` |
 | `_mm*`, `_qteMatch` | `matchmaking.js` | |
 | `_don*` | `donation.js` | |
+| `_lore*`, `LoreData` | `lore.js`, `lore-data.js` (Lost Lore, the daily trivia page) | |
 | `_qte*` (mode/ping/guard) | `core.js`, `qte-guard.js` | `_qteCompMode`, `_albPing`, `_qteGuard` |
 
 Inline `onclick="_someGlobal()"` in `index.html` is the normal wiring style, so a global with no JS caller is probably called from markup — grep `index.html` too.
@@ -53,7 +69,7 @@ Files are internally divided by a header comment, but **the style varies per fil
 
 ### Page and panel switching
 
-`switchPage(name)` toggles `.site-page.active` on `#page-<name>`. Within the QTE page, `switchQteTab(name)` shows `#qte-panel-<name>` and calls that trainer's show/hide hooks. Both live in the inline `<script>` at the bottom of `index.html`, not in a JS file.
+`switchPage(name)` toggles `.site-page.active` on `#page-<name>`. Each page visited is a browser history entry (`pushState`), so Back and Forward work; a new page also needs an entry in `_validPages` and `_PAGE_TITLES`, and exactly one `<h1>`. Within the QTE page, `switchQteTab(name)` shows `#qte-panel-<name>` and calls that trainer's show/hide hooks. Both live in the inline `<script>` at the bottom of `index.html`, not in a JS file.
 
 **Only the site is published.** GitHub Pages runs Jekyll over the repo, and `_config.yml` `exclude:` keeps the SQL, docs, `CLAUDE.md` and the Build AI's dev tooling off the live site. A new file the site loads at runtime must not sit under an excluded path — `tools/ai/test.js` (`site publishing`) checks every `src`/`href` in `index.html` and `html/*.html` plus `ENGINE_FILES` against the list.
 
@@ -85,6 +101,7 @@ SQL lives in `supabase/*.sql`, but **only some tables are checked in** — `bank
 | `trade_listings`, `direct_messages` | `trades.js` |
 | `party_listings`, `party_members`, `party_requests`, `party_messages` | `party.js` |
 | `mm_queue`, `mm_matches`, `mm_ratings` | `matchmaking.js` |
+| `lore_games`, `lore_rounds` | `lore.js` (through the `lore_*` RPCs only) |
 | `notifications`, `reports` | `reports.js` |
 | `donations` | `donation.js` + `supabase/functions/` (Stripe) |
 
@@ -108,7 +125,7 @@ Seventeen trainers, all in `js/qte.js`, one IIFE each. `thorian-new`, `dagger-ne
 
 Missing any one of these fails quietly:
 
-1. `index.html` — tab button in `#qte-group-old`/`#qte-group-new`, panel `#qte-panel-<id>`, and two hook lines in `switchQteTab`
+1. `index.html` — tab button in `#qte-group-old`/`#qte-group-new`, panel `#qte-panel-<id>` (`switchQteTab` finds the hooks by name: `sword-new` → `_onSwordNewQteShow` / `Hide`)
 2. `js/qte.js` — the IIFE, starting a run with `QteRules.Run.start('<id>' + (comp ? '-comp' : ''))`, logging its targets and inputs, submitting with `run.submit(v)`
 2b. `js/qte-rules.js` — a `// ==== qte-rules part: <id> ====` section registering its `check`, copied to `supabase/functions/_shared/`; a suite in `tools/qte/tests/`, a bot in `tools/qte/bots/`, and an entry in `tools/qte/tests/_heads.json`
 3. `css/qte.css` — panel styles; `css/mobile.css` for any touch controls
@@ -124,6 +141,19 @@ Shared trainer contract: separate casual/competitive bests (`alb:<id>-hs` / `-hs
 - **`qte-guard.js`** inspects the same events for macro signatures (synthetic, robotic rhythm, impossible burst, identical hold times) and withholds leaderboard submissions while flagged.
 
 Both work on any trainer that listens for real `keydown`/`keyup` on `document`. A consequence worth knowing: **synthetic `KeyboardEvent`s are blocked by design** — which is why `tools/qte/harness.html` drops `qte-guard.js` to let its bots play (the guard is not the boundary; the server's check is). The one exception is the ping simulator's own delayed copy, which core.js remembers in a private WeakSet (`window._albIsPingCopy`, taken once by the guard at load): the guard ignores those (it already measured the real key on the way out), because otherwise switching the ping bar on blocked every key *and* withheld the player's scores for two minutes.
+
+## Lost Lore (daily trivia)
+
+`#page-lore`, since 2026-12-23. Seven prompts a day, 30 seconds each; the first right answer counts and pays 10-100, more the less known it is. `js/lore-data.js` holds the questions and rules (no DOM, also runs in node), `js/lore.js` the page, `css/lore.css` its styles.
+
+- **Answers come from the site's own data** (`gearItems`, `classMoves`, `BOSS_DATA`, `_ENC_ITEMS`, ...), so a content update adds answers by itself. A prompt with fewer than 6 answers is dropped. The encyclopedia exports `_ENC_BOSS_MOVES` and `_ENC_STATUSES` for it.
+- **Rarity starts as an estimate**: `fame` comes from each entry's data plus the `KNOWN` list, and `points()` ranks a prompt's own pool by it. The server then moves the points towards what players really answered (`lore_points`: half and half at 30 right answers, counting only days up to two days back, so a day's points never change while it is played).
+- **The daily game runs on the server** (`supabase/lost-lore.sql`), so nobody can see a question early. `lore_next` opens one round at a time and starts its clock; `lore_answer` settles it (30 seconds plus 3 for the connection, first answer stands), prices it and only then says what is rare; `lore_board` counts finished games. `lore_deal` draws the day's seven with the database's cryptographic randomness the first time somebody plays that day. The browser sends an answer's name, never points. No lore table or helper is reachable through the API, and every path answers with a status. It needs a login; everyone else gets practice, which is dealt and priced in the browser (`L.random`, `L.points`) and never saved or sent.
+- **Never put a day's questions, or a way to work them out, in a file.** The repo and the site are public. `tools/lore/test.js` checks for it.
+- What it cannot stop: looking an answer up inside the 30 seconds, and a player telling others the day's questions after playing.
+- Setup: `lost-lore.sql`, then `lost-lore-book.sql` (generated: questions and answers), then `gdpr-erase.sql`. Until they have run the page offers practice only.
+- **After a content update** run `node tools/lore/book-sql.js`, then `node tools/lore/test.js` (fails while the book SQL is stale; `--dump` prints every prompt with its points), and have the owner run `lost-lore-book.sql` in Supabase together with the push. Until then `lore_answer` answers `changed` to answers only the site knows, and the page asks the player to refresh.
+- `node tools/lore/sql-test.js <path to @electric-sql/pglite>` plays games against both SQL files in a throwaway Postgres.
 
 ## Game data — where content lives
 
@@ -262,9 +292,10 @@ target's statuses and the crit multiply. Per hit:
   reaches a hit), Overheat, the Blasphemy Notch, the enchant, Shard of Blight,
   Blizzard, STR / ARC 110, energy scaling, Dark Cores, Spirit Awakening (summon
   attacks only), move-innate percentages, Stealth Strike from Invisible (+100,
-  that move only) and Empowered Pierce's +50 (crit figures only). Shadow Master
-  ADDS to Shadow Form (`MASTERY_ADDS_TO_BASE`, +50) — never read a buff's class
-  from its game text.
+  that move only) and Empowered Pierce's +50 (crit figures only). Since 2026-10-31 (owner)
+  three of these multiply instead of joining the sum: Stealth Strike from Invisible (×2),
+  Shadow Form (×1.2) and Shadow Master (×1.3); see `getDmgMulti`. Never read a buff's
+  class from its game text.
 - Multipliers: `getStatusMultiplier` (Vulnerable, ×1.25 with Crusher; Hexed;
   Fractured; Tyranny's Condemned; the Sinister Gaze reflections), `getBossResMult`,
   and the crit. Flat is Crystalline Spike (`getFlatDmgBonus`); TrueFlat is
@@ -479,9 +510,31 @@ It reads sources by extracting each data literal and evaluating it in isolation 
 3. `index.html` — `VL_ITEMS`, if it is tradeable
 4. `js/data-class-moves.js` / `data-race-moves.js` — if it grants moves
 5. Bump `?v=` on every file touched
-6. `node tools/check-data.js`
+6. `node tools/check-data.js`, then `node tools/site/build-pages.js`
 
 New class or race additionally needs a `classMoves`/`raceMoves` key and an `ENC_ITEMS` entry; the checker catches both if missed.
+
+## Guides and other plain pages
+
+`guides/`, `about/`, `contact/`, `help/` and `changelog/` are static HTML, added 2026-12-22 after AdSense rejected the site for "low value content": the app is one address whose text is mostly drawn by scripts, so little of it could be read without running it.
+
+- **Never edit the generated `index.html` files.** The text is in `tools/site/pages/*.html` (JSON settings in the first comment, `{{...}}` for numbers and tables), the tables in `tools/site/tables.js`, the frame in `tools/site/build-pages.js`. `node tools/site/build-pages.js` writes the pages and `sitemap.xml`; `--check` only compares.
+- **After a content update** run the build, then read the text around any number that moved: the tables follow the data, the sentences do not. A new race needs a line in `race-notes.json` (the build stops without it). The `plain pages` tests fail while a page is stale.
+- **After a balance patch** (a commit that only applies the game's patch, not our corrections): `node tools/site/patch-diff.js <patch date> <commit>`, read what it wrote to `patches.json`, write its section in `pages/balance-history.html`, build. The same file tells saved builds what changed since they were saved.
+- `date` in a page's settings is the day its text last really changed. Set it by hand, and never to look fresh.
+- **Ads load only on the guides** (`"ads": true`). The app, trainers, sign-in, errors, pop-outs, legal and contact pages carry none: Google allows no ads on screens without content or used for navigation, and the trainers are rapid clicking. `index.html` only names the account in a meta tag. A test enforces it.
+- Add a page only when it answers something the others do not. No page per item, no near-copies.
+- `css/pages.css` and `js/pages.js` serve only these pages; their stamps are `V` in `build-pages.js`. The pages must read in full without the script.
+
+## Accessibility and look
+
+- **Pop-ups**: `js/dialogs.js` gives every overlay its dialog role, name, focus handling, Tab trap and Escape. A new overlay only needs adding to `OVERLAYS` there.
+- **Text colour**: nothing darker than about `#828282` for text on the near-black panels (WCAG AA, 4.5:1). `#444`-`#777` is for borders and decoration.
+- **Controls** need a name: a `<label for>`, or `aria-label` where the label also holds the info button. Targets are at least 24px on phones.
+- Load failures say so and offer "Try again" (`.load-failed`), never an empty list that reads as "nothing here".
+- `tools/site/journeys.js` walks the main journeys in Chromium, Firefox and WebKit with Playwright, with a made-up account and hostile data. A new page or feature gets a flow there.
+
+- **No Content-Security-Policy in a `<meta>` tag.** Chrome then downloads the scripts one after another (3 seconds slower on a phone). Security headers belong in Cloudflare; GitHub Pages cannot send them. Speed tests need a freshly started browser each run, or they hide this.
 
 ## Storage conventions
 
@@ -497,7 +550,7 @@ The `owner` field matters: a *different* account logging in must **replace** loc
 
 ## Custom events
 
-`alb-auth-changed` (auth settled — login, logout, session restore), `alb-mode-changed` (casual/competitive toggled), `alb-scores-reset` (admin cleared scores).
+`alb-auth-changed` (auth settled — login through the form, logout, session restore), `alb-mode-changed` (casual/competitive toggled), `alb-scores-reset` (admin cleared scores).
 
 ## Gotchas
 

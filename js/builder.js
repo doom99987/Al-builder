@@ -2294,15 +2294,15 @@ function renderGearInfo() {
         if (m.hpCalc) {
           html += `
             <div class="gear-hp-calc" style="margin-top:10px;padding:10px 12px;background:#0e0e16;border:1px solid #2a2a3a;border-radius:6px;display:flex;flex-direction:column;gap:8px">
-              <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#555">Damage Calculator</div>
+              <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#8a8a8a">Damage Calculator</div>
               <div style="display:flex;align-items:center;gap:8px">
-                <span style="font-size:11px;color:#666;width:72px;flex-shrink:0">Summon HP</span>
+                <span style="font-size:11px;color:#8a8a8a;width:72px;flex-shrink:0">Summon HP</span>
                 <input type="range" min="0" max="100" value="90" style="flex:1;accent-color:#7755cc;cursor:pointer"
                   oninput="(function(s){s.parentNode.querySelector('.sd-hp-pct').textContent=s.value+'%';s.parentNode.parentNode.querySelector('.sd-dmg').textContent='≈ '+selfDestructBase(+s.value).toFixed(1)})(this)">
                 <span class="sd-hp-pct" style="font-size:12px;font-weight:600;color:#aaa;width:34px;text-align:right;flex-shrink:0">90%</span>
               </div>
               <div style="display:flex;align-items:center;gap:8px">
-                <span style="font-size:11px;color:#666;width:72px;flex-shrink:0">Damage</span>
+                <span style="font-size:11px;color:#8a8a8a;width:72px;flex-shrink:0">Damage</span>
                 <span class="sd-dmg" style="font-size:14px;font-weight:700;color:#cc4444">≈ 121.5</span>
               </div>
             </div>`;
@@ -5437,7 +5437,7 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
     const _finalDmg0 = sMult !== 1 ? currentDmg * sMult : currentDmg;
     const { mult: bMult0, label: bLabel0 } = getBossResMult(effectiveMoveType);
     if (bMult0 !== 1) formula += ` × ${bMult0.toFixed(2)} <span class="dc-bonus-tag">[${bLabel0}]</span> = <b>${(_finalDmg0 * bMult0).toFixed(1)}</b>`;
-    else if (selectedBoss) formula += ` <span class="dc-bonus-tag" style="color:#555">[neutral vs boss]</span>`;
+    else if (selectedBoss) formula += ` <span class="dc-bonus-tag" style="color:#8a8a8a">[neutral vs boss]</span>`;
     const _resFinalDmg0 = _finalDmg0 * bMult0;
     const _tf0 = trueFlat * hitCount;
     formula += tfStep(hitCount, _resFinalDmg0);
@@ -5513,6 +5513,14 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
   if (m.name === "Barrage" && superPicker.value === "Darkwraith (Ch)") {
     _activeScalings = [...(_activeScalings || []), { stat: "arc", scaling: 80, label: "ARC" }];
   }
+  // Burst Combo: "The 1st hit has STR/50 scaling; the 3 following hits have STR/75".
+  // Read as one move the two were both given to all four hits (52 at 100 STR, not 30).
+  // The average hit is STR/66.67: (1/50 + 3/75) / 4.
+  let _hitNote = "";
+  if (m.name === "Burst Combo" && m.scaling === "STR/50 + STR/75") {
+    _activeScalings = [{ stat: "str", scaling: 66.67, label: "STR" }];
+    _hitNote = ` <span class="dc-bonus-tag">[average hit: STR/50 on the 1st, STR/75 on the other 3]</span>`;
+  }
   if (m.name === "Strike" && superPicker.value === "Arbiter (N)") {
     baseDmgNum = 10;
     _activeScalings = [{ stat: "arc", scaling: 150, label: "ARC" }];
@@ -5537,7 +5545,7 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
   // takes Flat, so it takes True Flat too (True Flat is not a buff).
   if (m.name === "Parry Counter") {
     const _pcScalingStr = statParts.map(p => `${p.label}(${p.val})/${p.scaling}`).join(" + ");
-    const _pcNote = `<span class="dc-bonus-tag" style="color:#777">[No dmg buffs · Cannot crit]</span>`;
+    const _pcNote = `<span class="dc-bonus-tag" style="color:#8a8a8a">[No dmg buffs · Cannot crit]</span>`;
     const _pcFlat = _flatDmg ? ` + ${_flatDmg}` : "";
     detail.innerHTML = `<div class="dc-calc">${baseDmgNum}(1 + ${_pcScalingStr})${_pcFlat} = <b>${dmgPerHit.toFixed(1)}</b>${tfStep(1, dmgPerHit)} ${_pcNote}</div>`;
     detail.style.display = "block"; rowEl.classList.add("dc-row-open"); return;
@@ -5548,7 +5556,7 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
   const typeTag           = effectiveMoveType !== m.moveType ? `<span class="dc-bonus-tag">[${m.moveType} → ${effectiveMoveType}]</span> ` : '';
   const scalingStr        = statParts.map(p => `${p.label}(${p.val})/${p.scaling}`).join(" + ");
   const flatStr = _flatDmg ? ` + ${_flatDmg} <span class="dc-bonus-tag">[flat]</span>` : "";
-  let formula = `${typeTag}${baseDmgNum}(1 + ${scalingStr})${flatStr} = <b>${dmgPerHit.toFixed(1)}</b>`;
+  let formula = `${typeTag}${baseDmgNum}(1 + ${scalingStr})${flatStr} = <b>${dmgPerHit.toFixed(1)}</b>${_hitNote}`;
 
   // Crucible (Citadel (Or) 1st Learn): 3-hit — hit 1 (10.5 base STR/65 since 2026-11-24), hits 2-3 (3.6 base STR/90 + forced Vulnerable)
   // All three hits share the Multi sum; the forced Vulnerable on hits 2-3 is a
@@ -5584,7 +5592,7 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
 
     formula += `<br><span class="dc-avg-line">Total: ${h1Final.toFixed(1)} + ${h23Final.toFixed(1)} × 2 = <b>${(h1Final + h23Final * 2).toFixed(1)}</b>`;
     if (bMult !== 1) formula += ` × ${bMult.toFixed(2)} <span class="dc-bonus-tag">[${bLabel}]</span> = <b>${total.toFixed(1)}</b>`;
-    else if (selectedBoss) formula += ` <span class="dc-bonus-tag" style="color:#555">[neutral vs boss]</span>`;
+    else if (selectedBoss) formula += ` <span class="dc-bonus-tag" style="color:#8a8a8a">[neutral vs boss]</span>`;
     formula += tfStep(3, total);
     formula += `</span>`;
 
@@ -5621,7 +5629,7 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
     if (_dsMult !== 1) formula += ` × ${_dsMult.toFixed(2)} <span class="dc-bonus-tag">[${_dsLabel}]</span> = <b>${_dCurDmg.toFixed(1)}</b>`;
     const { mult: _dbMult, label: _dbLabel } = getBossResMult(effectiveMoveType);
     if (_dbMult !== 1) formula += ` × ${_dbMult.toFixed(2)} <span class="dc-bonus-tag">[${_dbLabel}]</span> = <b>${(_dCurDmg * _dbMult).toFixed(1)}</b>`;
-    else if (selectedBoss) formula += ` <span class="dc-bonus-tag" style="color:#555">[neutral vs boss]</span>`;
+    else if (selectedBoss) formula += ` <span class="dc-bonus-tag" style="color:#8a8a8a">[neutral vs boss]</span>`;
     const _dResFinal = _dCurDmg * _dbMult;
     const _dTf = trueFlat * _dMults.length;
     formula += tfStep(_dMults.length, _dResFinal);
@@ -5664,7 +5672,7 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
   const _finalDmg = sMult !== 1 ? currentDmg * sMult : currentDmg;
   const { mult: bMult, label: bLabel } = getBossResMult(effectiveMoveType);
   if (bMult !== 1) formula += ` × ${bMult.toFixed(2)} <span class="dc-bonus-tag">[${bLabel}]</span> = <b>${(_finalDmg * bMult).toFixed(1)}</b>`;
-  else if (selectedBoss) formula += ` <span class="dc-bonus-tag" style="color:#555">[neutral vs boss]</span>`;
+  else if (selectedBoss) formula += ` <span class="dc-bonus-tag" style="color:#8a8a8a">[neutral vs boss]</span>`;
   const _resFinalDmg = _finalDmg * bMult;
   const _tf = trueFlat * hitCount;
   formula += tfStep(hitCount, _resFinalDmg);
@@ -5746,7 +5754,6 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
   // Vastic Glaive bomb procs (shown when equipped and STR or ARC is highest stat)
   if (document.getElementById("weapon-main")?.value === "Vastic Glaive") {
     const _fvStr = getTotalStat("str"), _fvArc = getTotalStat("arc");
-    const _fvEnd = getTotalStat("end"), _fvSpd = getTotalStat("spd"), _fvLck = getTotalStat("lck");
     const _vasticLvlBonus2 = levelStatBonus(+lvlInput.value);
     const _getVB2 = stat => +(document.querySelector(`.stat-row[data-stat="${stat}"] .stat-val`)?.value || 0) + (raceBase[stat] ?? 0) + _vasticLvlBonus2;
     const _fiStr = _getVB2("str"), _fiArc = _getVB2("arc"), _fiEnd = _getVB2("end"), _fiSpd = _getVB2("spd"), _fiLck = _getVB2("lck");
@@ -7265,7 +7272,7 @@ function renderDmgBonusSection() {
   </div>
   <div class="dc-rage-slider-row" style="margin-bottom:6px">
     <span class="dc-rage-slider-label">Your HP: <span id="dc-player-hp-val">${playerHpPct}%</span></span>
-    <input type="range" class="dc-rage-slider" min="1" max="100" value="${playerHpPct}" oninput="setPlayerHp(this.value)">
+    <input type="range" class="dc-rage-slider" aria-label="Your HP, percent" min="1" max="100" value="${playerHpPct}" oninput="setPlayerHp(this.value)">
   </div>`;
 
   if (superPicker.value === "Darkwraith (Ch)") {
@@ -7760,7 +7767,7 @@ function renderDmgBonusSection() {
       const _grCapped = goldRushGold >= 50000;
       html += `<div class="dc-rage-slider-row" style="margin:4px 0 2px 0">
         <span class="dc-rage-slider-label">Gold: <b>${goldRushGold.toLocaleString()}</b> → <span style="color:${_grCapped ? '#e0c97a' : '#ccc'}">${_grBonus.toFixed(2)}% dmg${_grCapped ? ' (cap)' : ''}</span></span>
-        <input type="range" class="dc-rage-slider" min="0" max="50000" step="500" value="${goldRushGold}" oninput="setGoldRushGold(this.value)">
+        <input type="range" class="dc-rage-slider" aria-label="Gold" min="0" max="50000" step="500" value="${goldRushGold}" oninput="setGoldRushGold(this.value)">
       </div>`;
     }
     if (isHauntedCloth) {
@@ -7768,7 +7775,7 @@ function renderDmgBonusSection() {
       const _hcCapped = _hcCrit >= 25;
       html += `<div class="dc-rage-slider-row" style="margin:4px 0 2px 0">
         <span class="dc-rage-slider-label">Blinded on enemies: <b>${hauntedClothBlind}</b> → <span style="color:${_hcCapped ? '#e0c97a' : '#ccc'}">+${+_hcCrit.toFixed(1)}% crit${_hcCapped ? ' (cap)' : ''}</span></span>
-        <input type="range" class="dc-rage-slider" min="0" max="50" step="1" value="${hauntedClothBlind}" oninput="setHauntedClothBlind(this.value)">
+        <input type="range" class="dc-rage-slider" aria-label="Blinded on enemies" min="0" max="50" step="1" value="${hauntedClothBlind}" oninput="setHauntedClothBlind(this.value)">
       </div>`;
     }
     if (isCandy) {
@@ -7776,13 +7783,13 @@ function renderDmgBonusSection() {
       const _cdCapped = _cdBonus >= 25;
       html += `<div class="dc-rage-slider-row" style="margin:4px 0 2px 0">
         <span class="dc-rage-slider-label">HP regen: <b>${candyRegenPct}%</b> → <span style="color:${_cdCapped ? '#e0c97a' : '#ccc'}">${_cdBonus}% dmg${_cdCapped ? ' (cap)' : ''}</span></span>
-        <input type="range" class="dc-rage-slider" min="0" max="12.5" step="0.5" value="${candyRegenPct}" oninput="setCandyRegenPct(this.value)">
+        <input type="range" class="dc-rage-slider" aria-label="HP regen, percent" min="0" max="12.5" step="0.5" value="${candyRegenPct}" oninput="setCandyRegenPct(this.value)">
       </div>`;
     }
     if (isCurseConsume) {
       html += `<div class="dc-rage-slider-row" style="margin:4px 0 2px 0">
         <span class="dc-rage-slider-label">Statuses consumed: <b>${curseConsumeCount}</b> → <span style="color:#ccc">+${5 * curseConsumeCount}% dmg</span></span>
-        <input type="range" class="dc-rage-slider" min="1" max="10" step="1" value="${curseConsumeCount}" oninput="setCurseConsumeCount(this.value)">
+        <input type="range" class="dc-rage-slider" aria-label="Statuses consumed" min="1" max="10" step="1" value="${curseConsumeCount}" oninput="setCurseConsumeCount(this.value)">
       </div>`;
     }
     if (isOppression) {
@@ -7917,7 +7924,7 @@ function renderDmgBonusSection() {
       if (tog.key === 'reaperProc') {
         html += `<div class="dc-energy-section" style="margin:4px 0 6px 0">
           <span class="dc-energy-label">Enemy HP%: <span>${enchantReaperEnemyHp}</span></span>
-          <input type="range" class="dc-rage-slider" min="0" max="100" value="${enchantReaperEnemyHp}" oninput="setEnchantReaperHp(this.value)">
+          <input type="range" class="dc-rage-slider" aria-label="Enemy HP, percent" min="0" max="100" value="${enchantReaperEnemyHp}" oninput="setEnchantReaperHp(this.value)">
           <span class="dc-rage-slider-hint">0% → 25% bonus</span>
         </div>`;
       }
@@ -7927,7 +7934,7 @@ function renderDmgBonusSection() {
     if (_enchantName === 'Midas') {
       html += `<div class="dc-energy-section" style="margin:4px 0 6px 0">
         <span class="dc-energy-label">LCK Stacks: <span>${midasLckStacks}</span></span>
-        <input type="range" class="dc-rage-slider" min="0" max="4" value="${midasLckStacks}" oninput="setMidasLckStacks(this.value)">
+        <input type="range" class="dc-rage-slider" aria-label="Luck stacks" min="0" max="4" value="${midasLckStacks}" oninput="setMidasLckStacks(this.value)">
         <span class="dc-rage-slider-hint">+${midasLckStacks * 5}% LCK (×${midasLckMult().toFixed(2)})</span>
       </div>`;
     }
@@ -7944,7 +7951,7 @@ function renderDmgBonusSection() {
     html += `<h3 class="dc-bonus-title" style="margin-top:12px">Enchant</h3><div class="dc-bonus-list">
       <div class="dc-energy-section" style="margin:4px 0 6px 0" title="${_title}">
         <span class="dc-energy-label">${_gs ? 'Steal stacks' : 'Haunted stacks on target'}: <span>${_n}</span></span>
-        <input type="range" class="dc-rage-slider" min="0" max="5" value="${_n}" oninput="${_gs ? 'setGhoststeelStacks' : 'setHauntedStacks'}(this.value)">
+        <input type="range" class="dc-rage-slider" aria-label="Stacks" min="0" max="5" value="${_n}" oninput="${_gs ? 'setGhoststeelStacks' : 'setHauntedStacks'}(this.value)">
         <span class="dc-rage-slider-hint">${_gs ? `+${5 * _n}% damage` : `target takes ×${(1 + 0.03 * _n).toFixed(2)} damage`}</span>
       </div>
     </div>`;
@@ -7963,7 +7970,7 @@ function renderDmgBonusSection() {
     </div>
     <div class="dc-energy-section" style="margin:4px 0 6px 0">
       <span class="dc-energy-label">Stacks: <span>${ivoryNrgStacks}</span></span>
-      <input type="range" class="dc-rage-slider" min="0" max="16" value="${ivoryNrgStacks}" oninput="setIvoryStacks(this.value)">
+      <input type="range" class="dc-rage-slider" aria-label="Ivory stacks" min="0" max="16" value="${ivoryNrgStacks}" oninput="setIvoryStacks(this.value)">
       <span class="dc-rage-slider-hint">+${ivoryNrgStacks * IVORY_STAT_PCT}% to all stats</span>
     </div>`;
     html += `</div>`;
@@ -7989,9 +7996,6 @@ function renderDmgBonusSection() {
   if (_hasVasticGlaive) {
     const _vStr = getTotalStat("str");
     const _vArc = getTotalStat("arc");
-    const _vEnd = getTotalStat("end");
-    const _vSpd = getTotalStat("spd");
-    const _vLck = getTotalStat("lck");
     // Which buff activates is determined by: invested points + race base + level bonus only
     const _vasticLvl = Math.min(Max_Lvl, Math.max(Min_Lvl, +lvlInput.value || Min_Lvl));
     const _vasticLvlBonus = levelStatBonus(_vasticLvl);
@@ -8236,7 +8240,7 @@ function renderDmgBonusSection() {
       if (_on) {
         html += `<div class="dc-rage-slider-row" style="margin:4px 0 2px 0">
           <span class="dc-rage-slider-label">Condemned: <b>+${condemnedPct}%</b> true damage <span style="color:#8b8b8b">(${(condemnedPct - 10) / 10 * 75}+ Corrupt Power)</span></span>
-          <input type="range" class="dc-rage-slider" min="10" max="50" step="10" value="${condemnedPct}" oninput="setCondemnedPct(this.value)">
+          <input type="range" class="dc-rage-slider" aria-label="Condemned, percent" min="10" max="50" step="10" value="${condemnedPct}" oninput="setCondemnedPct(this.value)">
         </div>
         <div class="dc-bonus-note" style="font-size:11px;color:#8b8b8b;margin:0 0 6px 2px">
           10% bonus true damage, plus 10% for every 75 Corrupt Power on you, up to 50%. A second Condemn on the same enemy is half as effective.
@@ -8255,7 +8259,7 @@ function renderDmgBonusSection() {
       if (_on) {
         html += `<div class="dc-rage-slider-row" style="margin:4px 0 2px 0">
           <span class="dc-rage-slider-label">Light Force: <b>${lightForceAmt}</b> → <b>+${_lfCrit}%</b> crit rate</span>
-          <input type="range" class="dc-rage-slider" min="0" max="500" step="1" value="${lightForceAmt}" oninput="setLightForceAmt(this.value)">
+          <input type="range" class="dc-rage-slider" aria-label="Light Force" min="0" max="500" step="1" value="${lightForceAmt}" oninput="setLightForceAmt(this.value)">
         </div>
         <div class="dc-energy-section" style="margin:4px 0 6px 0">
           <span class="dc-energy-label">Crit per Light Force <span style="color:#aaa;font-size:11px">(owner's tests: 30–40%)</span></span>
@@ -8340,7 +8344,7 @@ function renderDmgBonusSection() {
       const displayHp = (active && bossCorrupted && corruptedHp) ? corruptedHp : boss.hp;
       let h = `<div class="dc-boss-btn${active ? ' dc-boss-selected' : ''}" data-boss-name="${name.replace(/"/g, '&quot;')}">
         <span class="dc-boss-btn-name">${name}</span>
-        <span class="dc-boss-btn-hp">${displayHp} HP${corruptedHp ? ` <span style="color:#666">/ ${corruptedHp} corrupted</span>` : ''}</span>
+        <span class="dc-boss-btn-hp">${displayHp} HP${corruptedHp ? ` <span style="color:#8a8a8a">/ ${corruptedHp} corrupted</span>` : ''}</span>
       </div>`;
       if (active) {
         if (corruptedHp) {
@@ -8522,8 +8526,6 @@ function renderDmgCalc() {
   const subClass     = subPicker.value;
   const markName     = markPicker.value;
   const artifactName = artifactPicker.value;
-  const weaponMain   = document.getElementById("weapon-main").value;
-  const weaponOff    = document.getElementById("weapon-offhand").value;
   const covenantName = covenantPicker.value;
   const gearSlots    = ["gear-1","gear-2","gear-3","gear-4"].map(id => document.getElementById(id)?.value || "").filter(Boolean);
 
@@ -8674,15 +8676,15 @@ function renderDmgCalc() {
       // player's own Strike and Daze, which isSummonMove also lists here.
       if (hasIH && moves.some(isSummonAttack)) {
         html += `<div class="sd-box" data-slot="${slotName}" style="margin-top:8px;padding:10px 12px;background:#0e0e16;border:1px solid #2a2a3a;border-radius:6px;display:flex;flex-direction:column;gap:8px">
-          <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#555">Self Destruct</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#8a8a8a">Self Destruct</div>
           <div style="display:flex;align-items:center;gap:8px">
-            <span style="font-size:11px;color:#666;width:72px;flex-shrink:0">${slotName} HP</span>
+            <span style="font-size:11px;color:#8a8a8a;width:72px;flex-shrink:0">${slotName} HP</span>
             <input type="range" min="0" max="100" value="90" style="flex:1;accent-color:#cc4444;cursor:pointer"
               oninput="renderSelfDestruct(this)">
             <span class="sd-hp-pct" style="font-size:12px;font-weight:600;color:#aaa;width:34px;text-align:right;flex-shrink:0">90%</span>
           </div>
           <div style="display:flex;align-items:flex-start;gap:8px">
-            <span style="font-size:11px;color:#666;width:72px;flex-shrink:0;padding-top:2px">Damage</span>
+            <span style="font-size:11px;color:#8a8a8a;width:72px;flex-shrink:0;padding-top:2px">Damage</span>
             <span class="sd-dmg" style="font-size:13px;font-weight:700;color:#cc4444;line-height:1.6"></span>
           </div>
         </div>`;
@@ -8788,7 +8790,7 @@ function renderSoulTree() {
   html += `<div class="soul-tree-columns">`;
 
   for (const [pathName, nodes] of Object.entries(soulTreeData)) {
-    html += `<div class="soul-tree-path"><h3 class="soul-path-title">${pathName}</h3>`;
+    html += `<div class="soul-tree-path"><h2 class="soul-path-title">${pathName}</h2>`;
     for (const node of nodes) {
       const rank = soulTreeRanks[node.id];
       const val  = +(rank * node.perRank).toFixed(node.decimals ?? 1);
@@ -9554,8 +9556,6 @@ function openMasteryModal(id) {
   const displayName = override.name || node.name;
   const desc = override.desc || "";
   const active = masteryState[id];
-  const parentOk = !node.parent || [].concat(node.parent).every(p => masteryState[p]);
-  const locked = !parentOk;
   const childLocked = active && hasMasteryActiveChild(id);
 
   if (childLocked) return; // can't deactivate while children are active
@@ -11226,7 +11226,7 @@ window._builderPeekBlob = function (blob) {
   }
 
   // Legacy hash-based links
-  const hash = window.location.hash.slice(1);
+  const hash = window._startHash || '';   // js/loader.js: the address before switchPage rewrote it
   const hashPages = ['home', 'builder', 'qte', 'leaderboards'];
   if (hash && !hashPages.includes(hash)) {
     try {

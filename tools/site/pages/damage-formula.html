@@ -1,0 +1,61 @@
+<!--{"path":"guides/damage-formula/","ads":true,"title":"Arcane Lineage damage formula, with a calculator","h1":"How damage is calculated","desc":"The Arcane Lineage damage formula step by step: stat scaling, which bonuses add, which multiply, boss resistance and crits, with a worked example and a calculator.","date":"2026-12-22"}-->
+<p class="lead">Most “+X% damage” bonuses in Arcane Lineage are added into one pile. Boss weakness, target statuses and crits multiply on top of it. That difference decides which upgrade is worth taking.</p>
+
+<h2>The formula</h2>
+<div class="formula">
+  <p><b>Scaled hit</b> = base damage × (1 + stat ÷ scaling) + flat damage</p>
+  <p><b>Hit</b> = scaled hit × (1 + all bonuses ÷ 100) × boss multiplier × target statuses × crit</p>
+</div>
+<p>The base damage and the scaling are printed on every move. “STR/80” means that every 80 Strength adds the move’s base damage once more. A move with two scalings, such as “STR/65 + ARC/65”, adds both parts inside the same bracket.</p>
+<p>Multi-hit moves run this once per hit, and each hit rolls its own crit.</p>
+
+<h2>A worked example</h2>
+<p>A Blade Dancer uses Impaling Strike (base 14, STR/80) on Thorian with 110 Strength and a +15% damage buff. Thorian is Vulnerable, and the hit crits.</p>
+<ol class="steps">
+  <li><b>Scale it.</b> 14 × (1 + 110 ÷ 80) = <b>{{ex.scaled}}</b></li>
+  <li><b>Add the bonuses.</b> 110 Strength gives Physical moves +20%, and the buff is +15%. That makes +35%, not 1.20 × 1.15. {{ex.scaled}} × 1.35 = <b>{{ex.multi}}</b></li>
+  <li><b>Apply the boss.</b> Thorian takes ×0.7 from Physical. {{ex.multi}} × 0.7 = <b>{{ex.boss}}</b></li>
+  <li><b>Apply Vulnerable.</b> {{ex.boss}} × 1.2 = <b>{{ex.vuln}}</b></li>
+  <li><b>Apply the crit.</b> The basic crit multiplier is 2. {{ex.vuln}} × 2 = <b>{{ex.crit}}</b></li>
+</ol>
+
+<h2 id="calculator">Try your own numbers</h2>
+<form class="calc" id="dmg-calc">
+  <label>Base damage of one hit <input name="base" type="number" min="0" step="0.1" value="14"></label>
+  <label>Hits <input name="hits" type="number" min="1" max="50" value="1"></label>
+  <label>Your stat <input name="stat" type="number" min="0" value="110"></label>
+  <label>Scaling (the number after the slash) <input name="div" type="number" min="1" value="80"></label>
+  <label>All +% bonuses added up <input name="multi" type="number" value="35"></label>
+  <label>Damage type <select name="type">{{typeOptions}}</select></label>
+  <label>Target <select name="boss"><option value="{}">No boss (×1)</option>{{bossOptions}}</select></label>
+  <label>Crit chance % <input name="cc" type="number" min="0" value="40"></label>
+  <label>Crit damage multiplier <input name="cm" type="number" min="1" step="0.05" value="2"></label>
+  <fieldset><legend>Target statuses</legend>
+    <label><input type="checkbox" name="st" value="1.2" checked> Vulnerable ×1.2</label>
+    <label><input type="checkbox" name="st" value="2"> Hexed ×2</label>
+    <label><input type="checkbox" name="st" value="1.35" data-only="Physical,Magic"> Fractured ×1.35</label>
+    <label><input type="checkbox" name="st" value="1.05"> Poisoned ×1.05</label>
+  </fieldset>
+  <output id="dmg-out" aria-live="polite">The calculator needs JavaScript. The worked example above shows the same steps.</output>
+</form>
+<p>This covers one move at a time. The Builder’s <a href="/#builder">Dmg Calc tab</a> does the same sum for your whole build and knows your gear, enchant, passives and form.</p>
+
+<h2>What adds and what multiplies</h2>
+<div class="two">
+  <div><h3>Adds into the one pile</h3>
+    <ul><li>Damage buffs from passives, gear and enchants</li><li>Team damage buffs</li><li>The +20% from 110 Strength or 110 Arcane</li><li>The extra energy you put into Lightning Crash</li><li>Empowered Pierce’s +50% on a crit</li></ul></div>
+  <div><h3>Multiplies by itself</h3>
+    <ul><li>The boss’s weakness or resistance</li><li>Vulnerable (×1.2, or ×1.25 with Crusher)</li><li>Hexed (×2)</li><li>Fractured (×1.35, Physical and Magic only)</li><li>Poisoned (×1.05)</li><li>Haunted (3% a stack, up to five)</li><li>Metrom’s Grasp (×2 on hits)</li><li>Condemned (×1.1 to ×1.5)</li><li>Spiked Steel Ball’s extra hit (×1.35)</li><li>Stealth Strike from Invisible (×2), Shadow Form (×1.2) and Shadow Master (×1.3)</li></ul></div>
+</div>
+
+<h2>What that means for a build</h2>
+<h3>Bonuses are worth less the more you have</h3>
+<p>With no other bonus, a +20% buff is 20% more damage. If you already have +100%, it takes you from 200% to 220%, which is only 10% more. Look at your total before spending a slot on another small bonus.</p>
+{{diminish}}
+<h3>The right damage type beats most gear</h3>
+<p>On Thorian, Holy deals ×1.35 and Physical ×0.7. Swapping one for the other is {{typeSwap}}% more damage from the same numbers. Few buffs come close. The <a href="/guides/bosses/">boss guide</a> lists every weakness.</p>
+<h3>Statuses are always worth full price</h3>
+<p>Vulnerable gives its whole 20% no matter how large your pile is, and it helps your team too.</p>
+
+<h2>Where this comes from</h2>
+<p>The formula is the one the game’s Withered Grove update described, and the site has used it since 21 September 2026. Stealth Strike and Shadow Form were moved from the pile to separate multipliers on 31 October 2026. Small differences from the game are normal, because it rounds what it shows. If you see a bigger gap, <a href="/contact/">tell us</a>.</p>

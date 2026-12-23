@@ -1,0 +1,294 @@
+/*
+ * lore.css — AL Builder
+ * Lost Lore, the daily trivia page (js/lore.js).
+ * Uses the palette variables declared in nav.css.
+ */
+
+#page-lore.active {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  color-scheme: dark;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(217, 168, 67, 0.07), transparent 70%);
+}
+#page-lore {
+  --lore-lost:     #c9a2ff;
+  --lore-arcane:   #6fb4f2;
+  --lore-uncommon: #74cf95;
+  --lore-common:   #e0bf6a;
+  --lore-miss:     #6d6d7a;
+  --lore-text:     #dcd9e6;
+  --lore-soft:     #9a96ab;
+}
+#lore-root {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 40px 20px 64px;
+}
+.lore-card {
+  background: linear-gradient(180deg, #0e0d12, #0a0a0d);
+  border: 1px solid #24212e;
+  border-radius: 12px;
+  padding: 28px;
+  color: var(--lore-text);
+  font-family: 'Inter', Arial, sans-serif;
+}
+.lore-t-lost     { --lt: var(--lore-lost); }
+.lore-t-arcane   { --lt: var(--lore-arcane); }
+.lore-t-uncommon { --lt: var(--lore-uncommon); }
+.lore-t-common   { --lt: var(--lore-common); }
+.lore-t-miss     { --lt: var(--lore-miss); }
+
+/* Start screen */
+.lore-home { text-align: center; }
+.lore-title {
+  font-family: 'Cinzel', serif;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--gold-hi);
+  margin: 8px 0 12px;
+}
+.lore-lead {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--lore-soft);
+  max-width: 44ch;
+  margin: 0 auto;
+  text-wrap: balance;
+}
+.lore-sub { font-size: 13px; color: var(--lore-soft); margin: 14px 0 0; }
+.lore-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 28px 0 0;
+  padding: 18px 0;
+  border-top: 1px solid #211f29;
+  border-bottom: 1px solid #211f29;
+}
+.lore-stats dt { font-size: 12px; color: var(--lore-soft); }
+.lore-stats dd {
+  margin: 4px 0 0;
+  font-family: 'Rajdhani', Arial, sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: #fff;
+}
+.lore-rules {
+  text-align: left;
+  margin: 20px 0 0;
+  padding: 0 0 0 18px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--lore-soft);
+}
+.lore-rules li + li { margin-top: 6px; }
+
+/* The seven seals: one lozenge a question, filled with its answer's tier */
+.lore-seals {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 24px 0;
+  padding: 0;
+}
+.lore-seal { width: 20px; height: 20px; display: grid; place-items: center; }
+.lore-seal i {
+  width: 13px;
+  height: 13px;
+  transform: rotate(45deg);
+  border: 1px solid #4a4558;
+  border-radius: 2px;
+  background: var(--lt, transparent);
+}
+.lore-seal[class*="lore-t-"] i { border-color: var(--lt); }
+/* The result card carries a tier too; an unanswered seal must not inherit it. */
+.lore-seal:not([class*="lore-t-"]) i { background: transparent; }
+.lore-seal.lore-t-miss i { background: transparent; border-style: dashed; }
+.lore-seal.lore-now i { box-shadow: 0 0 0 3px #0c0b10, 0 0 0 4px var(--gold); }
+.lore-seal.lore-now:not([class*="lore-t-"]) i { border-color: var(--gold); }
+
+/* A question */
+.lore-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--lore-soft);
+  font-variant-numeric: tabular-nums;
+}
+.lore-score { color: var(--lore-text); font-weight: 600; white-space: nowrap; }
+.lore-prompt {
+  font-family: 'Cinzel', serif;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #fff;
+  text-align: center;
+  text-wrap: balance;
+  margin: 0;
+  min-height: 68px;
+  display: grid;
+  place-items: center;
+}
+.lore-clock { display: flex; align-items: center; gap: 12px; margin: 22px 0 14px; }
+.lore-track { flex: 1; height: 4px; border-radius: 2px; background: #211f29; overflow: hidden; }
+.lore-bar { height: 100%; background: var(--gold); transform-origin: left; }
+.lore-secs {
+  width: 24px;
+  text-align: right;
+  font-family: 'Rajdhani', Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.lore-low .lore-bar  { background: #e0705f; }
+.lore-low .lore-secs { color: #ee8a7b; }
+.lore-form { display: flex; gap: 8px; }
+.lore-input {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 46px;
+  padding: 0 14px;
+  font: 500 16px 'Inter', Arial, sans-serif;   /* 16px: iOS zooms the page into anything smaller */
+  color: #fff;
+  background: #07070a;
+  border: 1px solid #383444;
+  border-radius: 8px;
+}
+.lore-input::placeholder { color: #817d91; }
+.lore-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(217, 168, 67, 0.22); }
+.lore-foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 10px; min-height: 40px; }
+.lore-note { margin: 0; font-size: 13px; line-height: 1.5; color: #f0b3a8; overflow-wrap: anywhere; }
+.lore-link {
+  flex-shrink: 0;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  font: 13px 'Inter', Arial, sans-serif;
+  color: var(--lore-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.lore-link:hover { color: #fff; }
+.lore-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Buttons */
+.lore-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.lore-btn {
+  height: 46px;
+  padding: 0 22px;
+  font: 700 16px 'Rajdhani', Arial, sans-serif;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  color: var(--lore-text);
+  background: #15141b;
+  border: 1px solid #383444;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.lore-btn:hover { background: #1e1c27; border-color: #524c66; }
+.lore-btn-main { color: #171005; background: var(--gold); border-color: var(--gold); }
+.lore-btn-main:hover { background: var(--gold-hi); border-color: var(--gold-hi); }
+.lore-btn:focus-visible, .lore-link:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+
+/* The answer's worth */
+.lore-asked { margin: 0; text-align: center; font-size: 15px; color: var(--lore-soft); }
+.lore-result { text-align: center; margin: 16px 0 20px; }
+.lore-pts {
+  font-family: 'Rajdhani', Arial, sans-serif;
+  font-size: 84px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--lt);
+  font-variant-numeric: tabular-nums;
+}
+.lore-tier { font-size: 14px; font-weight: 600; color: var(--lt); margin-top: 2px; }
+.lore-answer { font-family: 'Cinzel', serif; font-size: 23px; font-weight: 600; color: #fff; margin-top: 14px; text-wrap: balance; }
+.lore-t-miss .lore-pts, .lore-t-miss .lore-tier { color: #9490a3; }
+.lore-rarest { margin: 0 0 24px; text-align: center; font-size: 13px; line-height: 1.55; color: var(--lore-text); }
+.lore-rarest span { color: var(--lore-soft); }
+
+/* The final score */
+.lore-final { text-align: center; margin-top: 18px; }
+.lore-final-num {
+  display: block;
+  font-family: 'Rajdhani', Arial, sans-serif;
+  font-size: 76px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gold-hi);
+}
+.lore-final-max { font-size: 14px; color: var(--lore-soft); }
+.lore-log { list-style: none; margin: 28px 0 0; padding: 0; }
+.lore-log li { display: flex; gap: 16px; padding: 14px 0; border-top: 1px solid #211f29; }
+.lore-log-pts {
+  width: 40px;
+  flex-shrink: 0;
+  text-align: right;
+  font-family: 'Rajdhani', Arial, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--lt);
+  font-variant-numeric: tabular-nums;
+}
+.lore-log .lore-t-miss { --lt: #9490a3; }
+.lore-log-q { font-size: 13px; color: var(--lore-soft); }
+.lore-log-a { font-size: 15px; font-weight: 600; color: #fff; margin: 3px 0; }
+.lore-log-r { font-size: 13px; color: var(--lore-soft); }
+
+/* The leaderboard */
+.lore-standing { margin: 0 0 20px; text-align: center; font-size: 14px; line-height: 1.5; }
+.lore-standing:empty { display: none; }
+.lore-standing .lore-link, .lore-board .lore-link { font-size: inherit; color: var(--gold-hi); }
+.lore-same { color: var(--lore-text); }
+.lore-board { margin-top: 16px; }
+.lore-board[hidden] { display: none; }
+.lore-board .lore-sub { text-align: center; margin: 22px 0 8px; }
+.lore-board-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.lore-board-head h2 { margin: 0; font-family: 'Cinzel', serif; font-size: 19px; font-weight: 600; color: #fff; }
+.lore-tabs { display: flex; gap: 4px; }
+.lore-tab {
+  padding: 7px 11px;
+  font: 600 14px 'Rajdhani', Arial, sans-serif;
+  color: var(--lore-soft);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.lore-tab:hover { color: #fff; }
+.lore-tab[aria-pressed="true"] { color: var(--gold-hi); border-color: #4b3f22; background: rgba(217, 168, 67, 0.08); }
+.lore-tab:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+.lore-rows { list-style: none; margin: 14px 0 0; padding: 0; }
+.lore-row { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-top: 1px solid #1b1922; font-size: 14px; }
+.lore-row .sb-avatar { flex-shrink: 0; }
+.lore-rank, .lore-row-pts { font-family: 'Rajdhani', Arial, sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lore-rank { width: 30px; flex-shrink: 0; text-align: right; font-size: 16px; color: var(--lore-soft); }
+.lore-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
+.lore-name em { font-style: normal; font-size: 12px; color: var(--gold-hi); }
+.lore-games { font-size: 12px; color: var(--lore-soft); white-space: nowrap; }
+.lore-row-pts { font-size: 18px; color: #fff; }
+.lore-me { background: rgba(217, 168, 67, 0.09); border-radius: 6px; }
+.lore-gap { text-align: center; color: var(--lore-soft); line-height: 1; padding: 4px 0 8px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lore-shake { animation: loreShake 0.28s ease; }
+  @keyframes loreShake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+}
+
+@media (max-width: 768px) {
+  #lore-root { padding: 14px 12px 40px; }
+  .lore-card { padding: 20px 16px; }
+  .lore-title { font-size: 32px; }
+  .lore-prompt { font-size: 20px; min-height: 54px; }
+  .lore-seals { gap: 12px; margin: 18px 0; }
+  .lore-pts { font-size: 68px; }
+}
+.lore-btn:disabled { opacity: .6; cursor: default; }
+.lore-home .lore-sub:empty { display: none; }

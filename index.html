@@ -6,20 +6,33 @@
        Pages happens to send charset=utf-8 in the header, which masked this
        in production while local dev showed the broken text. -->
   <meta charset="utf-8">
-  <title>AL Builder</title>
+  <title>AL Builder: Arcane Lineage build planner, damage calculator and QTE trainer</title>
   <meta name="description" content="AL Builder is a fan-made planner for the Roblox game Arcane Lineage: plan stat, gear and soul-tree builds, calculate move damage, train QTEs on the leaderboards, and look up items in the encyclopedia.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Google AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9640905025021267"
-       crossorigin="anonymous"></script>
+  <link rel="canonical" href="https://arcanelineagebuilder.com/">
+  <!-- Names the AdSense account without loading ads. The tools, the trainers, sign-in and
+       the error states carry none: the ad script is only on the guide pages
+       (tools/site/build-pages.js). -->
+  <meta name="google-adsense-account" content="ca-pub-9640905025021267">
   <meta property="og:site_name" content="AL Builder">
   <meta property="og:title" content="AL Builder — Arcane Lineage">
   <meta property="og:description" content="Plan builds, train QTEs, and climb the leaderboards for Arcane Lineage.">
-  <meta property="og:image" content="images/Logo.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://arcanelineagebuilder.com/">
+  <meta property="og:image" content="https://arcanelineagebuilder.com/images/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AL Builder, a build planner for Arcane Lineage">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"AL Builder","url":"https://arcanelineagebuilder.com/","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","description":"Fan-made build planner, damage calculator, QTE trainer and encyclopedia for the Roblox game Arcane Lineage.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+  </script>
   <meta name="theme-color" content="#0a0a0a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Loaded without holding up the first paint; the page shows in the fallback font until then. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Cinzel:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Cinzel:wght@500;600;700&display=swap"></noscript>
   <!--
     Favicons. Logo.png is white-on-transparent, so used directly it vanished
     against light surfaces (Google results, light browser chrome). These are the
@@ -33,46 +46,52 @@
   <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-512.png?v=2">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png?v=2">
   <!--
-    CSS load order — each file layers on top of the previous:
-      base.css        : core layout, stat widgets, soul/mastery tree base, move cards
+    CSS load order — each file layers on top of the previous. data-lazy files apply only once
+    js/loader.js has been asked for their group, so nothing another page needs may live in them:
+      base.css        : core layout, stat widgets, soul/mastery tree base, move cards, and the font, tab
+                        and leaderboard-tab rules every page uses
       nav.css         : site nav bar + home page
-      builder.css     : fonts, mastery nodes, share modal, dmg calc, summary tab
+      builder.css     : mastery nodes, share modal, dmg calc, summary tab
       qte.css         : all 17 QTE trainer styles + ping bar + competitive/casual mode
       mobile.css      : responsive overrides (max-width: 768px) + mobile d-pads / arrows
       auth.css        : auth modal, leaderboard tables, profile avatar/dropdown
       saved-builds.css: saved builds panel + Discord button
+      lore.css        : Lost Lore, the daily trivia page (uses nav.css's palette)
   -->
-  <link rel="stylesheet" href="css/base.css?v=12">
-  <link rel="stylesheet" href="css/nav.css?v=18">
-  <link rel="stylesheet" href="css/builder.css?v=32">
-  <link rel="stylesheet" href="css/qte.css?v=16">
-  <link rel="stylesheet" href="css/mobile.css?v=20">
-  <link rel="stylesheet" href="css/auth.css?v=25">
-  <link rel="stylesheet" href="css/overlay.css?v=1">
-  <link rel="stylesheet" href="css/saved-builds.css?v=15">
-  <link rel="stylesheet" href="css/trades.css?v=19">
-  <link rel="stylesheet" href="css/vl.css?v=11">
+  <link rel="stylesheet" href="css/base.css?v=14">
+  <link rel="stylesheet" href="css/nav.css?v=22">
+  <link rel="stylesheet" href="css/builder.css?v=34" media="not all" data-lazy="app">
+  <link rel="stylesheet" href="css/qte.css?v=19" media="not all" data-lazy="qte">
+  <link rel="stylesheet" href="css/mobile.css?v=21">
+  <link rel="stylesheet" href="css/auth.css?v=26">
+  <link rel="stylesheet" href="css/overlay.css?v=1" media="not all" data-lazy="app">
+  <link rel="stylesheet" href="css/saved-builds.css?v=17">
+  <link rel="stylesheet" href="css/trades.css?v=20">
+  <link rel="stylesheet" href="css/vl.css?v=12">
   <!-- Trades and LF Party are disabled (2026-09-23)
   <link rel="stylesheet" href="css/party.css?v=12"> -->
-  <link rel="stylesheet" href="css/builds.css?v=6">
-  <link rel="stylesheet" href="css/encyclopedia.css?v=7">
+  <link rel="stylesheet" href="css/builds.css?v=7" media="not all" data-lazy="app">
+  <link rel="stylesheet" href="css/encyclopedia.css?v=9" media="not all" data-lazy="app">
+  <link rel="stylesheet" href="css/lore.css?v=1" media="not all" data-lazy="app">
   <!-- Matchmaking is disabled (2026-09-11) - restore by uncommenting every block with this marker.
   <link rel="stylesheet" href="css/matchmaking.css?v=8"> -->
-  <link rel="stylesheet" href="css/reports.css?v=3">
-  <link rel="stylesheet" href="css/bank.css?v=3">
-  <link rel="stylesheet" href="css/build-ai.css?v=8">
+  <link rel="stylesheet" href="css/reports.css?v=4">
+  <link rel="stylesheet" href="css/bank.css?v=4" media="not all" data-lazy="app">
+  <link rel="stylesheet" href="css/build-ai.css?v=8" media="not all" data-lazy="app">
 </head>
 
 <body>
 
 <!-- Top-level navigation -->
-<nav class="site-nav">
-  <img class="site-nav-logo" src="images/Logo.png" alt="AL Builder" onclick="window.location.href = location.pathname" style="cursor:pointer">
+<a class="skip-link" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+<nav class="site-nav" aria-label="Main">
+  <a class="site-nav-home" href="./" aria-label="AL Builder home"><img class="site-nav-logo" src="images/logo-144.webp" alt="" width="36" height="36"></a>
   <div class="site-nav-tabs">
     <button class="site-nav-btn active" data-page="home">Home</button>
+    <a class="site-nav-btn" href="guides/">Guides</a>
     <button class="site-nav-btn" data-page="builder">Builder</button>
     <button class="site-nav-btn" data-page="builds">Builds</button>
-    <button class="site-nav-btn" data-page="qte">Qte Trainer</button>
+    <button class="site-nav-btn" data-page="qte">QTE Trainer</button>
     <!-- Matchmaking is disabled (2026-09-11)
     <button class="site-nav-btn" data-page="matchmaking">Matchmaking</button> -->
     <button class="site-nav-btn" data-page="leaderboards">Leaderboards</button>
@@ -81,6 +100,7 @@
     <button class="site-nav-btn" data-page="trades">Trades</button>
     <button class="site-nav-btn" data-page="lf-party">Lf Party</button> -->
     <button class="site-nav-btn" data-page="encyclopedia">Encyclopedia</button>
+    <button class="site-nav-btn" data-page="lore">Lost Lore</button>
     <button class="site-nav-btn" data-page="banks">Banks</button>
   </div>
   <div id="auth-bar">
@@ -88,6 +108,10 @@
     <button class="auth-btn" onclick="window._openAuthModal && window._openAuthModal('register')">Register</button>
   </div>
 </nav>
+
+<main id="main" tabindex="-1">
+
+<div id="page-status" role="status" hidden></div>
 
 <!-- Home page -->
 <div id="page-home" class="site-page active">
@@ -97,7 +121,7 @@
     <div class="home-hero-eyebrow">Arcane Lineage Toolkit</div>
     <h1 class="home-title">AL <span class="home-title-accent">Builder</span></h1>
     <div class="home-hero-ornament"><span class="home-hero-ornament-line"></span>✦<span class="home-hero-ornament-line"></span></div>
-    <p class="home-subtitle">Plan your build, share it with the community, train your QTEs,<br>and dominate the leaderboards, all in one place.</p>
+    <p class="home-subtitle">Plan your build, share it with the community, train your QTEs, <br class="br-wide">and dominate the leaderboards, all in one place.</p>
     <div class="home-cta-row">
       <button class="home-cta" onclick="switchPage('builder')">Open Builder</button>
       <button class="home-cta home-cta-secondary" onclick="switchPage('qte')">QTE Trainer</button>
@@ -138,7 +162,7 @@
   <!-- Main feature sections -->
   <div class="home-content">
 
-    <div class="home-section-label">What you can do</div>
+    <h2 class="home-section-label">What you can do</h2>
     <div class="home-nav-grid">
 
       <div class="home-nav-card hnc-builder" role="button" tabindex="0" onclick="switchPage('builder')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
@@ -163,7 +187,7 @@
         <div class="home-nav-icon">⚡</div>
         <div class="home-nav-info">
           <div class="home-nav-title">QTE Trainer</div>
-          <div class="home-nav-desc">Practice all 8 weapon QTEs with adjustable ping compensation. Compete on the leaderboard.</div>
+          <div class="home-nav-desc">Seventeen trainers for weapon and boss QTEs, with adjustable ping. Compete on the leaderboard.</div>
         </div>
         <div class="home-nav-arrow">›</div>
       </div>
@@ -226,22 +250,43 @@
         <div class="home-nav-arrow">›</div>
       </div>
 
+      <div class="home-nav-card hnc-lore" role="button" tabindex="0" onclick="switchPage('lore')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+        <div class="home-nav-icon">◈</div>
+        <div class="home-nav-info">
+          <div class="home-nav-title">Lost Lore</div>
+          <div class="home-nav-desc">A daily trivia game. Seven questions, and the answers other players forget score the most.</div>
+        </div>
+        <div class="home-nav-arrow">›</div>
+      </div>
+
     </div>
+
+    <h2 class="home-section-label">Guides</h2>
+    <ul class="home-guides">
+      <li><a href="guides/damage-formula/">How damage is calculated</a><span>Which bonuses add, which multiply, and a calculator to try it with.</span></li>
+      <li><a href="guides/bosses/">Boss weaknesses and attacks</a><span>What to bring to each boss, and which attacks you can’t avoid.</span></li>
+      <li><a href="guides/stats/">Stats, milestones and crit</a><span>What a point buys, and why crit chance past 100% still counts.</span></li>
+      <li><a href="guides/gear-tiers/">Gear tiers and traits</a><span>Mono, Duo or Quad, and which trait caps you can reach.</span></li>
+      <li><a href="guides/class-damage/">Class moves compared</a><span>Every class attack at the same stat, by damage and by energy.</span></li>
+      <li><a href="guides/races/">Races compared</a><span>Base stats, odds and passives, side by side.</span></li>
+      <li><a href="guides/qte/">QTE timing</a><span>Each trainer’s window in milliseconds, and what ping changes.</span></li>
+      <li><a href="guides/balance-history/">Balance history</a><span>What each patch changed, with old and new numbers.</span></li>
+    </ul>
 
     <!-- Donations are disabled (2026-09-22, owner request). To restore: grep this file
          for "Donations are disabled" and uncomment each block, then bump SITE_VERSION.
-    <div class="home-section-label">Support</div>
+    <h2 class="home-section-label">Support</h2>
     <div class="home-donate-row">
 
       <div class="home-panel home-donate-panel">
-        <div class="home-panel-title">Support AL Builder</div>
+        <h3 class="home-panel-title">Support AL Builder</h3>
         <p class="home-donate-desc">AL Builder is free and always will be. If you'd like to help keep the server running, any amount is appreciated.</p>
         <button class="home-donate-btn" onclick="window._openDonationModal && window._openDonationModal()">Donate</button>
         <p class="home-donate-stripe-note">Powered by Stripe &nbsp;·&nbsp; Secure &amp; encrypted</p>
       </div>
 
       <div class="home-panel home-donors-panel">
-        <div class="home-panel-title">Top Supporters</div>
+        <h3 class="home-panel-title">Top Supporters</h3>
         <div id="home-donors-list" class="home-donors-list">
           <div class="don-lb-loading">Loading...</div>
         </div>
@@ -251,58 +296,55 @@
     -->
 
     <!-- Two-column lower section -->
-    <div class="home-section-label">News &amp; guide</div>
+    <h2 class="home-section-label">News &amp; guide</h2>
     <div class="home-lower">
 
       <!-- Changelog -->
       <div class="home-panel">
-        <div class="home-panel-title">What's New</div>
+        <h3 class="home-panel-title">What's New</h3>
         <ul class="home-changelog">
           <li>
-            <span class="home-cl-tag home-cl-tag-new">New</span>
-            <span class="home-cl-text">QTE Trainer: macro detection — automated input blocks leaderboard submissions</span>
+            <time class="home-cl-date" datetime="2026-12-22">22 Dec</time>
+            <span class="home-cl-text">Guides to damage, stats, gear, classes, races, bosses and QTE timing</span>
           </li>
           <li>
-            <span class="home-cl-tag home-cl-tag-new">New</span>
-            <span class="home-cl-text">Community Builds: filter by super class, with class badges on every build card</span>
+            <time class="home-cl-date" datetime="2026-12-22">22 Dec</time>
+            <span class="home-cl-text">Lost Lore, a daily trivia game where rarer answers score more. Log in for the leaderboard, or practise without an account</span>
           </li>
           <li>
-            <span class="home-cl-tag home-cl-tag-fix">Fix</span>
-            <span class="home-cl-text">Builder: Light Burst Proficiency (Saint Or) now correctly applies its 30% damage buff in the calculator</span>
+            <time class="home-cl-date" datetime="2026-12-14">14 Dec</time>
+            <span class="home-cl-text">The five Shade bosses, Timelocked weapons, Shade gears and Unique Tiers</span>
           </li>
           <li>
-            <span class="home-cl-tag home-cl-tag-fix">Fix</span>
-            <span class="home-cl-text">Builder: Expose (Beastmaster) now correctly doubles enemy weaknesses only</span>
+            <time class="home-cl-date" datetime="2026-12-03">3 Dec</time>
+            <span class="home-cl-text">The Fulgora race and the Apostate super class</span>
           </li>
           <li>
-            <span class="home-cl-tag home-cl-tag-new">New</span>
-            <span class="home-cl-text">Encyclopedia &amp; Builder: Ranger class added</span>
+            <time class="home-cl-date" datetime="2026-11-24">24 Nov</time>
+            <span class="home-cl-text">The 24 November balance patch</span>
           </li>
           <li>
-            <span class="home-cl-tag home-cl-tag-new">New</span>
-            <span class="home-cl-text">QTE Trainer: Thorian tab added — drag the gold diamond onto purple targets, avoid red ones</span>
+            <time class="home-cl-date" datetime="2026-10-31">31 Oct</time>
+            <span class="home-cl-text">Corrected: Stealth Strike, Shadow Form and Shadow Master multiply damage</span>
           </li>
-          <!-- Donations are disabled (2026-09-22)
           <li>
-            <span class="home-cl-tag home-cl-tag-new">New</span>
-            <span class="home-cl-text">Donations: "Other" option — type any custom amount (min $1)</span>
-          </li> -->
-          <li>
-            <span class="home-cl-tag home-cl-tag-fix">Fix</span>
-            <span class="home-cl-text">Encyclopedia: Crucible (Citadel Or) move type corrected to Holy</span>
+            <time class="home-cl-date" datetime="2026-10-24">24 Oct</time>
+            <span class="home-cl-text">Compare tab: your build against another one</span>
           </li>
+          <!-- Donations are disabled (2026-09-22): their changelog line was "Donations: 'Other' option — type any custom amount (min $1)". -->
         </ul>
+        <a class="home-more" href="changelog/">All changes</a>
       </div>
 
       <!-- Getting started -->
       <div class="home-panel">
-        <div class="home-panel-title">Getting Started</div>
+        <h3 class="home-panel-title">Getting Started</h3>
         <ol class="home-steps">
           <li>
             <span class="home-step-num">1</span>
             <div>
               <div class="home-step-title">Create an account</div>
-              <div class="home-step-body">Hit Register in the top-right. A username unlocks saving builds and the leaderboards.</div>
+              <div class="home-step-body">Hit Register in the top-right. It puts your scores on the leaderboards and keeps your saved builds and banks on every device.</div>
             </div>
           </li>
           <li>
@@ -336,7 +378,7 @@
     <!-- Credits -->
     <div class="home-credits-section">
       <div class="home-panel home-credits-panel">
-        <div class="home-panel-title">Credits</div>
+        <h3 class="home-panel-title">Credits</h3>
         <div class="home-credits-grid">
           <div class="home-credits-group">
             <div class="home-credits-role">Developer</div>
@@ -369,7 +411,7 @@
 
   <div class="home-unofficial-note">Unofficial fan site &mdash; not affiliated with or endorsed by the creators of Arcane Lineage.
     <span class="home-legal-links">
-      <a href="html/privacy.html">Privacy Policy</a><span class="home-legal-sep">&middot;</span><a href="html/terms.html">Terms and Conditions</a>
+      <a href="about/">About</a><span class="home-legal-sep">&middot;</span><a href="contact/">Contact</a><span class="home-legal-sep">&middot;</span><a href="help/">Help</a><span class="home-legal-sep">&middot;</span><a href="changelog/">Changelog</a><span class="home-legal-sep">&middot;</span><button type="button" onclick="window._showChatConsentModal(null)">Privacy choices</button><span class="home-legal-sep">&middot;</span><a href="html/privacy.html">Privacy Policy</a><span class="home-legal-sep">&middot;</span><a href="html/terms.html">Terms and Conditions</a>
     </span>
   </div>
 
@@ -408,10 +450,12 @@
     </div>
   </div>
   <div class="qte-ping-bar">
-    <label class="qte-ping-label">Ping</label>
+    <label class="qte-ping-label" for="qte-ping-slider">Ping</label>
     <input type="range" id="qte-ping-slider" class="qte-ping-slider" min="0" max="500" step="5" value="0">
     <span class="qte-ping-display" id="qte-ping-display">0 ms</span>
   </div>
+  <h1 class="qte-page-title"><span id="qte-page-name"></span> QTE Trainer</h1>
+  <p class="qte-page-how" id="qte-page-how"></p>
   <div class="qte-mode-toggle">
     <button id="qte-mode-btn" class="qte-mode-btn casual" onclick="window._toggleQteMode()">Casual</button>
   </div>
@@ -684,7 +728,7 @@
     </div>
     <!-- <<< duraelis panel (keep this line) -->
   </div>
-  <img class="qte-logo-watermark" src="images/Logo.png" alt="">
+  <img class="qte-logo-watermark" src="images/logo-144.webp" alt="" width="144" height="144" loading="lazy">
 </div>
 
 <!-- Matchmaking page - Matchmaking is disabled (2026-09-11)
@@ -710,7 +754,7 @@
       <button class="trd-tab" data-ttab="value-list">Value List</button>
     </div>
     <div class="trd-search-wrap" id="trd-search-wrap">
-      <input id="trd-search" class="trd-search" type="text" placeholder="Search items, usernames, descriptions…" autocomplete="off">
+      <input aria-label="Search items, usernames, descriptions" id="trd-search" class="trd-search" type="text" placeholder="Search items, usernames, descriptions…" autocomplete="off">
       <button id="trd-advsearch-btn" class="trd-advsearch-btn" onclick="window._trdAdvSearch()" title="Advanced search">⚙ Filter</button>
     </div>
     <div class="trd-list" id="trades-list">
@@ -720,7 +764,7 @@
     [Value List tab content]
     <div id="trd-vl" style="display:none">
       <div class="vl-header">
-        <input class="vl-search" id="vl-search" type="text" placeholder="Search items…" oninput="window._vlSearch(this.value)" autocomplete="off">
+        <input aria-label="Search items" class="vl-search" id="vl-search" type="text" placeholder="Search items…" oninput="window._vlSearch(this.value)" autocomplete="off">
       </div>
       <p class="vl-note">Format: VALUE , DEMAND &nbsp;·&nbsp; Demand max 5 &nbsp;·&nbsp; Values 1–4 non-linear &nbsp;·&nbsp; Values 4+ linear (two 4 = one 8)</p>
       <div id="vl-tiers"></div>
@@ -759,7 +803,7 @@
       <div class="party-chat-empty">Loading…</div>
     </div>
     <div class="party-panel-footer">
-      <input id="party-chat-input" class="party-chat-input" type="text" placeholder="Message your party…" maxlength="500" autocomplete="off">
+      <input aria-label="Message your party" id="party-chat-input" class="party-chat-input" type="text" placeholder="Message your party…" maxlength="500" autocomplete="off">
       <button class="party-chat-send" onclick="window._partySend()">Send</button>
     </div>
     <button class="party-leave-btn" id="party-leave-btn" onclick="window._partyLeave()">Leave Party</button>
@@ -794,7 +838,7 @@
   <div id="dm-thread-ctx" class="dm-thread-ctx" style="display:none"></div>
   <div id="dm-body" class="dm-body"></div>
   <div id="dm-footer" style="display:none">
-    <input id="dm-input" type="text" placeholder="Message…" maxlength="500" autocomplete="off">
+    <input aria-label="Message" id="dm-input" type="text" placeholder="Message…" maxlength="500" autocomplete="off">
     <button class="dm-send-btn" onclick="window._dmSend()">Send</button>
   </div>
 </div>
@@ -804,7 +848,7 @@
 <div id="page-leaderboards" class="site-page">
   <div class="all-lb-wrap">
     <div class="all-lb-header">
-      <h2 class="all-lb-title">Leaderboards</h2>
+      <h1 class="all-lb-title">Leaderboards</h1>
       <button class="all-lb-refresh-btn" onclick="window._lbRefresh()">&#8635; Refresh</button>
     </div>
     <div class="all-lb-mode-tabs">
@@ -828,6 +872,7 @@
 <!-- Builder page -->
 <div id="page-builder" class="site-page">
 <div class="app">
+  <h1 class="sr-only">Builder</h1>
 
   <!-- Top tabs -->
   <div class="tabbar">
@@ -846,15 +891,15 @@
       <button class="tab" data-tab="race-recs">Race Recs</button>
     </div>
     <div class="tabbar-controls">
-      <input type="text" id="build-name-input" class="build-name-input" placeholder="Untitled" maxlength="60">
+      <input aria-label="Build name" type="text" id="build-name-input" class="build-name-input" placeholder="Untitled" maxlength="60">
       <button class="share-build-btn" id="share-build-btn">Share</button>
     </div>
   </div>
 
   <!-- Accuracy disclaimer -->
   <div class="builder-disclaimer" id="builder-disclaimer">
-    ⚠ Displayed numbers may differ slightly from in-game values — the calculations are accurate and reflect true game mechanics.
-    <button class="builder-disclaimer-close" onclick="showDisclaimerConfirm()" title="Dismiss">✕</button>
+    ⚠ These numbers can differ slightly from what you see in game.
+    <button class="builder-disclaimer-close" onclick="showDisclaimerConfirm()" title="Dismiss" aria-label="Dismiss this note">✕</button>
   </div>
 
   <!-- Disclaimer confirm overlay -->
@@ -870,7 +915,7 @@
   </div>
 
   <!-- Content area -->
-  <div class="content">
+  <div class="content" tabindex="0" role="region" aria-label="Build planner">
 
     <div class="panel active" id="stats">
       <div class="stats-columns">
@@ -881,7 +926,7 @@
             <label class="gear-label">Mark
                 <button type="button" class="info-jump" data-info-target="[data-info='mark']" title="Show Mark details on the Info tab" aria-label="Show Mark details on the Info tab">&#9432;</button>
               </label>
-            <select class="mark-picker" id="mark-1">
+            <select aria-label="Mark" class="mark-picker" id="mark-1">
               <option value="">— None —</option>
             </select>
           </div>
@@ -896,7 +941,7 @@
                       title="Show this form's effects on the Info tab"
                       aria-label="Show this form's effects on the Info tab">&#9432;</button>
             </label>
-            <select id="corruption-picker">
+            <select aria-label="Form" id="corruption-picker">
               <option value="">— None —</option>
             </select>
           </div>
@@ -907,10 +952,10 @@
                 <button type="button" class="info-jump" data-info-target="[data-info='covenant']" title="Show Covenant details on the Info tab" aria-label="Show Covenant details on the Info tab">&#9432;</button>
               </label>
             <div class="covenant-row">
-              <select class="covenant-picker" id="covenant-picker" disabled>
+              <select aria-label="Covenant" class="covenant-picker" id="covenant-picker" disabled>
                 <option value="">— None —</option>
               </select>
-              <input type="number" id="covenant-rank" class="covenant-rank-input" value="1" min="1" max="20" title="Covenant Rank" disabled>
+              <input type="number" id="covenant-rank" class="covenant-rank-input" value="1" min="1" max="20" title="Covenant Rank" aria-label="Covenant rank" disabled>
             </div>
           </div>
           <div class="class-cost-note covenant-cost-note">Req. Lvl 10</div>
@@ -920,7 +965,7 @@
             <label class="gear-label">Enchant
                 <button type="button" class="info-jump" data-info-target="#enchant-desc-section" title="Show Enchant details on the Info tab" aria-label="Show Enchant details on the Info tab">&#9432;</button>
               </label>
-            <select id="enchant-picker">
+            <select aria-label="Enchant" id="enchant-picker">
               <option value="">— None —</option>
             </select>
           </div>
@@ -930,7 +975,7 @@
             <label class="gear-label">Artifact
                 <button type="button" class="info-jump" data-info-target="#artifact-desc-section" title="Show Artifact details on the Info tab" aria-label="Show Artifact details on the Info tab">&#9432;</button>
               </label>
-            <select id="artifact-picker">
+            <select aria-label="Artifact" id="artifact-picker">
               <option value="">— None —</option>
             </select>
             <!-- Artifacts carry the same tier/stat model as gear, plus 2 trait
@@ -950,7 +995,7 @@
 
           <div class="box-row">
             <div class="box">
-              Lvl: <input id="Lvl" type="number" value="1" min="1" max="50">
+              <label for="Lvl">Lvl:</label> <input id="Lvl" type="number" value="1" min="1" max="50">
             </div>
             <div class="box">
               Gold: <span id="Gold">0</span>
@@ -958,14 +1003,14 @@
           </div>
 
           <div class="race-row">
-            <label class="race-label">Race</label>
+            <label class="race-label" for="race-picker">Race</label>
             <select id="race-picker">
               <option value="">— Select Race —</option>
             </select>
           </div>
 
           <div class="race-row">
-            <label class="race-label">Base</label>
+            <label class="race-label" for="class-picker">Base</label>
             <select id="class-picker" disabled>
               <option value="">— Select Class —</option>
             </select>
@@ -973,7 +1018,7 @@
           <div class="class-cost-note">Req. Lvl 5</div>
 
           <div class="race-row">
-            <label class="race-label">Super</label>
+            <label class="race-label" for="super-picker">Super</label>
             <select id="super-picker" disabled>
               <option value="">— Select Class First —</option>
             </select>
@@ -981,7 +1026,7 @@
           <div class="class-cost-note">Req. Lvl 15</div>
 
           <div class="race-row">
-            <label class="race-label">Sub</label>
+            <label class="race-label" for="sub-picker">Sub</label>
             <select id="sub-picker" disabled>
               <option value="">— None —</option>
             </select>
@@ -993,11 +1038,11 @@
               <span class="stat-base" style="display:none"></span>
               <span class="stat-lvl-bonus" style="display:none"></span>
               <span class="stat-total" style="display:none"></span>
-              <button class="stat-btn minus">−</button>
-              <input class="stat-val" type="number" value="0" min="0">
-              <button class="stat-btn plus">+</button>
+              <button class="stat-btn minus" aria-label="Remove a Strength point">−</button>
+              <input class="stat-val" aria-label="Strength points" type="number" value="0" min="0">
+              <button class="stat-btn plus" aria-label="Add a Strength point">+</button>
               <span class="stat-result"><span class="stat-invested-n">0</span><span class="stat-bonus-n"></span></span>
-              <button class="stat-details-btn">Details ▾</button>
+              <button class="stat-details-btn" aria-label="Strength details">Details ▾</button>
             </div>
             <div class="stat-detail-panel" data-stat="str" style="display:none"></div>
             <div class="stat-row" data-stat="arc">
@@ -1005,11 +1050,11 @@
               <span class="stat-base" style="display:none"></span>
               <span class="stat-lvl-bonus" style="display:none"></span>
               <span class="stat-total" style="display:none"></span>
-              <button class="stat-btn minus">−</button>
-              <input class="stat-val" type="number" value="0" min="0">
-              <button class="stat-btn plus">+</button>
+              <button class="stat-btn minus" aria-label="Remove a Arcane point">−</button>
+              <input class="stat-val" aria-label="Arcane points" type="number" value="0" min="0">
+              <button class="stat-btn plus" aria-label="Add a Arcane point">+</button>
               <span class="stat-result"><span class="stat-invested-n">0</span><span class="stat-bonus-n"></span></span>
-              <button class="stat-details-btn">Details ▾</button>
+              <button class="stat-details-btn" aria-label="Arcane details">Details ▾</button>
             </div>
             <div class="stat-detail-panel" data-stat="arc" style="display:none"></div>
             <div class="stat-row" data-stat="end">
@@ -1017,11 +1062,11 @@
               <span class="stat-base" style="display:none"></span>
               <span class="stat-lvl-bonus" style="display:none"></span>
               <span class="stat-total" style="display:none"></span>
-              <button class="stat-btn minus">−</button>
-              <input class="stat-val" type="number" value="0" min="0">
-              <button class="stat-btn plus">+</button>
+              <button class="stat-btn minus" aria-label="Remove a Endurance point">−</button>
+              <input class="stat-val" aria-label="Endurance points" type="number" value="0" min="0">
+              <button class="stat-btn plus" aria-label="Add a Endurance point">+</button>
               <span class="stat-result"><span class="stat-invested-n">0</span><span class="stat-bonus-n"></span></span>
-              <button class="stat-details-btn">Details ▾</button>
+              <button class="stat-details-btn" aria-label="Endurance details">Details ▾</button>
             </div>
             <div class="stat-detail-panel" data-stat="end" style="display:none"></div>
             <div class="stat-row" data-stat="spd">
@@ -1029,11 +1074,11 @@
               <span class="stat-base" style="display:none"></span>
               <span class="stat-lvl-bonus" style="display:none"></span>
               <span class="stat-total" style="display:none"></span>
-              <button class="stat-btn minus">−</button>
-              <input class="stat-val" type="number" value="0" min="0">
-              <button class="stat-btn plus">+</button>
+              <button class="stat-btn minus" aria-label="Remove a Speed point">−</button>
+              <input class="stat-val" aria-label="Speed points" type="number" value="0" min="0">
+              <button class="stat-btn plus" aria-label="Add a Speed point">+</button>
               <span class="stat-result"><span class="stat-invested-n">0</span><span class="stat-bonus-n"></span></span>
-              <button class="stat-details-btn">Details ▾</button>
+              <button class="stat-details-btn" aria-label="Speed details">Details ▾</button>
             </div>
             <div class="stat-detail-panel" data-stat="spd" style="display:none"></div>
             <div class="stat-row" data-stat="lck">
@@ -1041,11 +1086,11 @@
               <span class="stat-base" style="display:none"></span>
               <span class="stat-lvl-bonus" style="display:none"></span>
               <span class="stat-total" style="display:none"></span>
-              <button class="stat-btn minus">−</button>
-              <input class="stat-val" type="number" value="0" min="0">
-              <button class="stat-btn plus">+</button>
+              <button class="stat-btn minus" aria-label="Remove a Luck point">−</button>
+              <input class="stat-val" aria-label="Luck points" type="number" value="0" min="0">
+              <button class="stat-btn plus" aria-label="Add a Luck point">+</button>
               <span class="stat-result"><span class="stat-invested-n">0</span><span class="stat-bonus-n"></span></span>
-              <button class="stat-details-btn">Details ▾</button>
+              <button class="stat-details-btn" aria-label="Luck details">Details ▾</button>
             </div>
             <div class="stat-detail-panel" data-stat="lck" style="display:none"></div>
           </div>
@@ -1115,7 +1160,7 @@
               <label class="gear-label">Gear 1
                 <button type="button" class="info-jump" data-info-target="#gear-desc-section" title="Show Gear details on the Info tab" aria-label="Show Gear details on the Info tab">&#9432;</button>
               </label>
-              <select class="gear-picker" id="gear-1">
+              <select aria-label="Gear 1" class="gear-picker" id="gear-1">
                 <option value="">— None —</option>
               </select>
               <div class="gear-tier-box gt-empty" id="gear-tier-1"></div>
@@ -1124,7 +1169,7 @@
               <label class="gear-label">Gear 2
                 <button type="button" class="info-jump" data-info-target="#gear-desc-section" title="Show Gear details on the Info tab" aria-label="Show Gear details on the Info tab">&#9432;</button>
               </label>
-              <select class="gear-picker" id="gear-2">
+              <select aria-label="Gear 2" class="gear-picker" id="gear-2">
                 <option value="">— None —</option>
               </select>
               <div class="gear-tier-box gt-empty" id="gear-tier-2"></div>
@@ -1133,7 +1178,7 @@
               <label class="gear-label">Gear 3
                 <button type="button" class="info-jump" data-info-target="#gear-desc-section" title="Show Gear details on the Info tab" aria-label="Show Gear details on the Info tab">&#9432;</button>
               </label>
-              <select class="gear-picker" id="gear-3">
+              <select aria-label="Gear 3" class="gear-picker" id="gear-3">
                 <option value="">— None —</option>
               </select>
               <div class="gear-tier-box gt-empty" id="gear-tier-3"></div>
@@ -1142,7 +1187,7 @@
               <label class="gear-label">Gear 4
                 <button type="button" class="info-jump" data-info-target="#gear-desc-section" title="Show Gear details on the Info tab" aria-label="Show Gear details on the Info tab">&#9432;</button>
               </label>
-              <select class="gear-picker" id="gear-4">
+              <select aria-label="Gear 4" class="gear-picker" id="gear-4">
                 <option value="">— None —</option>
               </select>
               <div class="gear-tier-box gt-empty" id="gear-tier-4"></div>
@@ -1151,20 +1196,20 @@
             <h2 class="gear-sub-header">Armour</h2>
             <div class="gear-slot">
               <label class="gear-label">Armour</label>
-              <select class="armour-picker" id="armour-main">
+              <select aria-label="Armour" class="armour-picker" id="armour-main">
                 <option value="">— None —</option>
               </select>
             </div>
 
             <h2 class="gear-sub-header">Shards<button type="button" class="info-jump" data-info-target="[data-info='shard']" title="Show Shard details on the Info tab" aria-label="Show Shard details on the Info tab">&#9432;</button></h2>
             <div class="shards-grid">
-              <div class="shard-slot"><label class="shard-label">S1</label><select class="shard-picker" id="shard-1"><option value="">—</option></select></div>
-              <div class="shard-slot"><label class="shard-label">S2</label><select class="shard-picker" id="shard-2"><option value="">—</option></select></div>
-              <div class="shard-slot"><label class="shard-label">S3</label><select class="shard-picker" id="shard-3"><option value="">—</option></select></div>
-              <div class="shard-slot"><label class="shard-label">S4</label><select class="shard-picker" id="shard-4"><option value="">—</option></select></div>
-              <div class="shard-slot"><label class="shard-label">S5</label><select class="shard-picker" id="shard-5"><option value="">—</option></select></div>
-              <div class="shard-slot"><label class="shard-label">S6</label><select class="shard-picker" id="shard-6"><option value="">—</option></select></div>
-              <div class="shard-slot"><label class="shard-label">S7</label><select class="shard-picker" id="shard-7"><option value="">—</option></select></div>
+              <div class="shard-slot"><label class="shard-label">S1</label><select aria-label="S1" class="shard-picker" id="shard-1"><option value="">—</option></select></div>
+              <div class="shard-slot"><label class="shard-label">S2</label><select aria-label="S2" class="shard-picker" id="shard-2"><option value="">—</option></select></div>
+              <div class="shard-slot"><label class="shard-label">S3</label><select aria-label="S3" class="shard-picker" id="shard-3"><option value="">—</option></select></div>
+              <div class="shard-slot"><label class="shard-label">S4</label><select aria-label="S4" class="shard-picker" id="shard-4"><option value="">—</option></select></div>
+              <div class="shard-slot"><label class="shard-label">S5</label><select aria-label="S5" class="shard-picker" id="shard-5"><option value="">—</option></select></div>
+              <div class="shard-slot"><label class="shard-label">S6</label><select aria-label="S6" class="shard-picker" id="shard-6"><option value="">—</option></select></div>
+              <div class="shard-slot"><label class="shard-label">S7</label><select aria-label="S7" class="shard-picker" id="shard-7"><option value="">—</option></select></div>
             </div>
 
           </div>
@@ -1175,7 +1220,7 @@
               <label class="gear-label">Weapon
                 <button type="button" class="info-jump" data-info-target="[data-info='weapon']" title="Show Weapon details on the Info tab" aria-label="Show Weapon details on the Info tab">&#9432;</button>
               </label>
-              <select class="weapon-picker" id="weapon-main">
+              <select aria-label="Weapon" class="weapon-picker" id="weapon-main">
                 <option value="">— None —</option>
               </select>
               <!-- Only the tiered weapon families (Dragon, Blight, Sun,
@@ -1187,7 +1232,7 @@
               <label class="gear-label">Off Hand
                 <button type="button" class="info-jump" data-info-target="[data-info='weapon']" title="Show Off Hand details on the Info tab" aria-label="Show Off Hand details on the Info tab">&#9432;</button>
               </label>
-              <select class="weapon-picker" id="weapon-offhand">
+              <select aria-label="Off Hand" class="weapon-picker" id="weapon-offhand">
                 <option value="">— None —</option>
               </select>
               <div class="gear-tier-box gt-empty gt-hidden" id="weapon-tier-off"></div>
@@ -1198,7 +1243,7 @@
               <label class="gear-label">Lost Scroll
                 <button type="button" class="info-jump" data-info-target="[data-info='lostscroll']" title="Show Lost Scroll details on the Info tab" aria-label="Show Lost Scroll details on the Info tab">&#9432;</button>
               </label>
-              <select class="scroll-picker" id="scroll-lost">
+              <select aria-label="Lost Scroll" class="scroll-picker" id="scroll-lost">
                 <option value="">— None —</option>
               </select>
             </div>
@@ -1208,7 +1253,7 @@
               <label class="gear-label">Scroll 1
                 <button type="button" class="info-jump" data-info-target="[data-info='scroll']" title="Show Scroll details on the Info tab" aria-label="Show Scroll details on the Info tab">&#9432;</button>
               </label>
-              <select class="scroll-picker" id="scroll-1">
+              <select aria-label="Scroll 1" class="scroll-picker" id="scroll-1">
                 <option value="">— None —</option>
               </select>
             </div>
@@ -1216,23 +1261,23 @@
               <label class="gear-label">Scroll 2
                 <button type="button" class="info-jump" data-info-target="[data-info='scroll']" title="Show Scroll details on the Info tab" aria-label="Show Scroll details on the Info tab">&#9432;</button>
               </label>
-              <select class="scroll-picker" id="scroll-2">
+              <select aria-label="Scroll 2" class="scroll-picker" id="scroll-2">
                 <option value="">— None —</option>
               </select>
             </div>
             <div class="gear-slot">
               <label class="gear-label">Scroll 3
-                <button type="button" class="info-jump" data-info-target="[data-info='scroll']" title="Show Scroll details on the Info tab" aria-label="Show Scroll details on the Info tab">&#8505;</button>
+                <button type="button" class="info-jump" data-info-target="[data-info='scroll']" title="Show Scroll details on the Info tab" aria-label="Show Scroll details on the Info tab">&#9432;</button>
               </label>
-              <select class="scroll-picker" id="scroll-3">
+              <select aria-label="Scroll 3" class="scroll-picker" id="scroll-3">
                 <option value="">&mdash; None &mdash;</option>
               </select>
             </div>
             <div class="gear-slot">
               <label class="gear-label">Scroll 4
-                <button type="button" class="info-jump" data-info-target="[data-info='scroll']" title="Show Scroll details on the Info tab" aria-label="Show Scroll details on the Info tab">&#8505;</button>
+                <button type="button" class="info-jump" data-info-target="[data-info='scroll']" title="Show Scroll details on the Info tab" aria-label="Show Scroll details on the Info tab">&#9432;</button>
               </label>
-              <select class="scroll-picker" id="scroll-4">
+              <select aria-label="Scroll 4" class="scroll-picker" id="scroll-4">
                 <option value="">&mdash; None &mdash;</option>
               </select>
             </div>
@@ -1291,7 +1336,7 @@
         <div class="summary-header">
           <h2>Summary</h2>
           <label class="summary-color-label">Text color
-            <input type="color" id="summary-color-picker" value="#dddddd">
+            <input type="color" aria-label="Summary text color" id="summary-color-picker" value="#dddddd">
           </label>
         </div>
         <div id="summary-textarea" class="summary-textarea" contenteditable="false" data-placeholder="Write your build notes here..."></div>
@@ -1307,7 +1352,7 @@
           </div>
           <button class="save-current-btn" id="save-current-btn">Save Current Build</button>
         </div>
-        <input type="text" id="saved-builds-search" class="saved-builds-search" placeholder="Search builds...">
+        <input aria-label="Search builds" type="text" id="saved-builds-search" class="saved-builds-search" placeholder="Search builds...">
         <div class="saved-builds-notice" id="saved-builds-notice" style="display:none">
           <span id="saved-builds-notice-text"></span>
           <button type="button" id="saved-builds-notice-dismiss" aria-label="Dismiss">&times;</button>
@@ -1325,8 +1370,8 @@
           <div class="cmp-note">Your current build is <b>A</b>. Paste a share link or build code, or pick a saved build, as <b>B</b>. Both are worked out at default combat settings (no buffs, statuses or target), so the match is fair. Your own Dmg Calc settings are kept.</div>
         </div>
         <div class="cmp-inputs">
-          <input type="text" id="cmp-link" class="cmp-link" placeholder="Paste a share link or build code…" autocomplete="off" spellcheck="false">
-          <select id="cmp-saved" class="cmp-saved"><option value="">— or pick a saved build —</option></select>
+          <input aria-label="Paste a share link or build code" type="text" id="cmp-link" class="cmp-link" placeholder="Paste a share link or build code…" autocomplete="off" spellcheck="false">
+          <select id="cmp-saved" aria-label="Saved build to compare" class="cmp-saved"><option value="">— or pick a saved build —</option></select>
           <button type="button" id="cmp-run" class="cmp-run">Compare</button>
         </div>
         <div class="cmp-status" id="cmp-status"></div>
@@ -1461,7 +1506,7 @@
   </div>
 
 </div>
-  <img class="builder-logo-watermark" src="images/Logo.png" alt="">
+  <img class="builder-logo-watermark" src="images/logo-144.webp" alt="" width="144" height="144" loading="lazy">
 </div><!-- end page-builder -->
 
 <!-- Community Builds page -->
@@ -1469,18 +1514,18 @@
   <div class="blds-wrap">
 
     <div class="blds-header">
-      <h2 class="blds-title">Community Builds</h2>
+      <h1 class="blds-title">Community Builds</h1>
     </div>
 
     <!-- Submit panel -->
     <div class="blds-submit-panel">
       <div class="blds-submit-heading">Share a Build</div>
       <div class="blds-submit-fields">
-        <input id="blds-link-input" class="blds-input blds-input-link" type="text"
+        <input aria-label="Paste share link or build code" id="blds-link-input" class="blds-input blds-input-link" type="text"
                placeholder="Paste share link or build code (e.g. https://…?id=bz_…)" autocomplete="off">
-        <input id="blds-name-input" class="blds-input blds-input-name" type="text"
+        <input aria-label="Build name" id="blds-name-input" class="blds-input blds-input-name" type="text"
                placeholder="Build name (e.g. Arc Wizard)" maxlength="60" autocomplete="off">
-        <input id="blds-desc-input" class="blds-input blds-input-desc" type="text"
+        <input aria-label="Short description (optional)" id="blds-desc-input" class="blds-input blds-input-desc" type="text"
                placeholder="Short description (optional)" maxlength="120" autocomplete="off">
         <button class="blds-submit-btn" onclick="window._buildsSubmit()">Upload</button>
       </div>
@@ -1489,7 +1534,7 @@
 
     <!-- Search + filter bar -->
     <div class="blds-toolbar">
-      <input id="blds-search" class="blds-search" type="text"
+      <input aria-label="Search builds, names, descriptions" id="blds-search" class="blds-search" type="text"
              placeholder="Search builds, names, descriptions…" autocomplete="off"
              oninput="window._buildsSearch(this.value)">
       <button class="blds-filter-btn" onclick="window._buildsToggleFilter()">⚙ Filter</button>
@@ -1527,10 +1572,10 @@
 <div id="page-encyclopedia" class="site-page">
   <div class="enc-wrap">
     <div class="enc-header">
-      <h2 class="enc-title">Mator's Encyclopedia</h2>
+      <h1 class="enc-title">Mator's Encyclopedia</h1>
     </div>
     <div class="enc-toolbar">
-      <input id="enc-search" class="enc-search" type="text" placeholder="Search items…" autocomplete="off" oninput="window._encSearch(this.value)">
+      <input aria-label="Search items" id="enc-search" class="enc-search" type="text" placeholder="Search items…" autocomplete="off" oninput="window._encSearch(this.value)">
     </div>
     <div class="enc-type-tabs">
       <button class="enc-type-tab active" data-type="all" onclick="window._encFilter('all', this)">All</button>
@@ -1661,17 +1706,24 @@
 <div id="page-banks" class="site-page">
   <div class="banks-wrap">
     <div class="enc-header">
-      <h2 class="enc-title">Player Banks</h2>
+      <h1 class="enc-title">Player Banks</h1>
     </div>
     <div class="banks-search-row">
-      <input id="banks-search" class="bank-note-input banks-search" type="text"
+      <input aria-label="Search usernames" id="banks-search" class="bank-note-input banks-search" type="text"
              placeholder="Search usernames..." autocomplete="off" oninput="window._banksFilter&&window._banksFilter()">
-      <input id="banks-item-search" class="bank-note-input banks-search" type="text"
+      <input aria-label="Search items" id="banks-item-search" class="bank-note-input banks-search" type="text"
              placeholder="Search items..." autocomplete="off" oninput="window._banksFilter&&window._banksFilter()">
     </div>
     <div id="banks-list" class="banks-list"></div>
   </div>
 </div>
+
+<!-- Lost Lore page (drawn by js/lore.js) -->
+<div id="page-lore" class="site-page">
+  <div id="lore-root"></div>
+</div>
+
+</main>
 
 <!-- Mastery node instant tooltip -->
 <div id="mastery-tip"></div>
@@ -1691,40 +1743,48 @@
   </div>
 </div>
 
-<script src="js/supabase.min.js"></script>
-<script src="js/sb.js?v=119"></script>
-<script src="js/reports.js?v=6"></script>
+<script src="js/loader.js?v=2"></script>
+<script src="js/supabase.min.js?v=2.105.3"></script>
+<script src="js/sb.js?v=122"></script>
+<script src="js/reports.js?v=7"></script>
 <!--
-  Load order is critical — each file depends on globals from earlier files:
+  Load order is critical — each file depends on globals from earlier files.
+  loader.js (above) fetches the lazy/app and lazy/qte scripts in this order, the first
+  time a page needs them; everything else loads with the page:
     core.js            : global constants, QTE SFX, ping sim, LB hook, dmgcalc state
     data-class-moves.js: classMoves data (read by builder + move-renderer)
     data-race-moves.js : raceMoves data  (read by move-renderer)
     move-renderer.js   : move card HTML generators + renderMoves()
     builder.js         : full builder UI (stats, pickers, dmgcalc, soul/mastery trees, build I/O)
     qte.js             : all 17 QTE trainer IIFEs
+    dialogs.js         : focus, Escape and screen-reader roles for every pop-up; last, so all of them exist
     saved-builds.js    : saved builds (localStorage + account sync to player_builds)
+    lore-data.js       : Lost Lore's questions and rules; lore.js, its page, reads the data in
+                         builder.js, data-*-moves.js and encyclopedia.js, so it comes after them
 -->
 <script src="js/core.js?v=18"></script>
-<script src="js/data-class-moves.js?v=28"></script>
-<script src="js/data-race-moves.js?v=23"></script>
-<script src="js/move-renderer.js?v=14"></script>
-<script src="js/builder.js?v=127"></script>
-<script src="js/qte-guard.js?v=3"></script>
-<script src="js/qte-rules.js?v=3"></script>
-<script src="js/qte.js?v=28"></script>
-<script src="js/saved-builds.js?v=16"></script>
-<script src="js/trades.js?v=57"></script>
+<script type="lazy/app" src="js/data-class-moves.js?v=28"></script>
+<script type="lazy/app" src="js/data-race-moves.js?v=23"></script>
+<script type="lazy/app" src="js/move-renderer.js?v=16"></script>
+<script type="lazy/app" src="js/builder.js?v=130"></script>
+<script type="lazy/qte" src="js/qte-guard.js?v=3"></script>
+<script type="lazy/qte" src="js/qte-rules.js?v=3"></script>
+<script type="lazy/qte" src="js/qte.js?v=29"></script>
+<script type="lazy/app" src="js/saved-builds.js?v=18"></script>
+<script src="js/trades.js?v=60"></script>
 <!-- Trades and LF Party are disabled (2026-09-23)
 <script src="js/party.js?v=33"></script> -->
-<script src="js/builds.js?v=8"></script>
-<script src="js/encyclopedia.js?v=28"></script>
-<script src="js/bank.js?v=11"></script>
-<script src="js/overlay.js?v=4"></script>
+<script type="lazy/app" src="js/builds.js?v=9"></script>
+<script type="lazy/app" src="js/encyclopedia.js?v=31"></script>
+<script type="lazy/app" src="js/lore-data.js?v=1"></script>
+<script type="lazy/app" src="js/lore.js?v=1"></script>
+<script type="lazy/app" src="js/bank.js?v=13"></script>
+<script type="lazy/app" src="js/overlay.js?v=5"></script>
 <!-- Donations are disabled (2026-09-22)
 <script src="js/donation.js?v=6"></script> -->
 <!-- Matchmaking is disabled (2026-09-11)
 <script src="js/matchmaking.js?v=13"></script> -->
-<script src="js/build-ai.js?v=67"></script>
+<script type="lazy/app" src="js/build-ai.js?v=67"></script>
 <!-- Donations are disabled (2026-09-22)
 <script>
   // Load donation leaderboard on page ready — retry once if Supabase client isn't ready yet
@@ -1831,11 +1891,11 @@
         <input id="bank-pick-name" type="hidden" value="">
         <div class="trd-pick-display" id="bank-pick-display">&mdash; Select item &mdash;</div>
         <div class="trd-pick-panel" id="bank-pick-panel" style="display:none">
-          <input class="trd-pick-search" id="bank-pick-search" type="text" placeholder="Search items..." autocomplete="off">
+          <input aria-label="Search items" class="trd-pick-search" id="bank-pick-search" type="text" placeholder="Search items..." autocomplete="off">
           <div class="trd-pick-list" id="bank-pick-list"></div>
         </div>
       </div>
-      <input class="bank-qty-input" id="bank-add-qty" type="number" min="1" max="999999" value="1" title="Amount">
+      <input class="bank-qty-input" id="bank-add-qty" aria-label="Amount" type="number" min="1" max="999999" value="1" title="Amount">
       <label class="bank-shard-wrap" id="bank-shard-wrap"><input type="checkbox" id="bank-shard-chk">Sharded</label>
       <button class="bank-add-btn" onclick="window._bankAdd()">Add</button>
     </div>
@@ -1848,9 +1908,9 @@
       <label class="bank-shard-stat">Sha<input type="number" min="0" max="7" data-shard="Sha"></label>
       <label class="bank-shard-stat">Emp<input type="number" min="0" max="7" data-shard="Emp"></label>
     </div>
-    <input class="bank-note-input" id="bank-search" type="text"
+    <input aria-label="Search your items" class="bank-note-input" id="bank-search" type="text"
            placeholder="Search your items..." autocomplete="off">
-    <input class="bank-note-input" id="bank-note" type="text" maxlength="200"
+    <input aria-label="End of message text" class="bank-note-input" id="bank-note" type="text" maxlength="200"
            placeholder="End of message text &mdash; e.g. LF: Chaos Orb" autocomplete="off">
     <div id="bank-list"></div>
   </div>
@@ -2053,6 +2113,13 @@
 })();
 </script>
 <script>
+  const _HOME_TITLE = document.title;
+  const _PAGE_TITLES = {
+    builder: 'Builder', builds: 'Community Builds', qte: 'QTE Trainer', leaderboards: 'Leaderboards',
+    encyclopedia: 'Encyclopedia', banks: 'Player Banks', lore: 'Lost Lore',
+  };
+  let _navReady = false;   // the first page is up
+  let _navBack  = false;   // this switch came from Back, Forward or an edited address
   function switchPage(name) {
     if (!document.getElementById('page-' + name)) name = 'home';
     // Matchmaking is disabled (2026-09-11) - tear down an in-progress match when
@@ -2060,47 +2127,133 @@
     // const _leaving = document.querySelector('.site-page.active')?.id;
     // if (_leaving === 'page-matchmaking' && name !== 'matchmaking' && window._mmLeavePage) window._mmLeavePage();
     document.querySelectorAll('.site-page').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.site-nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.site-nav-btn').forEach(b => { b.classList.remove('active'); b.removeAttribute('aria-current'); });
     document.getElementById('page-' + name).classList.add('active');
     const navBtn = document.querySelector('.site-nav-btn[data-page="' + name + '"]');
-    if (navBtn) navBtn.classList.add('active');
-    history.replaceState(null, '', '#' + name);
-    if (name === 'leaderboards' && typeof window._loadAllLeaderboards === 'function') window._loadAllLeaderboards();
-    if (name === 'trades' && typeof window._trdLoad === 'function') window._trdLoad();
-    if (name === 'lf-party') {
-      if (typeof window._partyLoad === 'function') window._partyLoad();
-      if (typeof window._partyLoadMyProfile === 'function') window._partyLoadMyProfile();
+    if (navBtn) { navBtn.classList.add('active'); navBtn.setAttribute('aria-current', 'page'); }
+    // Each page visited is its own history entry, so Back and Forward move between
+    // pages. Loading the site, and Back itself, must not add one.
+    if (_navReady && !_navBack && location.hash !== '#' + name) history.pushState(null, '', '#' + name);
+    // A sign-in link's address holds its tokens until supabase-js has read them, which
+    // is after this first call. It clears them itself.
+    else if (location.hash !== '#' + name && !(!_navReady && _SIGN_IN_HASH.test(location.hash))) history.replaceState(null, '', '#' + name);
+    document.title = _PAGE_TITLES[name] ? _PAGE_TITLES[name] + ' | AL Builder' : _HOME_TITLE;
+    if (navBtn) {
+      const strip = navBtn.parentElement;
+      strip.scrollLeft = navBtn.offsetLeft - strip.offsetLeft - (strip.clientWidth - navBtn.offsetWidth) / 2;
     }
-    if (name === 'home') loadHomeStats();
-    if (name === 'builds' && typeof window._buildsLoad === 'function') window._buildsLoad();
-    if (name === 'banks' && typeof window._banksLoad === 'function') window._banksLoad();
-    // Matchmaking is disabled (2026-09-11)
-    // if (name === 'matchmaking' && typeof window._mmLoad === 'function') window._mmLoad();
-    // Auto-activate the Build tab if no builder tab is active yet
-    if (name === 'builder') {
-      const activeBuildTab = document.querySelector('.tabbar .tab.active[data-tab]');
-      if (!activeBuildTab) {
-        const buildTab = document.querySelector('.tab[data-tab="stats"]');
-        if (buildTab) buildTab.click();
-      }
-    }
+    showPage(name);
   }
-  document.querySelectorAll('.site-nav-btn').forEach(btn => {
+
+  // The scripts a page needs (js/loader.js), and what fills it once they are there.
+  const _PAGE_NEEDS = { builder: 'app', builds: 'app', encyclopedia: 'app', banks: 'app', lore: 'app', qte: 'qte' };
+  const _PAGE_FILL = {
+    home:         () => loadHomeStats(),
+    leaderboards: () => window._loadAllLeaderboards?.(),
+    builds:       () => window._buildsLoad(),
+    banks:        () => window._banksLoad(),
+    lore:         () => window._loreShow(),
+    qte:          () => { if (!_trainersUp) { _trainersUp = true; switchQteTab(document.querySelector('#qte-tabbar .tab.active').dataset.qte); } },
+    builder:      () => { if (!document.querySelector('.tabbar .tab.active[data-tab]')) document.querySelector('.tab[data-tab="stats"]')?.click(); },
+    trades:       () => window._trdLoad?.(),
+    'lf-party':   () => { window._partyLoad?.(); window._partyLoadMyProfile?.(); },
+    // Matchmaking is disabled (2026-09-11)
+    // matchmaking: () => window._mmLoad?.(),
+  };
+  let _trainersUp = false;
+  const _groupUp = {};
+  const _SIGN_IN_HASH = /[#&](access_token|error|error_code|error_description)=/;
+  async function showPage(name) {
+    const need = _PAGE_NEEDS[name], page = document.getElementById('page-' + name);
+    window._pageStatus(null);
+    if (need && !_groupUp[need]) {
+      // Until its scripts have run the page can be seen but not used.
+      page.inert = true;
+      const slow = setTimeout(() => { if (page.classList.contains('active')) window._pageStatus('loading'); }, 300);
+      try { await window._need(need); _groupUp[need] = true; }
+      catch (e) {
+        if (page.classList.contains('active')) window._pageStatus('failed', () => showPage(name));
+        return;
+      } finally { clearTimeout(slow); }
+      page.inert = false;
+      if (!page.classList.contains('active')) return;   // they have moved on
+      window._pageStatus(null);
+    }
+    _PAGE_FILL[name]?.();
+  }
+  // The strip under the menu: a page still loading, or one that could not.
+  window._pageStatus = function (what, retry) {
+    const el = document.getElementById('page-status');
+    el.hidden = !what;
+    el.textContent = what === 'loading' ? 'Loading…' : what ? 'This part of the site didn’t load. Check your connection.' : '';
+    if (what !== 'failed') return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Try again'; b.onclick = () => { window._pageStatus('loading'); retry(); };
+    el.appendChild(b);
+  };
+  // Once the page is up and idle, fetch the planning tools ahead: most visitors open
+  // one. Fetch only - they run when asked for. Not on a data-saving connection.
+  window.addEventListener('load', () => {
+    if (!navigator.connection?.saveData) window._warm('app');
+  });
+  // A pointer on a way in starts it before the click.
+  document.addEventListener('pointerover', e => {
+    const el = e.target.closest && e.target.closest('[data-page], [onclick^="switchPage"]');
+    const name = el && (el.dataset.page || (el.getAttribute('onclick').match(/'([\w-]+)'/) || [])[1]);
+    if (!_PAGE_NEEDS[name]) return;
+    // Not while a trainer is open: running the big scripts could drop a frame of it.
+    if (document.getElementById('page-qte').classList.contains('active')) window._warm(_PAGE_NEEDS[name]);
+    else window._need(_PAGE_NEEDS[name]).catch(() => {});
+  }, { passive: true });
+  // Banks and saved builds sync themselves once loaded, so someone signed in gets
+  // them on any page - but never in the middle of a trainer.
+  window.addEventListener('alb-auth-changed', () => {
+    if (!window._sbGetUserId?.()) return;
+    (window.requestIdleCallback || setTimeout)(() => {
+      if (!document.getElementById('page-qte').classList.contains('active')) window._need('app').catch(() => {});
+    });
+  });
+
+  document.querySelectorAll('.site-nav-btn[data-page]').forEach(btn => {
     btn.addEventListener('click', () => switchPage(btn.dataset.page));
   });
 
   // On load, navigate to the page in the URL hash
   // If a shared build link (?id=...) is in the URL, always go straight to Builder
-  const _initPage = location.hash.replace('#', '') || 'home';
+  const _initPage = window._startHash || 'home';
   // 'matchmaking' removed - Matchmaking is disabled (2026-09-11); a #matchmaking link lands on Home.
   // 'trades' removed - Trades and LF Party are disabled (2026-09-23); a #trades link lands on Home.
-  const _validPages = ['home', 'builder', 'builds', 'qte', 'leaderboards', 'encyclopedia', 'banks'];
+  const _validPages = ['home', 'builder', 'builds', 'qte', 'leaderboards', 'encyclopedia', 'banks', 'lore'];
   const _hasSharedBuild = new URLSearchParams(location.search).has('id');
 
   // ── Home page live stats ──────────────────────────────────
   let _homeStatsFetched = false;
 
-  switchPage(_hasSharedBuild ? 'builder' : (_validPages.includes(_initPage) ? _initPage : 'home'));
+  // An old share link is "#name/blob" or "#blob"; sign-in links ("#access_token=...") are sb.js's.
+  const _oldShareLink = !_validPages.includes(_initPage) && /^[^=&]*\/|^[\w+-]{24,}=*$/.test(_initPage);
+  switchPage(_hasSharedBuild || _oldShareLink ? 'builder' : (_validPages.includes(_initPage) ? _initPage : 'home'));
+  _navReady = true;
+  // Any other hash (a password-reset link, an old share link) belongs to other code.
+  window.addEventListener('popstate', () => {
+    const name = location.hash.slice(1) || 'home';
+    const now  = document.querySelector('.site-page.active');
+    if (!_validPages.includes(name) || (now && now.id === 'page-' + name)) return;
+    _navBack = true;
+    try { switchPage(name); } finally { _navBack = false; }
+  });
+
+  // Tab strips that scroll sideways fade at the edge that has more, so the
+  // hidden tabs are not a secret.
+  document.querySelectorAll('.site-nav-tabs, #page-builder .tabbar-tabs').forEach(strip => {
+    const mark = () => {
+      const max = strip.scrollWidth - strip.clientWidth;
+      strip.classList.toggle('more-left', max > 2 && strip.scrollLeft > 2);
+      strip.classList.toggle('more-right', max > 2 && strip.scrollLeft < max - 2);
+    };
+    strip.addEventListener('scroll', mark, { passive: true });
+    new ResizeObserver(mark).observe(strip);
+    mark();
+  });
   async function loadHomeStats() {
     if (_homeStatsFetched) return;
     const sb = window._sbClient;
@@ -2251,7 +2404,7 @@
   // Deliberately a BANNER and not an automatic reload. A tab may be sitting on
   // an unsaved build, and reloading it out from under someone would destroy
   // their work. Offer the reload; let them pick the moment.
-  const SITE_VERSION    = '2026-12-14.1';
+  const SITE_VERSION    = '2026-12-22.5';
   const VERSION_POLL_MS = 600000;   // 10 minutes
 
   (function watchSiteVersion() {
@@ -2312,6 +2465,26 @@
     });
   })();
 
+  // One line per trainer on what to do, shown before Start.
+  const _QTE_HOW = {
+    fist: 'Press the arrows in the order shown, before the time runs out.',
+    dagger: 'Press Space when the arrow enters the gap, one ring at a time.',
+    'dagger-new': 'Press Space each time a spinning bar passes the marker at the top.',
+    sword: 'Press Space when a bar is inside the zone.',
+    'sword-new': 'Four markers cross the track. Press Space to stop each one inside the zone.',
+    dodge: 'Press Space when the white bar reaches the yellow target.',
+    spear: 'Click each circle when the ring around it closes in. Too early ends the run.',
+    'spear-new': 'Click the circles in order. For a slider, hold and follow it to the end.',
+    axe: 'Tap Space to fill the bar. It must be inside the zone when the time runs out.',
+    'axe-new': 'Tap Space to fill the bar. It must be inside the zone when the time runs out.',
+    hammer: 'Hold Space to fill the bar and let go inside the zone.',
+    'hammer-new': 'Hold and release Space to keep the bar inside the zone until the line under it is full.',
+    staff: 'Drag each rune onto the matching slot before the time runs out.',
+    thorian: 'Turn the bar with W, A and D to block the hearts before they reach the middle.',
+    'thorian-new': 'Drag the gold diamonds onto the purple orbs, never onto a red one.',
+    'yarthul-new': 'Slide the flame with A and D. One meteor ends the run.',
+    duraelis: 'W, A, S and D move every soul at once. Put each one in a light.',
+  };
   function switchQteTab(name) {
     if (typeof window._onFistQteHide === 'function') window._onFistQteHide();
     document.querySelectorAll('#qte-tabbar .tab').forEach(b => b.classList.remove('active'));
@@ -2319,39 +2492,16 @@
     document.querySelectorAll('.qte-panel').forEach(p => { p.style.display = 'none'; p.style.flex = ''; p.style.flexDirection = ''; });
     const panel = document.getElementById('qte-panel-' + name);
     if (panel) { panel.style.display = 'flex'; panel.style.flex = '1'; panel.style.flexDirection = 'column'; }
-    if (name === 'fist'  && typeof window._onFistQteShow  === 'function') window._onFistQteShow();
-    if (name === 'spear' && typeof window._onSpearQteShow === 'function') window._onSpearQteShow();
-    if (name !== 'spear' && typeof window._onSpearQteHide === 'function') window._onSpearQteHide();
-    if (name === 'sword'  && typeof window._onSwordQteShow  === 'function') window._onSwordQteShow();
-    if (name !== 'sword'  && typeof window._onSwordQteHide  === 'function') window._onSwordQteHide();
-    if (name === 'dagger' && typeof window._onDaggerQteShow === 'function') window._onDaggerQteShow();
-    if (name !== 'dagger' && typeof window._onDaggerQteHide === 'function') window._onDaggerQteHide();
-    if (name === 'dodge'  && typeof window._onDodgeQteShow  === 'function') window._onDodgeQteShow();
-    if (name !== 'dodge'  && typeof window._onDodgeQteHide  === 'function') window._onDodgeQteHide();
-    if (name === 'hammer' && typeof window._onHammerQteShow === 'function') window._onHammerQteShow();
-    if (name !== 'hammer' && typeof window._onHammerQteHide === 'function') window._onHammerQteHide();
-    if (name === 'axe'    && typeof window._onAxeQteShow    === 'function') window._onAxeQteShow();
-    if (name !== 'axe'    && typeof window._onAxeQteHide    === 'function') window._onAxeQteHide();
-    if (name === 'staff'  && typeof window._onStaffQteShow   === 'function') window._onStaffQteShow();
-    if (name !== 'staff'  && typeof window._onStaffQteHide   === 'function') window._onStaffQteHide();
-    if (name === 'thorian' && typeof window._onThorianQteShow === 'function') window._onThorianQteShow();
-    if (name !== 'thorian' && typeof window._onThorianQteHide === 'function') window._onThorianQteHide();
-    if (name === 'thorian-new' && typeof window._onThorianNewQteShow === 'function') window._onThorianNewQteShow();
-    if (name !== 'thorian-new' && typeof window._onThorianNewQteHide === 'function') window._onThorianNewQteHide();
-    if (name === 'dagger-new' && typeof window._onDaggerNewQteShow === 'function') window._onDaggerNewQteShow();
-    if (name !== 'dagger-new' && typeof window._onDaggerNewQteHide === 'function') window._onDaggerNewQteHide();
-    if (name === 'yarthul-new' && typeof window._onYarthulNewQteShow === 'function') window._onYarthulNewQteShow();
-    if (name !== 'yarthul-new' && typeof window._onYarthulNewQteHide === 'function') window._onYarthulNewQteHide();
-    if (name === 'sword-new' && typeof window._onSwordNewQteShow === 'function') window._onSwordNewQteShow();
-    if (name !== 'sword-new' && typeof window._onSwordNewQteHide === 'function') window._onSwordNewQteHide();
-    if (name === 'spear-new' && typeof window._onSpearNewQteShow === 'function') window._onSpearNewQteShow();
-    if (name !== 'spear-new' && typeof window._onSpearNewQteHide === 'function') window._onSpearNewQteHide();
-    if (name === 'axe-new' && typeof window._onAxeNewQteShow === 'function') window._onAxeNewQteShow();
-    if (name !== 'axe-new' && typeof window._onAxeNewQteHide === 'function') window._onAxeNewQteHide();
-    if (name === 'hammer-new' && typeof window._onHammerNewQteShow === 'function') window._onHammerNewQteShow();
-    if (name !== 'hammer-new' && typeof window._onHammerNewQteHide === 'function') window._onHammerNewQteHide();
-    if (name === 'duraelis' && typeof window._onDuraelisQteShow === 'function') window._onDuraelisQteShow();
-    if (name !== 'duraelis' && typeof window._onDuraelisQteHide === 'function') window._onDuraelisQteHide();
+    const tab = document.querySelector(`#qte-tabbar .tab[data-qte="${name}"]`);
+    document.getElementById('qte-page-name').textContent = tab.textContent + (tab.closest('#qte-group-new') ? ' (New)' : '');
+    // A phone has no Space or WASD: the trainers show a button or arrows there.
+    document.getElementById('qte-page-how').textContent = !IS_MOBILE ? _QTE_HOW[name] : _QTE_HOW[name]
+      .replace('Press Space', 'Tap').replace('Tap Space', 'Tap quickly').replace('release Space', 'release the button').replace('Hold Space', 'Hold the button')
+      .replace('W, A, S and D move', 'The arrows move').replace(/with W?,? ?A and D/, 'with the arrows').replace('Click', 'Tap');
+    // Each trainer in js/qte.js has a pair: 'sword-new' -> _onSwordNewQteShow / ...Hide.
+    const hook = (id, what) => window['_on' + id.replace(/(^|-)(\w)/g, (m, d, c) => c.toUpperCase()) + 'Qte' + what]?.();
+    document.querySelectorAll('#qte-tabbar .tab').forEach(b => { if (b.dataset.qte !== name) hook(b.dataset.qte, 'Hide'); });
+    hook(name, 'Show');
   }
   document.querySelectorAll('#qte-tabbar .tab').forEach(btn => {
     btn.addEventListener('click', () => switchQteTab(btn.dataset.qte));
@@ -2415,5 +2565,7 @@
     _pingDisplay.style.color = '#888';
   });
 </script>
+<!-- Last: it looks for every pop-up in the markup above -->
+<script src="js/dialogs.js?v=2"></script>
 </body>
 </html>

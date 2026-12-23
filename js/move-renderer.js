@@ -12,7 +12,7 @@ function activeCardHtml(m, opts) {
     ? ` onclick="scrollToCol('${slug}')" style="cursor:pointer"`
     : ` onclick="scrollToMove('${slug}')" style="cursor:pointer"`;
   return `
-    <div class="move-learn-header">${m.slot} <span class="move-learn-level">(Lv${m.level})</span></div>
+    <div class="move-learn-header">${m.slot} ${m.level == null ? "" : `<span class="move-learn-level">(Lv${m.level})</span>`}</div>
     <div class="move-card active-move"${idAttr}${clickAttr}>
       <div class="move-header"><span class="move-badge active-badge">Active</span></div>
       <div class="move-name">${m.name}</div>
@@ -57,7 +57,7 @@ function passiveCardHtml(m, opts) {
     ? ` onclick="scrollToCol('${slug}')" style="cursor:pointer"`
     : ` onclick="scrollToMove('${slug}')" style="cursor:pointer"`;
   return `
-    <div class="move-learn-header">${m.slot} <span class="move-learn-level">(Lv${m.level})</span></div>
+    <div class="move-learn-header">${m.slot} ${m.level == null ? "" : `<span class="move-learn-level">(Lv${m.level})</span>`}</div>
     <div class="move-card passive"${idAttr}${clickAttr}>
       <div class="move-header"><span class="move-badge passive-badge">Passive</span></div>
       <div class="move-name">${m.name}</div>
@@ -211,7 +211,7 @@ function renderMoves() {
   let html = "";
 
   // --- Side-by-side columns — only render a column if that slot is selected ---
-  html += `<div class="moves-columns">`;
+  html += `<div class="moves-columns" tabindex="0" role="region" aria-label="Moves">`;
 
   if (raceName) {
     html += `<div class="moves-col" data-info="race">`;
@@ -341,7 +341,7 @@ function renderMoves() {
     });
     html += `<div class="moves-combined-row">`;
     html += `<h2 class="moves-combined-title">Summons</h2>`;
-    html += `<div class="moves-columns">`;
+    html += `<div class="moves-columns" tabindex="0" role="region" aria-label="Moves">`;
     Object.entries(summonGroups).forEach(([summonName, moves]) => {
       html += `<div class="moves-col">`;
       html += `<h2 class="moves-race-title">${summonName}</h2>`;
@@ -367,7 +367,7 @@ function renderMoves() {
     ];
     html += `<div class="moves-combined-row">`;
     html += `<h2 class="moves-combined-title">Sheea Summons</h2>`;
-    html += `<div class="moves-columns">`;
+    html += `<div class="moves-columns" tabindex="0" role="region" aria-label="Moves">`;
     sheeas.forEach(({ label, key }) => {
       const data = classMoves[key];
       if (!data) return;

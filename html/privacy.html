@@ -43,7 +43,7 @@
     .pp-nav-back {
       margin-left: auto;
       font-size: 13px;
-      color: #666;
+      color: #868686;
       text-decoration: none;
       padding: 6px 14px;
       border: 1px solid #2a2a2a;
@@ -74,7 +74,7 @@
     #pp-policy-content [data-custom-class='subtitle'],
     #pp-policy-content [data-custom-class='subtitle'] * {
       font-family: 'Inter', sans-serif !important;
-      color: #666 !important;
+      color: #868686 !important;
       font-size: 14px !important;
     }
     #pp-policy-content [data-custom-class='heading_1'],
@@ -97,7 +97,7 @@
     }
     #pp-policy-content [data-custom-class='link'],
     #pp-policy-content [data-custom-class='link'] * {
-      color: #7777cc !important;
+      color: #8181d0 !important;
       font-size: 14px !important;
       font-family: 'Inter', sans-serif !important;
       word-break: break-word !important;
@@ -113,7 +113,7 @@
     #pp-policy-content span[style*="color: rgb(0, 58, 250)"] {
       color: inherit !important;
     }
-    #pp-policy-content a[data-custom-class='link'] { color: #7777cc !important; }
+    #pp-policy-content a[data-custom-class='link'] { color: #8181d0 !important; }
     #pp-policy-content a[data-custom-class='link']:hover { color: #aaaaee !important; }
 
     /* Override inline border: 1px solid black on tables */
@@ -138,6 +138,11 @@
 
     /* Termly footer branding */
     #pp-policy-content > br + div { margin-top: 32px; padding-top: 16px; border-top: 1px solid #1e1e1e; }
+      /* what the generator left darker than the page can carry */
+    #pp-policy-content [data-custom-class='body'] :is(span, strong, a, div, bdt) { color: inherit; }
+    #pp-policy-content span[data-custom-class='body_text'][style], #pp-policy-content [data-custom-class='subtitle'] .question { color: #9a9a9a !important; }
+    #pp-policy-content a, #pp-policy-content a * { color: #9a9ae6 !important; }
+    #pp-policy-content a[href^='#'] { display: inline-block; padding: 2px 0; }
   </style>
 </head>
 <body>
@@ -147,12 +152,12 @@
 <!--email_off-->
 
 <nav class="pp-nav">
-  <img class="pp-nav-logo" src="../images/Logo.png" alt="AL Builder">
+  <img class="pp-nav-logo" src="../images/logo-144.webp" alt="AL Builder">
   <a href="../" class="pp-nav-title">AL Builder</a>
   <a href="../" class="pp-nav-back">← Back to site</a>
 </nav>
 
-<div class="pp-content">
+<main class="pp-content">
   <div id="pp-policy-content">
 
 <style>
@@ -199,7 +204,7 @@ word-break: break-word !important;
       <br><div style="margin-top:32px;padding-top:16px;border-top:1px solid #1e1e1e"><span data-custom-class="body_text">This Privacy Policy was created using Termly's </span><a href="https://termly.io/products/privacy-policy-generator/" target="_blank" rel="noopener external" data-custom-class="link">Privacy Policy Generator</a></div>
 
   </div><!-- end #pp-policy-content -->
-</div>
+</main>
 
 <!--/email_off-->
 </body>

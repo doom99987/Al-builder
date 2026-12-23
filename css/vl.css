@@ -26,11 +26,11 @@
   transition: border-color 0.15s;
 }
 .vl-search:focus { border-color: #444; }
-.vl-search::placeholder { color: #444; }
+.vl-search::placeholder { color: #828282; }
 
 .vl-note {
   font-size: 11px;
-  color: #444;
+  color: #828282;
   margin: 0 0 20px;
   letter-spacing: 0.2px;
 }
@@ -61,7 +61,7 @@
   padding: 5px 10px;
   font-size: 10px;
   font-weight: 700;
-  color: #444;
+  color: #828282;
   background: #080808;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -97,15 +97,15 @@
 /* One class per item category — background/foreground chosen for readability */
 .vl-cat-Gear            { background: #152030; color: #4488bb; }
 .vl-cat-Weapon          { background: #251508; color: #cc7744; }
-.vl-cat-Artifact        { background: #1a0d2a; color: #9966cc; }
+.vl-cat-Artifact        { background: #1a0d2a; color: #a274d1; }
 .vl-cat-LesserArtifact  { background: #08200f; color: #44aa66; }
 .vl-cat-WeaponModifier  { background: #201e05; color: #bbaa33; }
 .vl-cat-Ingredient      { background: #181800; color: #888855; }
-.vl-cat-Ore             { background: #181818; color: #777777; }
+.vl-cat-Ore             { background: #181818; color: #878787; }
 
 .vl-val { font-weight: 700; }
 .vl-no-results {
-  color: #333;
+  color: #828282;
   font-size: 14px;
   padding: 24px;
   text-align: center;

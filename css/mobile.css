@@ -372,7 +372,7 @@
   .moves-col { flex: 1 0 82%; scroll-snap-align: start; }
 
   /* Dmg calc horizontal scroll */
-  #dmg-calc { overflow-x: auto; }
+  #dmg-calc { overflow-x: auto; width: 100%; box-sizing: border-box; }
 
   /* Soul tree — two paths side by side, but let them shrink to fit */
   .soul-tree-columns { gap: 10px; padding: 12px 8px; }
@@ -733,4 +733,20 @@
 @media (min-width: 420px) {
   .duraelis-dpad-btn { width: 72px; height: 72px; }
   .duraelis-dpad-btn svg { width: 38px; height: 38px; }
+}
+
+/* ============================================================
+   TOUCH TARGETS — at least 24px each way (WCAG 2.2, 2.5.8)
+   ============================================================ */
+@media (max-width: 768px) {
+  #page-builder .info-jump { min-width: 24px; min-height: 24px; }
+  #page-builder .stat-btn { width: 28px; height: 28px; }
+  #page-builder .stat-val, #page-builder .stat-details-btn { min-height: 26px; }
+  .soul-btn { width: 28px; height: 28px; font-size: 16px; }
+  .lb-open-btn { padding: 6px 10px; }
+  .dc-rage-slider { min-height: 24px; }
+  #auth-bar .auth-btn { min-height: 28px; }
+  #page-qte button { min-height: 28px; }
+  /* iOS zooms the page in when a field under 16px is tapped */
+  .sb-input { font-size: 16px; }
 }

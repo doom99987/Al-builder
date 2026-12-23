@@ -5,63 +5,6 @@
  */
 
 /* ============================================================
-   FONTS
-   ============================================================ */
-
-/* .app is now inside #page-builder, not a direct body child — override 100vh */
-.app { height: 100%; }
-
-body {
-  font-family: 'Inter', Arial, sans-serif;
-}
-
-.tabbar .tab,
-h2, h3,
-.stat-name,
-.race-label,
-.gear-label,
-.shard-label,
-.gear-sub-header,
-.move-name,
-.move-badge,
-.enchant-name,
-.enchant-level,
-.mastery-tracker-box,
-.mastery-reset-btn,
-.mastery-branch-label,
-.mastery-passive-name,
-.soul-path-title,
-.soul-node-name,
-.moves-section-title,
-.moves-combined-title,
-.moves-entity-label,
-.percent-label,
-.wpick-group,
-.box {
-  font-family: 'Rajdhani', Arial, sans-serif;
-}
-
-.tab {
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.stat-name {
-  font-weight: 700;
-  letter-spacing: 0.12em;
-}
-
-.move-name {
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-h2 {
-  letter-spacing: 0.06em;
-}
-
-/* ============================================================
    2. MASTERY TREE — fit to screen (no scroll)
    ============================================================ */
 
@@ -275,7 +218,7 @@ h2 {
   border-radius: 4px;
   color: #66cc66;
   cursor: pointer;
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -309,13 +252,10 @@ h2 {
   color: #a89060;
   font-size: 13px;
   cursor: pointer;
-  padding: 2px 4px;
+  padding: 6px 8px;
   line-height: 1;
-  opacity: 0.7;
 }
 .builder-disclaimer-close:hover { opacity: 1; }
-
-.app { position: relative; }
 
 .disclaimer-confirm-overlay {
   position: absolute;
@@ -378,7 +318,8 @@ h2 {
 
 .tabbar-tabs {
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;      /* gives way (and scrolls) before Reset and Share are pushed off */
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -405,7 +346,7 @@ h2 {
   outline: none;
 }
 
-.build-name-input::placeholder { color: #555; }
+.build-name-input::placeholder { color: #848484; }
 .build-name-input:focus { border-color: #555; color: #eee; }
 
 .reset-build-btn {
@@ -413,8 +354,8 @@ h2 {
   background: #1f1f1f;
   border: 1px solid #3a2a2a;
   border-radius: 4px;
-  color: #aa6666;
-  font-family: 'Rajdhani', Arial, sans-serif;
+  color: #b47878;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.5px;
@@ -565,7 +506,7 @@ h2 {
 
 .stat-bonus-n {
   font-size: 11px;
-  color: #666;
+  color: #868686;
   white-space: nowrap;
 }
 
@@ -576,10 +517,10 @@ h2 {
   height: 22px;
   background: #111;
   border: 1px solid #2a2a2a;
-  color: #666;
+  color: #868686;
   cursor: pointer;
   border-radius: 3px;
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-weight: 600;
   letter-spacing: 0.2px;
   white-space: nowrap;
@@ -600,7 +541,7 @@ h2 {
   border-top: none;
   border-radius: 0 0 5px 5px;
   padding: 8px 12px;
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
 }
 
 .stat-detail-row {
@@ -614,9 +555,9 @@ h2 {
 }
 .stat-detail-row:last-child { border-bottom: none; }
 
-.stat-detail-label { color: #555; }
+.stat-detail-label { color: #848484; }
 .stat-detail-val   { color: #bbb; font-weight: 700; }
-.stat-detail-empty { font-size: 12px; color: #333; }
+.stat-detail-empty { font-size: 12px; color: #828282; }
 
 .stat-detail-total {
   border-top: 1px solid #202020;
@@ -730,7 +671,7 @@ h2 {
 
 .dc-calc-unavail {
   font-size: 12px;
-  color: #666;
+  color: #868686;
   font-style: italic;
 }
 
@@ -773,7 +714,7 @@ h2 {
 }
 .dc-expected-note {
   font-size: 11px;
-  color: #667755;
+  color: #798e65;
 }
 
 .dc-overcrit-line {
@@ -785,9 +726,9 @@ h2 {
 .dc-overcrit-orange { color: #ffb347; }
 .dc-overcrit-orange b { color: #ff8c00; }
 .dc-overcrit-red { color: #ff6b6b; }
-.dc-overcrit-red b { color: #e50000; }
+.dc-overcrit-red b { color: #ff3434; }
 .dc-overcrit-purple { color: #c77dff; }
-.dc-overcrit-purple b { color: #9b45e8; }
+.dc-overcrit-purple b { color: #ad66ec; }
 
 .dc-beak-line {
   display: inline-block;
@@ -1278,7 +1219,7 @@ h2 {
 
 .dc-rage-slider-hint {
   font-size: 10px;
-  color: #666;
+  color: #868686;
 }
 
 
@@ -1349,7 +1290,7 @@ h2 {
 
 .summary-textarea:empty::before {
   content: attr(data-placeholder);
-  color: #555;
+  color: #848484;
   pointer-events: none;
 }
 
@@ -1402,9 +1343,6 @@ h2 {
 /* ============================================================
    BUILD TAB REDESIGN — arcane panels, brass accents
    ============================================================ */
-
-/* Brand accent: violet underline on active tabs everywhere */
-.tab.active { border-bottom-color: #8b74e0; }
 
 /* The three columns become distinct panels */
 #stats .stats-columns {
@@ -1570,7 +1508,7 @@ h2 {
 #stats .percent-val { font-size: 13px; margin-bottom: 2px; }
 #stats .percent-label {
   font-size: 10px;
-  color: #6a6582;
+  color: #87829e;
   letter-spacing: 1.2px;
   text-transform: uppercase;
 }
@@ -1605,7 +1543,7 @@ h2 {
   border-radius: 0 0 8px 8px;
 }
 .stat-detail-row { border-bottom-color: #15151c; }
-.stat-detail-label { color: #55505e; }
+.stat-detail-label { color: #878193; }
 .stat-detail-total .stat-detail-label { color: #8d8468; }
 .stat-detail-total-val { color: #e9c560; }
 .stat-details-btn {
@@ -1619,7 +1557,7 @@ h2 {
   border-color: #7c66c8;
   color: #c4b5fd;
 }
-.class-cost-note { color: #4a4a55; }
+.class-cost-note { color: #828292; }
 
 /* Tabbar controls join the system */
 .build-name-input {
@@ -1642,7 +1580,7 @@ h2 {
   background: #1a1a1a;
   border: 1px solid #333;
   border-radius: 6px;
-  font-family: 'Rajdhani', Arial, sans-serif;
+  font-family: 'Rajdhani', 'Rajdhani Fallback', Arial, sans-serif;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -1658,7 +1596,7 @@ h2 {
   margin-left: auto;
   font-size: 11px;
   font-weight: 600;
-  color: #666;
+  color: #9a9a9a;
 }
 .dc-tg-arrow {
   display: inline-block;
@@ -1677,7 +1615,7 @@ h2 {
   border-bottom: 1px solid #191920;
 }
 #page-builder .tab {
-  color: #686878;
+  color: #848495;
   transition: background 0.15s, color 0.15s;
 }
 #page-builder .tab:hover {
@@ -1709,7 +1647,7 @@ h2 {
   background: #0e0e12;
   border-color: #3a2222;
   border-radius: 5px;
-  color: #a06060;
+  color: #ae7878;
   letter-spacing: 0.8px;
   text-transform: uppercase;
   font-size: 12px;
@@ -1745,7 +1683,7 @@ h2 {
   font-size: 10px;
   letter-spacing: .04em;
   text-transform: uppercase;
-  color: #7a6f5c;
+  color: #92856f;
   padding: 1px 0;
 }
 
@@ -1801,7 +1739,7 @@ h2 {
 }
 .gear-spec .gt-left {
   font-size: 11px;
-  color: #7a7a7a;
+  color: #878787;
   margin-left: 2px;
   letter-spacing: 0.3px;
 }
@@ -1854,7 +1792,7 @@ h2 {
 }
 .gear-spec .gt-alloc-n {
   font-size: 11px;
-  color: #6a6a78;
+  color: #848493;
   min-width: 10px;
   text-align: center;
 }
@@ -1911,7 +1849,7 @@ h2 {
 }
 .gear-spec .gt-trait-lock {
   font-size: 10px;
-  color: #6a6a78;
+  color: #848493;
   letter-spacing: 0.6px;
   text-transform: uppercase;
   padding: 2px 6px;
@@ -1956,7 +1894,7 @@ h2 {
   border: 0;
   padding: 0 0 0 4px;
   margin: 0;
-  color: #7c66c8;
+  color: #8e7bd0;
   font-size: 12px;
   line-height: 1;
   cursor: pointer;
@@ -2032,16 +1970,16 @@ h2 {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  color: #4a4a52;
+  color: #82828e;
 }
 #page-builder .stat-ms-n {
   display: inline-block;
   min-width: 24px;
   text-align: right;
-  color: #6a6a78;
+  color: #848493;
   font-weight: 700;
 }
-#page-builder .stat-ms-row .stat-detail-val { color: #5a5a66; font-weight: 400; }
+#page-builder .stat-ms-row .stat-detail-val { color: #848492; font-weight: 400; }
 /* Reached — the whole row lifts so it reads at a glance. */
 #page-builder .stat-ms-hit .stat-detail-label { color: #9a8ad0; }
 #page-builder .stat-ms-hit .stat-ms-n        { color: #c9b8f0; }
@@ -2051,7 +1989,7 @@ h2 {
   margin-top: 5px;
   font-size: 11px;
   line-height: 1.4;
-  color: #4a4a52;
+  color: #82828e;
 }
 
 /* Brief highlight on the section an ⓘ jump lands on — the Info tab can be
@@ -2068,4 +2006,34 @@ h2 {
 #page-builder .gear-sub-header .info-jump { font-size: 11px; vertical-align: middle; }
 @media (prefers-reduced-motion: reduce) {
   #page-builder .info-jump-flash { animation: none; }
+}
+
+.tabbar-tabs .tab { flex-shrink: 0; white-space: nowrap; }
+
+.content:focus-visible, .moves-columns:focus-visible { outline-offset: -2px !important; }
+
+.gear-sub-header {
+  border-top: none;
+}
+
+/* Builder page watermark logo — fixed bottom-right */
+.builder-logo-watermark {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  height: 52px;
+  width: auto;
+  object-fit: contain;
+  opacity: 0.18;
+  pointer-events: none;
+  z-index: 10;
+}
+
+@keyframes move-card-ping {
+  0%   { box-shadow: 0 0 0 0 rgba(120, 180, 255, 0.8), 0 0 0 0 rgba(120, 180, 255, 0.4); border-color: #78b4ff; }
+  50%  { box-shadow: 0 0 0 6px rgba(120, 180, 255, 0.3), 0 0 12px 4px rgba(120, 180, 255, 0.2); border-color: #aad4ff; }
+  100% { box-shadow: none; border-color: inherit; }
+}
+.move-card-ping {
+  animation: move-card-ping 1.4s ease-out forwards;
 }
