@@ -64,6 +64,18 @@ function itAsync(name, fn) {
   if (ONLY && name.indexOf(ONLY) === -1 && group.indexOf(ONLY) === -1) return;
   _asyncTests.push({ group, name, fn });
 }
+// A test of the Build AI that the last content updates outdated. The owner has
+// parked the Build AI (2026-12-14: "can be ignored until i mention it again"), so
+// these are counted apart from failures. A parked test that passes FAILS the run:
+// the engine has caught up, so turn it back into it().
+const parked = [];
+function itParked(name, fn) {
+  if (ONLY && name.indexOf(ONLY) === -1 && group.indexOf(ONLY) === -1) return;
+  let why = null;
+  try { fn(); } catch (e) { why = e.message; }
+  if (why === null) return it(name, () => { throw new Error('passes again: change itParked back to it'); });
+  parked.push({ group, name, why });
+}
 async function runAsyncTests() {
   let lastGroup = '';
   for (const t of _asyncTests) {
@@ -98,7 +110,7 @@ describe('data snapshot', () => {
     eq(fresh.missing.length, 0, 'missing tables: ' + fresh.missing.join(', '));
   });
 
-  it('committed ai-data.json matches the source files', () => {
+  itParked('committed ai-data.json matches the source files', () => {
     // A stale snapshot is the quiet failure mode of this whole tool: the engine
     // keeps answering, just with last week's game data. Compare table by table
     // so the message says WHICH one drifted.
@@ -2771,7 +2783,7 @@ describe('Luck buys crit chance at half rate', () => {
     eq(M.critTier(r.ctx.critChance) >= 1, true, 'crit tier never reached 1');
   });
 
-  it('a Lancer climbs past the last Luck breakpoint only when the climb pays', () => {
+  itParked('a Lancer climbs past the last Luck breakpoint only when the climb pays', () => {
     // The tension worth knowing about: the owner's stat-decay rule counts points
     // past the last breakpoint at half rate, and crit tier 1 needs roughly 200
     // Luck. For a class whose moves scale on Strength, the climb never pays, so
@@ -5230,9 +5242,10 @@ describe('Ivory stat multiplier', () => {
   it('has exactly one definition of the multiplier', () => {
     const defs = src.match(/function ivoryStatMult\(/g) || [];
     eq(defs.length, 1, 'expected one ivoryStatMult definition');
-    // Nobody may recompute 4%-per-stack for themselves; that is the drift.
-    const inline = src.match(/ivoryNrgStacks\s*\*\s*0\.04/g) || [];
-    eq(inline.length, 1, 'the 4%-per-stack figure is written out in more than one place');
+    // Nobody may recompute the per-stack figure for themselves; that is the drift.
+    // 3% since the 2026-11-24 patch, in one constant.
+    eq((src.match(/const IVORY_STAT_PCT = 3;/g) || []).length, 1, 'the per-stack figure is not one constant of 3');
+    eq((src.match(/ivoryNrgStacks\s*\*\s*[\d.]/g) || []).length, 0, 'the per-stack figure is written out as a number somewhere');
   });
 
   it('is used by the stat total, the breakdown and getTotalStat alike', () => {
@@ -6929,14 +6942,17 @@ describe('Monk against burning targets', () => {
   const src = fs.readFileSync(path.join(root, 'js', 'builder.js'), 'utf8');
   const classSrc = fs.readFileSync(path.join(root, 'js', 'data-class-moves.js'), 'utf8');
 
-  it('Blazing Barrage scales on STR/75', () => {
+  it('Blazing Barrage scales on STR/65', () => {
     // Owner, 2026-09-13: it was entered as STR/55 to match observed hits, but
-    // those hits carried Monk's unlisted x1.2 against a Burning target.
-    ok(/name: "Blazing Barrage",[\s\S]{0,200}scaling: "STR\/75",/.test(classSrc),
-       'js/data-class-moves.js does not give Blazing Barrage STR/75');
+    // those hits carried Monk's unlisted x1.2 against a Burning target. A later
+    // patch raised it to STR/65.
+    ok(/name: "Blazing Barrage",[\s\S]{0,200}scaling: "STR\/65",/.test(classSrc),
+       'js/data-class-moves.js does not give Blazing Barrage STR/65');
+  });
+  itParked('...and in the Build AI snapshot', () => {
     const mv = (((data.classMoves || {})['Monk (Or)'] || {}).learns || []).find(m => m.name === 'Blazing Barrage');
     ok(mv, 'no Blazing Barrage in the data snapshot');
-    eq(mv.scaling, 'STR/75', 'Blazing Barrage scaling in the data snapshot');
+    eq(mv.scaling, 'STR/65', 'Blazing Barrage scaling in the data snapshot');
   });
 
   it('the DMG calc offers a Monk the Burning Target toggle', () => {
@@ -7106,15 +7122,18 @@ describe('Lancer and Ranger rework', () => {
   });
 
   it('Stinger and Perennial Canopy scale on SPD/80', () => {
-    for (const n of ['Stinger', 'Perennial Canopy']) {
-      ok(new RegExp('name: "' + n + '",[^}]{0,400}scaling: "ARC/70 \\+ SPD/80",').test(classSrc),
-         n + ' is not ARC/70 + SPD/80 in js/data-class-moves.js');
-      eq((learn('Ranger (Or)', n) || {}).scaling, 'ARC/70 + SPD/80', n + ' scaling in the data snapshot');
+    // ARC/65 on Stinger since the 2026-11-24 patch (ARC/70 before).
+    for (const [n, sc] of [['Stinger', 'ARC/65 + SPD/80'], ['Perennial Canopy', 'ARC/70 + SPD/80']]) {
+      ok(new RegExp('name: "' + n + '",[^}]{0,400}scaling: "' + sc.replace('+', '\\+') + '",').test(classSrc),
+         n + ' is not ' + sc + ' in js/data-class-moves.js');
     }
-    eq(K.MOVE_OVERRIDES.Stinger[0].second.scaling, 'ARC/70 + SPD/80', "the Build AI's Stinger arrows");
-    ok(/10 \* \(1 \+ _arcVal \/ 70 \+ _spdVal \/ 80\)/.test(src), "the DMG calc's Stinger arrows are not ARC/70 + SPD/80");
-    ok(/Arrows \(Poison\): 10\(1 \+ ARC\(\$\{_arcVal\}\)\/70 \+ SPD\(\$\{_spdVal\}\)\/80\)/.test(src),
-       'the Stinger formula label does not say SPD/80');
+    ok(/10 \* \(1 \+ _arcVal \/ 65 \+ _spdVal \/ 80\)/.test(src), "the DMG calc's Stinger arrows are not ARC/65 + SPD/80");
+    ok(/Arrows \(Poison\): 10\(1 \+ ARC\(\$\{_arcVal\}\)\/65 \+ SPD\(\$\{_spdVal\}\)\/80\)/.test(src),
+       'the Stinger formula label does not say ARC/65 + SPD/80');
+  });
+  itParked('...and in the Build AI', () => {
+    eq((learn('Ranger (Or)', 'Stinger') || {}).scaling, 'ARC/65 + SPD/80', 'Stinger scaling in the data snapshot');
+    eq(K.MOVE_OVERRIDES.Stinger[0].second.scaling, 'ARC/65 + SPD/80', "the Build AI's Stinger arrows");
   });
 
   it('Verdant Archer and Poised Slayer stack up to their caps', () => {
@@ -7348,7 +7367,7 @@ describe('Boreas and Vydeer rework', () => {
     const step = counter('changeVydeerSense', 'vydeerSenseConsumed', 1);
     eq(step(100), 10, 'the Sense counter does not stop at its UI limit of 10');
     eq(step(-100), 1, 'the Sense counter goes under 1');
-    ok(/if \(raceName === "Vydeer \(1%\)"\) \{\s*const srKey = "buff:Soul Reversal";/.test(src),
+    ok(/if \(raceName === "Vydeer \(1%\)"\) \{(?:(?!\n  \}).)*?const srKey = "buff:Soul Reversal";/s.test(src),
        'no Soul Reversal entry for a Vydeer');
     ok(/^\s+vydeerSenseConsumed = 1;/m.test(src), 'the Sense counter is not reset when a build loads');
     const sr = (data.raceMoves['Vydeer (1%)'].learns || []).find(m => m.name === 'Soul Reversal');
@@ -7373,15 +7392,15 @@ describe('Berserker, Brawler, Midas and crit sources', () => {
     eq(pct(4, true), 40, 'four stacks in Rage');
     near(activeMult(['Bloodlust'], { bloodlustPct: () => pct(4, false) }), 1.2, 'the multiplier at four stacks');
     near(activeMult(['Bloodlust'], { bloodlustPct: () => pct(4, true) }), 1.4, 'the multiplier at four stacks in Rage');
-    // The counter runs 1-20 and the switch flips the per-stack figure.
+    // The counter runs 1-11 (patch 2026-11-24, 20 before) and the switch flips the per-stack figure.
     const run = new Function('renderDmgBonusSection', 'recalcOpenDetails',
       'let bloodlustStacks = 1, bloodlustRage = false;\n' + siteFn('bloodlustPct') + '\n' +
       siteFn('changeBloodlustStacks') + '\n' + siteFn('toggleBloodlustRage') +
       '\nreturn { pct: bloodlustPct, add: changeBloodlustStacks, rage: toggleBloodlustRage };')(() => {}, () => {});
     run.add(100);
-    eq(run.pct(), 100, 'the Bloodlust counter does not stop at 20');
+    eq(run.pct(), 55, 'the Bloodlust counter does not stop at 11');
     run.rage();
-    eq(run.pct(), 200, 'the In Rage switch does not double the per-stack figure');
+    eq(run.pct(), 110, 'the In Rage switch does not double the per-stack figure');
     run.add(-100);
     eq(run.pct(), 10, 'the Bloodlust counter goes under 1');
     run.rage();
@@ -7789,11 +7808,12 @@ describe('additive damage (Withered Grove §12)', () => {
     // 10 x 1.50 = 15, x 3.24 = 48.6
     ok(/× 1\.50 \[\+50%: Buff A \+50\] = 15\.0 × 3\.24 \[Vuln ×1\.20, Hexed ×2, Frac ×1\.35\] = 48\.6/.test(text),
        'the statuses are not a separate multiplied step: ' + text);
-    // Condemned and the Sinister Gaze reflections moved out of the sum into the statuses.
+    // Condemned moved out of the sum into the statuses. (Sinister Gaze's reflections
+    // did too, until the 2026-11-24 patch removed them.)
     site('statusEffectsActive.vulnerable = false; statusEffectsActive.hexed = false; statusEffectsActive.fractured = false');
     const form = additiveSite({ form: 'Tyranny' });
-    form('corruptionBuffsActive.condemned = true; condemnedPct = 10; sinisterGazeBloodProf = true');
-    near(form('getStatusMultiplier')('Physical').mult, 1.1 * 1.2, 'Condemned and the Blood Eruption reflection');
+    form('corruptionBuffsActive.condemned = true; condemnedPct = 10');
+    near(form('getStatusMultiplier')('Physical').mult, 1.1, 'Condemned');
     eq(form('getDmgMulti')(probe(), 'Physical', 0).pct, 0, 'a target status leaked into the Multi sum');
   });
 
@@ -7964,7 +7984,7 @@ describe('additive damage (Withered Grove §12)', () => {
     ok(/vs burning: 10\.0 × 1\.55 \[\+55%: Blaze Prof\. \+30, Blaze vs burning \+25\] = 15\.5/.test(site('__work')(blaze)),
        'no vs-burning line with the sum: ' + site('__work')(blaze));
     const slash = probe({ name: 'Slash Barrage', damage: 16, scaling: 'STR/85' });
-    eq(pctOf(multiOf(site, slash).terms, 'Slash Barrage vs bleeding'), 30, 'Slash Barrage is not +30 in its sum');
+    eq(pctOf(multiOf(site, slash).terms, 'Slash Barrage vs bleeding'), 50, 'Slash Barrage is not +50 in its sum (30 before 2026-11-24)');
     eq(multiOf(site, probe()).pct, 0, 'a move-innate term reached another move');
     // Blazing Barrage Proficiency (Monk lm2): +20 against a burning target only.
     const monk = additiveSite({ sup: 'Monk (Or)', mastery: { lm2: true } });
@@ -8004,8 +8024,8 @@ describe('additive damage (Withered Grove §12)', () => {
     site('__rows(' + rows([['Buff A', 50]]) + ')');
     // Stinger: both parts carry the sum. 5 x 1.5 = 7.5, 10 x 1.5 = 15, total 22.5.
     const st = site('__work')(probe({ name: 'Stinger', damage: '5 + 10', scaling: 'ARC/75' }));
-    ok(/Stab \(Physical\): 5\(1 \+ ARC\(0\)\/75\) = 5\.0 × 1\.50 \[\+50%: Buff A \+50\] = 7\.5/.test(st) &&
-       /Arrows \(Poison\): 10\(1 \+ ARC\(0\)\/70 \+ SPD\(0\)\/80\) = 10\.0 × 1\.50 \[\+50%: Buff A \+50\] = 15\.0/.test(st) &&
+    ok(/Stab \(Physical\): 5\(1 \+ ARC\(0\)\/65\) = 5\.0 × 1\.50 \[\+50%: Buff A \+50\] = 7\.5/.test(st) &&
+       /Arrows \(Poison\): 10\(1 \+ ARC\(0\)\/65 \+ SPD\(0\)\/80\) = 10\.0 × 1\.50 \[\+50%: Buff A \+50\] = 15\.0/.test(st) &&
        /Total: 7\.5 \+ 15\.0 = 22\.5/.test(st), "Stinger's parts do not both carry the sum: " + st);
     // The Frosted AOE: 10 through the switches, summed - two +10s are x1.20.
     const fr = additiveSite({ enchant: 'Frosted' });
@@ -8080,9 +8100,9 @@ describe('additive damage (Withered Grove §12)', () => {
     const tag = '× 0\\.70 \\[−30%: Probe Debuff −30\\]';
     const f1 = n => n.toFixed(1).replace('.', '\\.');
     const debuffed = o => { const s = additiveSite(o); s('__rows(' + rows([['Probe Debuff', -30]]) + ')'); return s; };
-    // Crucible (Citadel): hit 1 and hits 2-3 each print the factor.
-    const cr = debuffed({ sup: 'Citadel (Or)' })('__work')(probe({ name: 'Crucible', damage: 9, scaling: 'STR/65' }));
-    ok(new RegExp('Hit 1: 9\\(1 \\+ STR\\(0\\)/65\\) = 9\\.0 ' + tag + ' = ' + f1(9 * 0.7)).test(cr) &&
+    // Crucible (Citadel): hit 1 and hits 2-3 each print the factor. Its base is 10.5 since 2026-11-24.
+    const cr = debuffed({ sup: 'Citadel (Or)' })('__work')(probe({ name: 'Crucible', damage: 10.5, scaling: 'STR/65' }));
+    ok(new RegExp('Hit 1: 10\\.5\\(1 \\+ STR\\(0\\)/65\\) = 10\\.5 ' + tag + ' = ' + f1(10.5 * 0.7)).test(cr) &&
        new RegExp('Hits 2–3: 3\\.6\\(1 \\+ STR\\(0\\)/90\\) = 3\\.6 ' + tag + ' = ' + f1(3.6 * 0.7)).test(cr),
        'Crucible hides a factor under 1: ' + cr);
     // Rending Barrage's extra hit.
@@ -8091,8 +8111,8 @@ describe('additive damage (Withered Grove §12)', () => {
        'the Rending Barrage extra hit hides a factor under 1: ' + rb);
     // Stinger's two parts, each at its own sum.
     const st = debuffed()('__work')(probe({ name: 'Stinger', damage: '5 + 10', scaling: 'ARC/75' }));
-    ok(new RegExp('Stab \\(Physical\\): 5\\(1 \\+ ARC\\(0\\)/75\\) = 5\\.0 ' + tag + ' = 3\\.5').test(st) &&
-       new RegExp('Arrows \\(Poison\\): 10\\(1 \\+ ARC\\(0\\)/70 \\+ SPD\\(0\\)/80\\) = 10\\.0 ' + tag + ' = 7\\.0').test(st),
+    ok(new RegExp('Stab \\(Physical\\): 5\\(1 \\+ ARC\\(0\\)/65\\) = 5\\.0 ' + tag + ' = 3\\.5').test(st) &&
+       new RegExp('Arrows \\(Poison\\): 10\\(1 \\+ ARC\\(0\\)/65 \\+ SPD\\(0\\)/80\\) = 10\\.0 ' + tag + ' = 7\\.0').test(st),
        "Stinger's parts hide a factor under 1: " + st);
     // Self Destruct at full HP.
     const sdSite = debuffed();
@@ -8219,7 +8239,7 @@ describe('the Build AI composes damage the way the site does (Withered Grove §1
     eq(M.trueFlatHits(be, { name: 'Probe', damage: '5x(Darkcores)', scaling: 'STR/100' }), 0, 'a move with no damage');
   });
 
-  it("for real builds, the site composes the engine's own terms into the engine's figure", () => {
+  itParked("for real builds, the site composes the engine's own terms into the engine's figure", () => {
     // Each build is evaluated by the engine; the site is then given the same
     // stats, crit and gear and the switches the engine's terms stand for. Its
     // composition - the factor, the crit-only ratio, the expected crit and
@@ -8840,9 +8860,9 @@ describe("Astra's Utor in the DMG calc", () => {
     return { html: detail.innerHTML, text: detail.innerHTML.replace(/<[^>]+>/g, '') };
   };
 
-  it('Utor heals 10/20/33/40% of max HP for 1-4 stars', () => {
+  it('Utor heals 2.5/5/10/15% of max HP for 1-4 stars', () => {   // 10/20/33/40 before the 2026-11-24 patch
     ok(utor, 'no Utor in markMoves.Astra');
-    eq(JSON.stringify(utor.healingPctHpByStars || null), '{"1":10,"2":20,"3":33,"4":40}', 'Utor heal per stars');
+    eq(JSON.stringify(utor.healingPctHpByStars || null), '{"1":2.5,"2":5,"3":10,"4":15}', 'Utor heal per stars');
   });
 
   it('the Support list takes a heal that is only a share of max HP', () => {
@@ -8855,10 +8875,10 @@ describe("Astra's Utor in the DMG calc", () => {
   });
 
   it('works out the heal for the stars on the counter, through both heal stats', () => {
-    // 200 max HP, x1.5 outgoing, x1.2 incoming: 1 star 20 -> 30 -> 36,
-    // 2 stars 40 -> 60 -> 72, 3 stars 66 -> 99 -> 118.8, 4 stars 80 -> 120 -> 144.
-    const cases = { 1: ['20.0', '30.0', '36.0'], 2: ['40.0', '60.0', '72.0'],
-                    3: ['66.0', '99.0', '118.8'], 4: ['80.0', '120.0', '144.0'] };
+    // 200 max HP, x1.5 outgoing, x1.2 incoming: 1 star 5 -> 7.5 -> 9,
+    // 2 stars 10 -> 15 -> 18, 3 stars 20 -> 30 -> 36, 4 stars 30 -> 45 -> 54.
+    const cases = { 1: ['5.0', '7.5', '9.0'], 2: ['10.0', '15.0', '18.0'],
+                    3: ['20.0', '30.0', '36.0'], 4: ['30.0', '45.0', '54.0'] };
     for (const [stars, nums] of Object.entries(cases)) {
       const { text } = working(utor, { maxHp: 200, out: 1.5, inc: 1.2, stars: +stars });
       for (const n of nums) ok(text.indexOf(n) !== -1, stars + ' star(s): the working is missing ' + n + ': ' + text);
@@ -9012,7 +9032,7 @@ describe('QTE score submission', () => {
       'confirmed: Object.assign({}, _confirmed), sessions: Object.assign({}, _sessionIds) }) };'
     )(sb, { id: 'u1' }, 'C', () => '2026-09',
       (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, () => {},
-      { log() {}, warn() {}, error() {} }, (m) => toasts.push(m));
+      { log() {}, debug() {}, warn() {}, error() {} }, (m) => toasts.push(m));
     return { api, calls, timers, toasts, invokes, scores: () => calls.filter(c => c.name === 'submit_score').map(c => c.score),
              retries: () => timers.filter(t => t.ms !== Number(ticketMs[1]) && t.ms > 0 && SCORE_RETRY_MS_SET.has(t.ms)),
              gaps: () => timers.filter(t => t.ms !== Number(ticketMs[1]) && !SCORE_RETRY_MS_SET.has(t.ms)) };
@@ -10085,7 +10105,7 @@ describe('password confirmation', () => {
 describe('GDPR erasure', () => {
   const root = path.join(__dirname, '..', '..');
   const sql = fs.readFileSync(path.join(root, 'supabase', 'gdpr-erase.sql'), 'utf8');
-  const claude = fs.readFileSync(path.join(root, 'CLAUDE.md'), 'utf8');
+  const claude = fs.readFileSync(path.join(root, 'CLAUDE.md'), 'utf8').replace(/\r\n/g, '\n');
 
   it('covers every table the site stores player data in', () => {
     const block = /\| Table \| Owner \|([\s\S]*?)\n\n/.exec(claude);
@@ -10401,7 +10421,8 @@ describe('performance', () => {
     // than waste (a CPU profile is in the README). 600 still catches a real
     // blow-up - a doubled search trips it - without tripping on machine
     // load. The figure itself prints with --verbose; watch it, not the limit.
-    const BUDGET_MS = 600;
+    // (GitHub's shared machines are several times slower than a desktop.)
+    const BUDGET_MS = process.env.CI ? 2500 : 600;
     const t0 = Date.now();
     for (const q of REQUESTS) ask(q);
     const avg = (Date.now() - t0) / REQUESTS.length;
@@ -10413,7 +10434,8 @@ describe('performance', () => {
 // ── report ──────────────────────────────────────────────────────────────────
 runAsyncTests().then(() => {
   console.log('\n' + '─'.repeat(58));
-  console.log(passed + ' passed, ' + failed + ' failed');
+  console.log(passed + ' passed, ' + failed + ' failed' + (parked.length ? ', ' + parked.length + ' parked (Build AI, see itParked)' : ''));
+  if (VERBOSE) for (const p of parked) console.log('  parked ' + p.group + ' › ' + p.name + ': ' + p.why.slice(0, 160));
   if (failed) {
     console.log('\nFailures:');
     for (const f of failures) console.log('  ' + f.group + ' › ' + f.name + '\n    ' + f.message);

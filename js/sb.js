@@ -507,6 +507,7 @@
     } finally {
       _authLock = false;
     }
+    loggedIn();
   }
 
   // ---- sign in ----
@@ -539,6 +540,14 @@
     } finally {
       _authLock = false;
     }
+    loggedIn();
+  }
+
+  // The listener above ignores a login made by the form (_authLock), so the form
+  // announces it: without this Lost Lore still said "Log in", and banks and saved
+  // builds did not sync, until the page was reloaded.
+  function loggedIn() {
+    window.dispatchEvent(new Event('alb-auth-changed'));
   }
 
   // ---- clear local QTE scores (called on login/register) ----

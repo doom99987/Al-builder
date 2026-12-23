@@ -27,3 +27,4 @@ exclude:
   - tools/ai/golden
   - tools/ai/audit
   - tools/qte
+  - tools/lore

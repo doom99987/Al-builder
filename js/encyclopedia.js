@@ -5357,6 +5357,9 @@
   window._ENC_TYPE_ORDER     = TYPE_ORDER;
   window._ENC_TYPE_ICONS     = TYPE_ICONS;
   window._ENC_TRAINER_GROUPS = TRAINER_GROUPS;
+  // Read only, for Lost Lore's questions (js/lore.js).
+  window._ENC_BOSS_MOVES     = BOSS_MOVE_DATA;
+  window._ENC_STATUSES       = MECHANIC_DATA['Status Effects'].statuses;
   window._encGotoItem  = function (idx) {
     if (window.switchPage) window.switchPage('encyclopedia');
     setTimeout(() => selectItem(idx), 80);

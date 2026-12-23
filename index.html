@@ -41,9 +41,10 @@
       mobile.css      : responsive overrides (max-width: 768px) + mobile d-pads / arrows
       auth.css        : auth modal, leaderboard tables, profile avatar/dropdown
       saved-builds.css: saved builds panel + Discord button
+      lore.css        : Lost Lore, the daily trivia page (uses nav.css's palette)
   -->
   <link rel="stylesheet" href="css/base.css?v=12">
-  <link rel="stylesheet" href="css/nav.css?v=18">
+  <link rel="stylesheet" href="css/nav.css?v=19">
   <link rel="stylesheet" href="css/builder.css?v=32">
   <link rel="stylesheet" href="css/qte.css?v=16">
   <link rel="stylesheet" href="css/mobile.css?v=20">
@@ -56,6 +57,7 @@
   <link rel="stylesheet" href="css/party.css?v=12"> -->
   <link rel="stylesheet" href="css/builds.css?v=6">
   <link rel="stylesheet" href="css/encyclopedia.css?v=7">
+  <link rel="stylesheet" href="css/lore.css?v=1">
   <!-- Matchmaking is disabled (2026-09-11) - restore by uncommenting every block with this marker.
   <link rel="stylesheet" href="css/matchmaking.css?v=8"> -->
   <link rel="stylesheet" href="css/reports.css?v=3">
@@ -81,6 +83,7 @@
     <button class="site-nav-btn" data-page="trades">Trades</button>
     <button class="site-nav-btn" data-page="lf-party">Lf Party</button> -->
     <button class="site-nav-btn" data-page="encyclopedia">Encyclopedia</button>
+    <button class="site-nav-btn" data-page="lore">Lost Lore</button>
     <button class="site-nav-btn" data-page="banks">Banks</button>
   </div>
   <div id="auth-bar">
@@ -226,6 +229,15 @@
         <div class="home-nav-arrow">›</div>
       </div>
 
+      <div class="home-nav-card hnc-lore" role="button" tabindex="0" onclick="switchPage('lore')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+        <div class="home-nav-icon">◈</div>
+        <div class="home-nav-info">
+          <div class="home-nav-title">Lost Lore</div>
+          <div class="home-nav-desc">A daily trivia game. Seven questions, and the answers other players forget score the most.</div>
+        </div>
+        <div class="home-nav-arrow">›</div>
+      </div>
+
     </div>
 
     <!-- Donations are disabled (2026-09-22, owner request). To restore: grep this file
@@ -258,6 +270,10 @@
       <div class="home-panel">
         <div class="home-panel-title">What's New</div>
         <ul class="home-changelog">
+          <li>
+            <span class="home-cl-tag home-cl-tag-new">New</span>
+            <span class="home-cl-text">Lost Lore: a daily trivia game where rarer answers score more, with a leaderboard and a practice mode</span>
+          </li>
           <li>
             <span class="home-cl-tag home-cl-tag-new">New</span>
             <span class="home-cl-text">QTE Trainer: macro detection — automated input blocks leaderboard submissions</span>
@@ -1673,6 +1689,11 @@
   </div>
 </div>
 
+<!-- Lost Lore page (drawn by js/lore.js) -->
+<div id="page-lore" class="site-page">
+  <div id="lore-root"></div>
+</div>
+
 <!-- Mastery node instant tooltip -->
 <div id="mastery-tip"></div>
 
@@ -1692,7 +1713,7 @@
 </div>
 
 <script src="js/supabase.min.js"></script>
-<script src="js/sb.js?v=119"></script>
+<script src="js/sb.js?v=120"></script>
 <script src="js/reports.js?v=6"></script>
 <!--
   Load order is critical — each file depends on globals from earlier files:
@@ -1703,6 +1724,8 @@
     builder.js         : full builder UI (stats, pickers, dmgcalc, soul/mastery trees, build I/O)
     qte.js             : all 17 QTE trainer IIFEs
     saved-builds.js    : saved builds (localStorage + account sync to player_builds)
+    lore-data.js       : Lost Lore's questions and rules; lore.js, its page, reads the data in
+                         builder.js, data-*-moves.js and encyclopedia.js, so it comes after them
 -->
 <script src="js/core.js?v=18"></script>
 <script src="js/data-class-moves.js?v=28"></script>
@@ -1717,7 +1740,9 @@
 <!-- Trades and LF Party are disabled (2026-09-23)
 <script src="js/party.js?v=33"></script> -->
 <script src="js/builds.js?v=8"></script>
-<script src="js/encyclopedia.js?v=28"></script>
+<script src="js/encyclopedia.js?v=29"></script>
+<script src="js/lore-data.js?v=1"></script>
+<script src="js/lore.js?v=1"></script>
 <script src="js/bank.js?v=11"></script>
 <script src="js/overlay.js?v=4"></script>
 <!-- Donations are disabled (2026-09-22)
@@ -2074,6 +2099,7 @@
     if (name === 'home') loadHomeStats();
     if (name === 'builds' && typeof window._buildsLoad === 'function') window._buildsLoad();
     if (name === 'banks' && typeof window._banksLoad === 'function') window._banksLoad();
+    if (name === 'lore' && typeof window._loreShow === 'function') window._loreShow();
     // Matchmaking is disabled (2026-09-11)
     // if (name === 'matchmaking' && typeof window._mmLoad === 'function') window._mmLoad();
     // Auto-activate the Build tab if no builder tab is active yet
@@ -2094,7 +2120,7 @@
   const _initPage = location.hash.replace('#', '') || 'home';
   // 'matchmaking' removed - Matchmaking is disabled (2026-09-11); a #matchmaking link lands on Home.
   // 'trades' removed - Trades and LF Party are disabled (2026-09-23); a #trades link lands on Home.
-  const _validPages = ['home', 'builder', 'builds', 'qte', 'leaderboards', 'encyclopedia', 'banks'];
+  const _validPages = ['home', 'builder', 'builds', 'qte', 'leaderboards', 'encyclopedia', 'banks', 'lore'];
   const _hasSharedBuild = new URLSearchParams(location.search).has('id');
 
   // ── Home page live stats ──────────────────────────────────
@@ -2251,7 +2277,7 @@
   // Deliberately a BANNER and not an automatic reload. A tab may be sitting on
   // an unsaved build, and reloading it out from under someone would destroy
   // their work. Offer the reload; let them pick the moment.
-  const SITE_VERSION    = '2026-12-14.1';
+  const SITE_VERSION    = '2026-12-23.1';
   const VERSION_POLL_MS = 600000;   // 10 minutes
 
   (function watchSiteVersion() {

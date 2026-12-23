@@ -67,6 +67,17 @@ body {
   transition: background 0.15s, color 0.15s;
 }
 .site-nav-btn:hover { background: #1a1a1a; color: #fff; }
+/* Eight tabs and the account buttons are wider than a small window: tighten
+   first, then let the tabs scroll rather than push Login off the edge.
+   Phones have their own rules in mobile.css. */
+.site-nav-btn { white-space: nowrap; }
+@media (min-width: 769px) and (max-width: 1040px) {
+  .site-nav { gap: 6px; padding: 0 10px; }
+  .site-nav-tabs { gap: 0; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .site-nav-tabs::-webkit-scrollbar { display: none; }
+  .site-nav-btn { padding: 6px 9px; }
+  #auth-bar { flex-shrink: 0; }
+}
 .site-nav-btn.active { background: #242424; color: #fff; border-bottom: 2px solid #8b74e0; }
 
 /* --- Top-level page containers --- */
@@ -369,6 +380,7 @@ body {
 .hnc-vl      { --ac: #58b878; }
 .hnc-party   { --ac: #b070d8; }
 .hnc-enc     { --ac: #b8a878; }
+.hnc-lore    { --ac: #c9a2ff; }
 /* Accent spine on the left edge */
 .home-nav-card::before {
   content: '';

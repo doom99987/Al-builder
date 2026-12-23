@@ -39,6 +39,7 @@ Each module owns a `window._` prefix. To find a feature, grep the prefix rather 
 | `_builds*` | `builds.js` (community builds) | not to be confused with `saved-builds.js` |
 | `_mm*`, `_qteMatch` | `matchmaking.js` | |
 | `_don*` | `donation.js` | |
+| `_lore*`, `LoreData` | `lore.js`, `lore-data.js` (Lost Lore, the daily trivia page) | |
 | `_qte*` (mode/ping/guard) | `core.js`, `qte-guard.js` | `_qteCompMode`, `_albPing`, `_qteGuard` |
 
 Inline `onclick="_someGlobal()"` in `index.html` is the normal wiring style, so a global with no JS caller is probably called from markup — grep `index.html` too.
@@ -85,6 +86,7 @@ SQL lives in `supabase/*.sql`, but **only some tables are checked in** — `bank
 | `trade_listings`, `direct_messages` | `trades.js` |
 | `party_listings`, `party_members`, `party_requests`, `party_messages` | `party.js` |
 | `mm_queue`, `mm_matches`, `mm_ratings` | `matchmaking.js` |
+| `lore_games`, `lore_rounds` | `lore.js` (through the `lore_*` RPCs only) |
 | `notifications`, `reports` | `reports.js` |
 | `donations` | `donation.js` + `supabase/functions/` (Stripe) |
 
@@ -124,6 +126,19 @@ Shared trainer contract: separate casual/competitive bests (`alb:<id>-hs` / `-hs
 - **`qte-guard.js`** inspects the same events for macro signatures (synthetic, robotic rhythm, impossible burst, identical hold times) and withholds leaderboard submissions while flagged.
 
 Both work on any trainer that listens for real `keydown`/`keyup` on `document`. A consequence worth knowing: **synthetic `KeyboardEvent`s are blocked by design** — which is why `tools/qte/harness.html` drops `qte-guard.js` to let its bots play (the guard is not the boundary; the server's check is). The one exception is the ping simulator's own delayed copy, which core.js remembers in a private WeakSet (`window._albIsPingCopy`, taken once by the guard at load): the guard ignores those (it already measured the real key on the way out), because otherwise switching the ping bar on blocked every key *and* withheld the player's scores for two minutes.
+
+## Lost Lore (daily trivia)
+
+`#page-lore`, since 2026-12-23. Seven prompts a day, 30 seconds each; the first right answer counts and pays 10-100, more the less known it is. `js/lore-data.js` holds the questions and rules (no DOM, also runs in node), `js/lore.js` the page, `css/lore.css` its styles.
+
+- **Answers come from the site's own data** (`gearItems`, `classMoves`, `BOSS_DATA`, `_ENC_ITEMS`, ...), so a content update adds answers by itself. A prompt with fewer than 6 answers is dropped. The encyclopedia exports `_ENC_BOSS_MOVES` and `_ENC_STATUSES` for it.
+- **Rarity starts as an estimate**: `fame` comes from each entry's data plus the `KNOWN` list, and `points()` ranks a prompt's own pool by it. The server then moves the points towards what players really answered (`lore_points`: half and half at 30 right answers, counting only days up to two days back, so a day's points never change while it is played).
+- **The daily game runs on the server** (`supabase/lost-lore.sql`), so nobody can see a question early. `lore_next` opens one round at a time and starts its clock; `lore_answer` settles it (30 seconds plus 3 for the connection, first answer stands), prices it and only then says what is rare; `lore_board` counts finished games. `lore_deal` draws the day's seven with the database's cryptographic randomness the first time somebody plays that day. The browser sends an answer's name, never points. No lore table or helper is reachable through the API, and every path answers with a status. It needs a login; everyone else gets practice, which is dealt and priced in the browser (`L.random`, `L.points`) and never saved or sent.
+- **Never put a day's questions, or a way to work them out, in a file.** The repo and the site are public. `tools/lore/test.js` checks for it.
+- What it cannot stop: looking an answer up inside the 30 seconds, and a player telling others the day's questions after playing.
+- Setup: `lost-lore.sql`, then `lost-lore-book.sql` (generated: questions and answers), then `gdpr-erase.sql`. Until they have run the page offers practice only.
+- **After a content update** run `node tools/lore/book-sql.js`, then `node tools/lore/test.js` (fails while the book SQL is stale; `--dump` prints every prompt with its points), and have the owner run `lost-lore-book.sql` in Supabase together with the push. Until then `lore_answer` answers `changed` to answers only the site knows, and the page asks the player to refresh.
+- `node tools/lore/sql-test.js <path to @electric-sql/pglite>` plays games against both SQL files in a throwaway Postgres.
 
 ## Game data — where content lives
 
@@ -485,7 +500,7 @@ New class or race additionally needs a `classMoves`/`raceMoves` key and an `ENC_
 
 ## Storage conventions
 
-- `alb:*` — builder and QTE state (`alb:autosave`, `alb:<qte>-hs`, `alb:saved-builds`)
+- `alb:*` — builder, QTE and trivia state (`alb:autosave`, `alb:<qte>-hs`, `alb:saved-builds`, `alb:lore`)
 - `al-*` — bank and encyclopedia trackers (`al-bank`, `al-venia-tracker`)
 - `alb_*` — visitor/consent (`alb_visitor`, `alb_consent_version`)
 
