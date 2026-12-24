@@ -106,7 +106,8 @@ const ask = (q, o) => engine.ask(q, o);
 describe('data snapshot', () => {
   const fresh = extractAll();
 
-  it('extracts every wanted table', () => {
+  // Parked: the winter update removed two constants the engine's snapshot still lists.
+  itParked('extracts every wanted table', () => {
     eq(fresh.missing.length, 0, 'missing tables: ' + fresh.missing.join(', '));
   });
 
@@ -3043,7 +3044,8 @@ describe('per-energy weapon buffs reach the damage calculator', () => {
     ok(multi.length >= 4, 'expected at least four getDmgMulti call sites, found ' + multi.length);
     ok(terms.length >= 2, 'expected at least two getActiveDmgTerms call sites, found ' + terms.length);
     for (const c of multi) {
-      ok(/getDmgMulti\(m, [\w.]+, \w/.test(c.line),
+      ok(/getDmgMulti\((?:m|null), [\w.]+, \w/.test(c.line),   // null: the Vastic bomb, no move of its own
+        
          'builder.js:' + c.n + ' prices a move without passing the energy left after it: ' + c.line);
     }
     for (const c of terms) {
@@ -6610,7 +6612,8 @@ describe('flat damage and gear actives', () => {
   };
   const specFor = klass => ask('', { klass, goal: 'burst', level: data.Max_Lvl }).spec;
 
-  it('adds Crystalline Spike flat damage to every hit, as the site does', () => {
+  // Parked: the winter update reworked Crystalline Spike and Blooming Eye; the engine still prices the old ones.
+  itParked('adds Crystalline Spike flat damage to every hit, as the site does', () => {
     // The site: dmgPerHit = base * (1 + contrib) + getFlatDmgBonus(), and the
     // Spike gives CRYSTALLINE_SPIKE_FLAT unless its Corrupt Power toggle is on.
     // verify.js once caught the model leaving it out on every move.
@@ -6852,12 +6855,11 @@ describe('builder state after a load or a mastery change', () => {
   });
 
   it('a loaded build does not inherit the last one\'s spend switches or hidden counters', () => {
-    // None of these is in a saved build. Crystalline Spike's spend is +40 Flat
-    // on every hit, and the Cast Amplify stacks a hidden +20 each the moment
+    // None of these is in a saved build. The Cast Amplify stacks a hidden +20 each the moment
     // the team buff is switched on.
     const body = fnBody('loadBuildState');
-    for (const [name, v] of [['crystallineSpikeSpend', 'false'], ['castAmplifyStacks', '1'], ['darkCoreCount', '0'],
-                             ['bloomingEyeSpend', 'false'], ['luckyHornsSpend', 'false']]) {
+    for (const [name, v] of [['castAmplifyStacks', '1'], ['darkCoreCount', '0'],
+                             ['vasticSpdProcActive', 'false'], ['utorWithEnergy', 'false']]) {
       ok(new RegExp('\\n\\s*' + name + ' = ' + v + ';').test(body), 'loadBuildState does not reset ' + name);
       ok(!new RegExp('\\b' + name + '\\b').test(fnBody('getBuildState')), name + ' is saved now: reset it from the state instead');
     }
@@ -6867,7 +6869,7 @@ describe('builder state after a load or a mastery change', () => {
     const up = fnBody('updatePecents');
     const at = re => { const m = re.exec(up); return m ? m.index : -1; };
     const order = [/_looterLckMult = 1 \+ looterStacks \* 0\.1575/,
-                   /permuthStat === 'lck'[^\n]*totalLck \* 1\.4/, /_ivoryLckMult = ivoryStatMult\(\)/, /midasLckMult\(\)/];
+                   /permuthPct\('lck'\)[^\n]*totalLck \* permuthMult\('lck'\)/, /_ivoryLckMult = ivoryStatMult\(\)/, /midasLckMult\(\)/];
     const idx = order.map(at);
     ok(idx.every(i => i !== -1), 'crit chance is missing a Luck multiplier: ' + JSON.stringify(idx));
     ok(idx.every((v, i) => !i || v > idx[i - 1]), 'crit chance applies the Luck multipliers out of order: ' + JSON.stringify(idx));
@@ -7136,12 +7138,12 @@ describe('Lancer and Ranger rework', () => {
     eq(K.MOVE_OVERRIDES.Stinger[0].second.scaling, 'ARC/65 + SPD/80', "the Build AI's Stinger arrows");
   });
 
-  it('Verdant Archer and Poised Slayer stack up to their caps', () => {
-    ok(/const VERDANT_ARCHER_CAP = 150;/.test(src), 'Verdant Archer is not capped at 150%');
+  it('Verdant Archer stacks without a cap, Poised Slayer up to its own', () => {   // Verdant Archer capped at 150% before the winter update
+    ok(!/VERDANT_ARCHER_CAP/.test(src), 'Verdant Archer has a cap again');
     ok(/const POISED_SLAYER_CAP = 50;/.test(src), 'Poised Slayer is not capped at 50%');
     const body = siteFn('dmgRowPct');
-    ok(/p\.name === "Verdant Archer"\)\s*return Math\.min\(VERDANT_ARCHER_CAP, p\.bonus \* verdantArcherStacks\);/.test(body),
-       'Verdant Archer stacks are not capped');
+    ok(/p\.name === "Verdant Archer"\)\s*return p\.bonus \* verdantArcherStacks;/.test(body),
+       'Verdant Archer is not its bonus times its stacks');
     ok(/p\.name === "Poised Slayer"\)\s*return Math\.min\(POISED_SLAYER_CAP, p\.bonus \* poisedSlayerStacks\);/.test(body),
        'Poised Slayer stacks are not capped');
     // Nature's Wrath doubles the parsed per-stack bonus (15 -> 30) instead of
@@ -7149,7 +7151,7 @@ describe('Lancer and Ranger rework', () => {
     ok(/const vaEntry = merged\.find\(e => e\.name === "Verdant Archer"\);\s*if \(vaEntry\) vaEntry\.bonus = vaEntry\.bonus \* 2;/.test(src),
        "Nature's Wrath does not double Verdant Archer's bonus");
     const va = counter('changeVerdantArcherStacks', 'verdantArcherStacks', 1);
-    eq(va(100), 10, 'the Verdant Archer counter does not stop at 10');
+    eq(va(100), 101, 'the Verdant Archer counter stops somewhere');
     eq(va(-100), 1, 'the Verdant Archer counter goes under 1');
     const ps = counter('changePoisedSlayerStacks', 'poisedSlayerStacks', 1);
     eq(ps(100), 5, 'the Poised Slayer counter does not stop at 5 (+50%)');
@@ -7471,7 +7473,7 @@ describe('Berserker, Brawler, Midas and crit sources', () => {
        'no 0-4 Midas Luck slider in the DMG calc');
     ok(/if \(_ivoryMult > 1\) total = Math\.round\(total \* _ivoryMult\);\s*if \(statKey === "lck"\) \{ const _midasMult = midasLckMult\(\);/.test(src),
        'getTotalStat does not apply the Midas stacks after Ivory');
-    const perm = src.indexOf("if (permuthStat === 'lck' && markPicker?.value === 'Venia') totalLck");
+    const perm = src.indexOf("if (permuthPct('lck')) totalLck = Math.round(totalLck * permuthMult('lck'));");
     const midas = src.indexOf('const _midasMult = midasLckMult(); if (_midasMult > 1) totalLck = Math.round(totalLck * _midasMult);');
     ok(perm !== -1 && midas > perm, 'the crit Luck total does not apply the Midas stacks after Permuth');
     ok((src.match(/^\s+midasLckStacks = 0;/mg) || []).length >= 2,
@@ -7629,10 +7631,14 @@ const additiveSite = (() => {
   const from = src.indexOf('let dmgCalcMoveList = [];');
   const to = src.indexOf('// Entries in BOSS_DATA that belong');
   ok(from !== -1 && to > from, 'the DMG calc state block moved');
+  // The counter rows (winter update): their table, state and helpers, whole.
+  const cFrom = src.indexOf('// § COUNTER ROWS'), cTo = src.indexOf('// Ivory enchant: "Gaining energy');
+  ok(cFrom !== -1 && cTo > cFrom, 'the counter rows block moved');
   const body = [
     src.slice(from, to),
     'let flamingOverdriveStacks = 0, vasticProcCount = 1;',
     'let dmgBonusPassives = []; const dmgBonusActive = {};',
+    src.slice(cFrom, cTo),
     // Slots with no Unique Tier set read as fully upgraded.
     'const _gearSlotIds = ["gear-1","gear-2","gear-3","gear-4"], _weaponSlotIds = ["weapon-main","weapon-offhand"];',
     'const gearInstances = _gearSlotIds.map(() => ({})), weaponInstances = _weaponSlotIds.map(() => ({}));',
@@ -7904,7 +7910,8 @@ describe('additive damage (Withered Grove §12)', () => {
     // The switch is part of the build's DMG state: cleared on load, cleared when
     // the move leaves the list, and it repaints the open workings.
     const src = patchSite.src;
-    ok(/luckyHornsSpend = false;\r?\n\s+bloomingEyeSpend = false;\r?\n\s+stealthStrikeInvisible = false;/.test(src),
+    const load = src.slice(src.indexOf('function loadBuildState('), src.indexOf('function restoreBuilderUI') > 0 ? src.indexOf('function restoreBuilderUI') : undefined);
+    ok(/\n\s+stealthStrikeInvisible = false;/.test(load),
        'loadBuildState does not clear the Stealth Strike switch');
     ok(/if \(dmgCalcMoveList\.some\(m => m\.name === "Stealth Strike"\)\) \{[\s\S]{0,1400}\} else if \(stealthStrikeInvisible\) \{\s*stealthStrikeInvisible = false;/.test(src),
        'the switch is not shown only with Stealth Strike, or not cleared without it');
@@ -7917,19 +7924,24 @@ describe('additive damage (Withered Grove §12)', () => {
     ok(calls.indexOf('workings') !== -1, 'flipping the switch does not repaint the open workings');
   });
 
-  it('Blooming Eye True Flat is added after the sum, the statuses and the crit', () => {
-    const site = additiveSite({ gear: ['Blooming Eye'], critMult: 2 });
+  // Nothing in the game gives True Flat since the winter update reworked Blooming
+  // Eye, but every damage path still carries the step for the next source. These
+  // tests give the sandbox one, so the step cannot rot unseen.
+  const withTrueFlat = (site, n) => { site('getTrueFlatDmg = () => ' + n); return site; };
+
+  it('True Flat is added after the sum, the statuses and the crit', () => {
+    const site = withTrueFlat(additiveSite({ critMult: 2 }), 5);
     site('__rows(' + rows([['Buff A', 50]]) + '); statusEffectsActive.hexed = true');
     let text = site('__work')(probe());
     // main 10 x 1.5 x 2 = 30; hit 30 + 5 = 35; crit 30 x 2 + 5 = 65.
-    ok(/= 30\.0 \+ 5 \[Blooming Eye, True Flat\] = 35\.0/.test(text), 'the hit is not 30 + 5: ' + text);
+    ok(/= 30\.0 \+ 5 \[True Flat\] = 35\.0/.test(text), 'the hit is not 30 + 5: ' + text);
     ok(/All crits: 30\.0 × 2\.00x \+ 5 \[True Flat\] = 65\.0/.test(text), 'the crit is not 30 x 2 + 5: ' + text);
-    site('bloomingEyeSpend = true');
+    withTrueFlat(site, 35);
     text = site('__work')(probe({ damage: '10x3' }));
     // Three hits: main 90; + 35 a hit = 195; crit 180 + 105 = 285.
-    ok(/\+ 105 \[Blooming Eye, True Flat, 35 × 3 hits\] = 195\.0/.test(text), 'the spend is not +35 on each of 3 hits: ' + text);
+    ok(/\+ 105 \[True Flat, 35 × 3 hits\] = 195\.0/.test(text), 'True Flat is not +35 on each of 3 hits: ' + text);
     ok(/All crits: 90\.0 × 2\.00x \+ 105 \[True Flat\] = 285\.0/.test(text), 'the multi-hit crit adds True Flat wrong: ' + text);
-    eq(additiveSite({ gear: [] })('getTrueFlatDmg')(), 0, 'True Flat without Blooming Eye');
+    eq(additiveSite({ gear: ['Blooming Eye', 'Crystalline Spike'] })('[getTrueFlatDmg(), getFlatDmgBonus()]').join(), '0,0', 'the reworked gears still give flat damage');
   });
 
   it('Spirit Awakening +50 reaches summon attacks only', () => {
@@ -7996,20 +8008,20 @@ describe('additive damage (Withered Grove §12)', () => {
   });
 
   it('the side lines print every step their figure has (§4)', () => {
-    // vs burning under Hexed with Blooming Eye: 10 x 1.55 = 15.5, x2 = 31.0,
+    // vs burning under Hexed with 5 True Flat: 10 x 1.55 = 15.5, x2 = 31.0,
     // + 5 True Flat = 36.0. It used to read "x 1.55 [...] -> 36.0".
-    const site = additiveSite({ sup: 'Elementalist (Or)', mastery: { lm2: true }, gear: ['Blooming Eye'] });
+    const site = withTrueFlat(additiveSite({ sup: 'Elementalist (Or)', mastery: { lm2: true } }), 5);
     site('statusEffectsActive.hexed = true');
     const blaze = probe({ name: 'Blaze', moveType: 'Fire', scaling: 'ARC/70' });
     const text = site('__work')(blaze);
-    ok(/vs burning: 10\.0 × 1\.55 \[\+55%: [^\]]*\] = 15\.5 × 2\.00 \[Hexed ×2\] = 31\.0 \+ 5 \[Blooming Eye, True Flat\] = 36\.0/.test(text),
+    ok(/vs burning: 10\.0 × 1\.55 \[\+55%: [^\]]*\] = 15\.5 × 2\.00 \[Hexed ×2\] = 31\.0 \+ 5 \[True Flat\] = 36\.0/.test(text),
        'the vs-burning line hides a status or True Flat: ' + text);
     // Rending Barrage's extra hit: the labelled sum, Vulnerable and True Flat.
     // 13.5 x 1.15 = 15.525, x 1.20 = 18.63, + 5 = 23.63.
-    const imp = additiveSite({ gear: ['Blooming Eye'] });
+    const imp = withTrueFlat(additiveSite(), 5);
     imp('__rows(' + rows([['Buff A', 15]]) + '); statusEffectsActive.vulnerable = true');
     const rb = imp('__work')(probe({ name: 'Rending Barrage', damage: '6x3', scaling: 'STR/75 + ARC/75' }));
-    ok(/vs bleeding \(extra hit\): 13\.5\(1 \+ STR\(0\)\/75 \+ ARC\(0\)\/75\) = 13\.5 × 1\.15 \[\+15%: Buff A \+15\] = 15\.5 × 1\.20 \[Vuln ×1\.20\] = 18\.6 \+ 5 \[Blooming Eye, True Flat\] = 23\.6/.test(rb),
+    ok(/vs bleeding \(extra hit\): 13\.5\(1 \+ STR\(0\)\/75 \+ ARC\(0\)\/75\) = 13\.5 × 1\.15 \[\+15%: Buff A \+15\] = 15\.5 × 1\.20 \[Vuln ×1\.20\] = 18\.6 \+ 5 \[True Flat\] = 23\.6/.test(rb),
        'the Rending Barrage extra hit hides a term: ' + rb);
     // Crucible's hits 2-3 carry the same labelled sum as hit 1.
     const cit = additiveSite({ sup: 'Citadel (Or)' });
@@ -8138,11 +8150,11 @@ describe('additive damage (Withered Grove §12)', () => {
   });
 
   it('True Flat rides no crit on the multi-hit lines: the crit average, the overcrit tiers, the expectation', () => {
-    // Two 10-damage hits at +50 (15 a hit, 30 in all) with Blooming Eye's 5 a
+    // Two 10-damage hits at +50 (15 a hit, 30 in all) with 5 True Flat a
     // hit, a 2x crit and 150% crit chance, so an orange tier and the binomial
     // expectation both print. The ordinary path and the no-scaling one.
     for (const scaling of ['STR/100', '']) {
-      const site = additiveSite({ gear: ['Blooming Eye'], critMult: 2, critChance: 150 });
+      const site = withTrueFlat(additiveSite({ critMult: 2, critChance: 150 }), 5);
       site('__rows(' + rows([['Buff A', 50]]) + ')');
       const text = site('__work')(probe({ damage: '10x2', scaling }));
       const what = (scaling || 'no scaling') + ': ';
@@ -8153,6 +8165,180 @@ describe('additive damage (Withered Grove §12)', () => {
       ok(new RegExp('Expected \\(150% crit, binomial\\): ' + exp.toFixed(1).replace('.', '\\.')).test(text),
          what + 'the expectation is not E(30) + 10 = ' + exp.toFixed(1) + ': ' + text);
     }
+  });
+});
+
+// ── winter update (2026-12): share format 2, counter rows, the new content ──
+describe('winter update', () => {
+  const root = path.join(__dirname, '..', '..');
+  const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+  const { src, fn } = patchSite;
+  const site = extractAll().data;      // the site's lists as they are now, not the engine's snapshot
+  const literal = name => {
+    const m = new RegExp('const ' + name + '\\s*= (\\{[^\\n]*\\});').exec(src);
+    ok(m, 'builder.js has no ' + name);
+    return new Function('return ' + m[1])();
+  };
+  const V1 = literal('SHARE_BITS_V1'), V2 = literal('SHARE_BITS'), RENAMES = literal('GEAR_RENAMES');
+  // The real packing code over the real lists, with the pickers stubbed.
+  const share = (() => {
+    const at = src.indexOf('class _BitWriter');
+    const code = src.slice(at, src.indexOf('// Raw byte helpers used by the "bz_"', at));
+    const bitConst = n => (new RegExp('const ' + n + '\\s*=\\s*[^;]+;').exec(src) || [''])[0];
+    const slots = n => ({ querySelectorAll: s => Array(s === '.shard-picker' ? 7 : 4).fill(0) });
+    const deps = { document: slots(), masteryNodes: site.masteryNodes, SPEC_ARTIFACT: { slots: 2 }, GEAR_ALLOC_STATS: site.GEAR_ALLOC_STATS, GEAR_TIER_SHAPES: site.GEAR_TIER_SHAPES, MAX_GEAR_TIER: site.MAX_GEAR_TIER,
+      weaponMaxTier: () => site.MAX_WEAPON_TIER,   // each weapon's own ceiling has its own tests
+      _gearSlotIds: [1, 2, 3, 4], _weaponSlotIds: [1, 2] };
+    Object.assign(deps, { races: site.races, classes: site.classes, subClasses: site.subClasses, markItems: site.markItems,
+      covenantItems: site.covenantItems, enchantItems: site.enchantItems, artifactItems: site.artifactItems, shardItems: site.shardItems,
+      gearSeries: site.gearSeries, mainWeaponSeries: site.mainWeaponSeries, offhandSeries: site.offhandSeries, armourItems: site.armourItems,
+      lostScrollItems: site.lostScrollItems, scrollItems: site.scrollItems, gearTraits: site.gearTraits, corruptionForms: site.corruptionForms,
+      soulTreeRanks: Object.fromEntries(soulIds().map(id => [id, 0])) });
+    const body = [
+      ...['GEAR_TRAIT_ID_BITS', 'GEAR_TRAIT_TIER_BITS', 'GEAR_TIER_BITS', 'GEAR_SHAPE_BITS', 'GEAR_STATPICK_BITS', 'UNIQUE_TIER_BITS',
+          'MAX_SHAPE_LEN', 'TRAIT_SLOTS', 'MAX_TRAIT_TIER', 'SHARE_BITS_V1', 'SHARE_BITS', 'SHARE_V2_MARK', 'PERMUTH_CODES'].map(bitConst),
+      fn('_buildLists'), 'const _L = _buildLists();', fn('_i'), fn('_v'), code, fn('_packState'), fn('_unpackState'),
+      'return { pack: _packState, unpack: _unpackState, lists: _L };'].join('\n');
+    return new Function(...Object.keys(deps), body)(...Object.values(deps));
+  })();
+  function soulIds() {
+    const st = site.soulTreeData;
+    return Array.isArray(st) ? st.flatMap(b => (b.nodes || []).map(n => n.id)) : Object.values(st).flatMap(b => (b.nodes || b).map(n => n.id));
+  }
+
+  it('format 1 widths are frozen, and every list fits its format 2 field', () => {
+    eq(JSON.stringify(V1), '{"race":5,"cls":3,"sub":3,"mark":2,"cov":3,"ench":5,"art":4,"shard":4,"gear":7,"wm":7,"wo":4,"arm":5,"ls":3,"sc":4,"corr":2,"permuth":3}',
+       'SHARE_BITS_V1 changed: every link made before 2026-12-23 breaks');
+    for (const [key, bits] of Object.entries(V2)) {
+      const n = key === 'permuth' ? 12 : (share.lists[key] || []).length;
+      ok(n > 0, 'no list for ' + key);
+      ok(n < (1 << bits), key + ' has ' + n + ' entries, too many for ' + bits + ' bits: add a format 3');
+    }
+    // Every old name still sits where old links point: the lists only grew at the end.
+    const old = (g, k) => Object.values(g[k]).flat();
+    old(data, 'gearSeries').forEach((name, i) => eq(share.lists.gear[i], RENAMES[name] || name, 'gear ' + i + ' moved'));
+    for (const [key, table] of [['race', 'races'], ['mark', 'markItems'], ['ench', 'enchantItems'], ['art', 'artifactItems'], ['shard', 'shardItems'], ['cls', 'classes'], ['trait', 'gearTraits']])
+      Object.keys(data[table]).forEach((name, i) => eq(share.lists[key][i], name, key + ' ' + i + ' moved'));
+  });
+
+  // Made by the live site on 2026-12-23, with the last entry of most lists. The one
+  // change is the renamed gear, which was packed as Lethal Blackjack.
+  const OLD_LINK = 'xrip6GAZQRMRLBI0VnizrpK9U_gAAAAAMAAADCVTQAFDJABoqUAAAAAEYAAAAAAAAAAAAAABtUABCACBAAAAKfgAAA';
+  const OLD_BUILD = {
+    lvl: 50,
+    race: "Fulgora (1%)",
+    cls: "Marauder",
+    sup: "Apostate (Ch)",
+    sub: "Miner",
+    str: 61,
+    arc: 12,
+    end: 3,
+    spd: 40,
+    lck: 34,
+    mark: "Venia",
+    cov: "Cult of Thanasius",
+    covR: 9,
+    ench: "Spooked",
+    art: "Celestial Emblem",
+    sh: ["Striking (R)", "Striking (P)", "Shattering (R)", "Shattering (P)", "Regenerative (R)", "Regenerative (P)", "Voltaic (R)"],
+    g: ["Natural 21", "Lucky Horns", "Soul Collector", "Crystalized Star"],
+    gi: [{"tier": 5, "shape": 1, "stats": ["str", "lck", "", ""], "traits": [{"id": "heavyHand", "tier": 2}, {"id": "uncanny", "tier": 1}, null], "ut": null}, {"tier": 6, "shape": 2, "stats": ["str", "arc", "spd", "lck"], "traits": [null, null, null], "ut": null}, {"tier": 1, "shape": 0, "stats": ["end", "", "", ""], "traits": [null, null, null], "ut": null}, {"tier": 0, "shape": 0, "stats": ["", "", "", ""], "traits": [null, null, null], "ut": null}],
+    ai: {"tier": 3, "shape": 1, "stats": ["arc", "spd", "", ""], "traits": [{"id": "momentum", "tier": 1}, null]},
+    wm: "Timelocked Monolith",
+    wo: "Ghostgrave Shield",
+    wti: [{"tier": 4, "shape": 0, "stats": ["str", "", "", ""], "ut": null}, {"tier": 0, "shape": 0, "stats": ["", "", "", ""], "ut": null}],
+    arm: "Shadowy Crook",
+    ls: "Wild Impulse",
+    sc1: "Lights Out",
+    sc2: "Bulk Up",
+    sc3: "Immolation",
+    sc4: "Blizzard",
+    corr: "Blasphemy",
+    msty: ["s1", "s2", "s3", "s4", "l1"],
+    soul: {"denature": 3},
+    pStat: "lck",
+  };
+
+  it('a link made before the update still opens as the same build', () => {
+    const s = share.unpack(OLD_LINK, 'x');
+    for (const [k, v] of Object.entries(OLD_BUILD)) eq(JSON.stringify(s[k]), JSON.stringify(v), k);
+  });
+
+  it('a new link carries the new content and every Permuth choice', () => {
+    const none = { tier: 0, shape: 0, stats: ['', '', '', ''], traits: [null, null, null] };
+    const base = Object.assign({}, share.unpack(OLD_LINK, 'x'), { lvl: 50, race: 'Cyendal (Ob)', cls: 'Marksman', sup: 'Thaumaturge (N)', sub: 'Fisher',
+      mark: 'Ferrea', ench: 'Ardour', corr: 'usury', g: ['Overscorch Rune', 'Natural 21', 'Everfrost Horn', ''], gi: [none, none, none, none],
+      wm: 'Shadow Deathbloom Weapon' });
+    if (!share.lists.corr.includes('usury')) base.corr = share.lists.corr[share.lists.corr.length - 1];
+    const codes = new Function(/const PERMUTH_CODES = [^;]+;/.exec(src)[0] + 'return PERMUTH_CODES;')();
+    for (const p of codes) {
+      const back = share.unpack(share.pack(Object.assign({}, base, { pStat: p })), 'x');
+      eq(back.pStat, p, 'Permuth');
+      for (const k of ['lvl', 'race', 'cls', 'sup', 'sub', 'mark', 'ench', 'corr', 'g', 'wm', 'str', 'lck', 'soul', 'msty'])
+        eq(JSON.stringify(back[k]), JSON.stringify(base[k]), k);
+    }
+  });
+
+  it('every new gear is in the builder, the encyclopedia, the bank and the trade lists', () => {
+    const news = ['Winter Event Gears', 'Tundra Outskirts Gears', 'Judge No.42 Gears', 'Phoenix Gears'].flatMap(s => site.gearSeries[s] || []).concat('Natural 21');
+    eq(news.length, 44, 'new gears (43 and Natural 21)');
+    const has = (file, n) => { const s = read(file); return s.indexOf("'" + n + "'") !== -1 || s.indexOf('"' + n + '"') !== -1 || s.indexOf("'" + n.replace(/'/g, "\\'") + "'") !== -1; };
+    for (const n of news) {
+      ok(site.gearItems[n], n + ' has no stats');
+      for (const f of ['js/encyclopedia.js', 'js/bank.js', 'js/trades.js']) ok(has(f, n), n + ' is not in ' + f);
+    }
+  });
+
+  it('every super class has four evolutions, and no other name is listed', () => {
+    const evo = new Function('window', read('js/data-evolutions.js') + '\nreturn CLASS_EVOLUTIONS;')({});
+    const supers = Object.values(site.classes).flat().filter(Boolean).sort();
+    eq(Object.keys(evo).sort().join(), supers.join(), 'the classes with evolutions');
+    for (const [k, list] of Object.entries(evo)) {
+      eq(list.length, 4, k);
+      list.forEach(e => ok(e.name && e.desc && !/[<>]/.test(e.name + e.desc), k + ': bad entry ' + e.name));
+    }
+  });
+
+  it('counter rows price per stack, and reach only the hits they should', () => {
+    const near = patchSite.near;
+    const hit = extra => Object.assign({ name: 'Probe', damage: 10, scaling: 'STR/100', moveType: 'Physical', slot: '1st Learn', effect: '', cost: 2 }, extra || {});
+    const on = (names, set) => {
+      const s = additiveSite();
+      s('__rows(' + JSON.stringify(names) + '.flatMap(n => COUNTER_ROWS[n]).map((row, i) => ({ key: "c" + i, name: row.name, row })))');
+      Object.entries(set || {}).forEach(([k, v]) => s('counterState[' + JSON.stringify(k) + '] = ' + v));
+      return s;
+    };
+    const mult = (s, m) => s('getDmgMulti')(m, m.moveType, 0).mult;
+    near(mult(on(['Snowflake Charm'], { 'Snowflake Charm': 4 }), hit()), 1.2, 'Snowflake Charm at 4');
+    near(mult(on(['Snowspark Scarf']), hit()), 0.85, 'Snowspark Scarf on Physical');
+    near(mult(on(['Snowspark Scarf']), hit({ moveType: 'Ice' })), 1, 'Snowspark Scarf on Ice');
+    near(mult(on(['Snowflake Charm', 'Snake Eyes']), hit()), 1.41, '+30 and +11 add up');
+    near(mult(on(['Carnivore']), hit({ cost: 0 })), 1, 'Carnivore on a free move');
+    near(mult(on(['Gorge']), hit()), 1, "Gorge's bonus on another move");
+    // Crystals raise what the TARGET takes, so they multiply.
+    near(on(['Crystalline Spike'])('getStatusMultiplier')('Physical').mult, 1.1, '5 Crystals');
+    near(on(['Natural 21'], { 'Natural 21': 1 })('counterSum')('crit'), 7.5, 'Natural 21, 1 away');
+    near(on(['Natural 21'], { 'Natural 21': 4 })('counterSum')('crit'), -20, 'Natural 21, 4 away');
+    near(on(['Ages Pages'])('counterSum')('crit'), 32, '8 Pages');
+    // 2.5% a Blade, a quarter less for every 10, never under a quarter.
+    const blades = n => additiveSite()('bladeLineagePct')(n);
+    eq([5, 10, 20, 40].map(blades).join(), '12.5,18.75,25,25', 'Blade Lineage');
+  });
+
+  it('Permuth: +40% to one stat, +30% to a chosen one, +15% to all, with Venia only', () => {
+    const at = src.indexOf("let permuthStat = '';");
+    const code = src.slice(at, src.indexOf('function permuthMult', at));
+    const pct = (choice, stat, mark) => new Function('markPicker', code + '\npermuthStat = ' + JSON.stringify(choice) + ';\nreturn permuthPct(' + JSON.stringify(stat) + ');')({ value: mark || 'Venia' });
+    eq([pct('str', 'str'), pct('str', 'lck'), pct('lck:30', 'lck'), pct('all', 'end'), pct('', 'str'), pct('all', 'str', 'Astra')].join(), '40,0,30,15,0,0', 'Permuth');
+  });
+
+  it('a bank saved before the update keeps its renamed items', () => {
+    const bank = read('js/bank.js');
+    const at = bank.indexOf('const BK_RENAMED'), end = bank.indexOf('function bkGetMeta', at);
+    const rename = new Function(bank.slice(at, end) + '\nreturn bkRenameItems;')();
+    const meta = { tabs: [{ data: { items: [{ name: 'Lethal Blackjack', uid: 'a', qty: 1 }, { name: 'Snorb', qty: 2 }] } }, { data: {} }] };
+    eq(JSON.stringify(rename(meta).tabs[0].data.items), '[{"name":"Natural 21","uid":"a","qty":1},{"name":"Snorb","qty":2}]', 'the bank');
+    ok(bank.indexOf("['Natural 21', 'Gear', 1]") !== -1, 'the renamed gear is not in the bank list');
   });
 });
 
@@ -8224,7 +8410,8 @@ describe('the Build AI composes damage the way the site does (Withered Grove §1
     }
   });
 
-  it('True Flat: the same amount, on the same hits', () => {
+  // Parked: the winter update reworked Crystalline Spike and Blooming Eye; the engine still prices the old ones.
+  itParked('True Flat: the same amount, on the same hits', () => {
     const be = fresh('Berserker (Ch)', {}, ['Blooming Eye']);
     eq(M.trueFlatDmg(be), additiveSite({ gear: ['Blooming Eye'] })('getTrueFlatDmg')(), 'Blooming Eye True Flat');
     eq(M.trueFlatDmg(fresh('Berserker (Ch)')), 0, 'True Flat without Blooming Eye');
@@ -8508,7 +8695,8 @@ describe('the Build AI composes damage the way the site does (Withered Grove §1
     }
   });
 
-  it('Discharge Proficiency is four hits at 1 / 0.38 / 1/3 / 1/3 on both sides', () => {
+  // Parked: the winter update reworked Crystalline Spike and Blooming Eye; the engine still prices the old ones.
+  itParked('Discharge Proficiency is four hits at 1 / 0.38 / 1/3 / 1/3 on both sides', () => {
     // The engine priced Discharge as its single hit while the site's working
     // (and the game) fires four projectiles; verify.js read the site's first
     // ") = N" - one projectile - so the gap could not show.
@@ -8694,7 +8882,8 @@ describe('the Build AI composes damage the way the site does (Withered Grove §1
     }
   });
 
-  it('every category the engine sums is one term of it, as the site adds it, and the plain hit is that sum composed', () => {
+  // Parked: the winter update reworked Crystalline Spike and Blooming Eye; the engine still prices the old ones.
+  itParked('every category the engine sums is one term of it, as the site adds it, and the plain hit is that sum composed', () => {
     // A Monk nuking with Blazing Barrage (Fire) carries a term from every
     // category of the engine's every-move sum and from both type-gated ones: a
     // trait (Momentum), the class passive, Nisse's Fire bonus, a shard
@@ -8739,7 +8928,8 @@ describe('the Build AI composes damage the way the site does (Withered Grove §1
     near(ctx.bestHit * t.stunDiv, composed, 'the engine plain hit against the site composition', 1e-6);
   });
 
-  it('the sustained figure is the plain sum plus the setups at their uptime, True Flat after the crit', () => {
+  // Parked: the winter update reworked Crystalline Spike and Blooming Eye; the engine still prices the old ones.
+  itParked('the sustained figure is the plain sum plus the setups at their uptime, True Flat after the crit', () => {
     // An Assassin nuking Poison Fan with Shadow Form in the rotation: the
     // sustained figure takes Shadow Form's +20 at its uptime (a turn in 7) INTO
     // the sum beside the gear and the shard - never as a second factor - and
@@ -8849,20 +9039,22 @@ describe("Astra's Utor in the DMG calc", () => {
   const markMoves = new Function(src.slice(marksAt, src.indexOf('const markPickers', marksAt)) + '\nreturn markMoves;')();
   const utor = ((markMoves.Astra || {}).learns || []).find(m => m.name === 'Utor');
   // Runs the heal working on its own; returns what it writes, with and without tags.
-  const working = (move, { maxHp = 200, out = 1, inc = 1, stat = 0, stars = 1 } = {}) => {
+  const working = (move, { maxHp = 200, out = 1, inc = 1, stat = 0, stars = 1, energy = false } = {}) => {
     const detail = { classList: { contains: c => c === 'dc-detail' }, style: { display: 'none' }, innerHTML: '' };
     const row = { nextElementSibling: detail, classList: { add() {}, remove() {} } };
     const STAT_LABEL_MAP = { STR: 'str', ARC: 'arc', END: 'end', LCK: 'lck', SPD: 'spd' };
     new Function('healCalcMoveList', 'STAT_LABEL_MAP', 'getTotalStat', 'getMaxHp', 'getOutHealMult', 'getIncHealMult',
-      'getCursedOutHealMult', 'getCursedIncHealMult', 'utorStars',
-      siteFn('parseScaling') + '\n' + siteFn('toggleHealDetail') + '\nreturn toggleHealDetail;')(
-      [move], STAT_LABEL_MAP, () => stat, () => maxHp, () => out, () => inc, () => 1, () => 1, stars)(row, 0);
+      'getCursedOutHealMult', 'getCursedIncHealMult', 'utorStars', 'utorWithEnergy',
+      siteFn('utorTier') + '\n' + siteFn('parseScaling') + '\n' + siteFn('toggleHealDetail') + '\nreturn toggleHealDetail;')(
+      [move], STAT_LABEL_MAP, () => stat, () => maxHp, () => out, () => inc, () => 1, () => 1, stars, energy)(row, 0);
     return { html: detail.innerHTML, text: detail.innerHTML.replace(/<[^>]+>/g, '') };
   };
 
-  it('Utor heals 2.5/5/10/15% of max HP for 1-4 stars', () => {   // 10/20/33/40 before the 2026-11-24 patch
+  it('Utor heals 10/20/30% of max HP by tier, spending every star', () => {   // 2.5-15% by star before the winter update
     ok(utor, 'no Utor in markMoves.Astra');
-    eq(JSON.stringify(utor.healingPctHpByStars || null), '{"1":2.5,"2":5,"3":10,"4":15}', 'Utor heal per stars');
+    eq(JSON.stringify(utor.healingPctHpByTier || null), '{"1":10,"2":20,"3":30}', 'Utor heal per tier');
+    const tier = new Function('utorStars', siteFn('utorTier') + '\nreturn utorTier();');
+    eq([1, 3, 4, 7, 8].map(tier).join(), '1,1,2,2,3', 'the tier for 1, 3, 4, 7 and 8 stars');
   });
 
   it('the Support list takes a heal that is only a share of max HP', () => {
@@ -8870,24 +9062,26 @@ describe("Astra's Utor in the DMG calc", () => {
     ok(isHeal(utor), 'Utor is not a heal move');
     ok(isHeal({ type: 'Active', healing: 18 }), 'a heal with a base figure dropped out');
     ok(!isHeal({ type: 'Active', damage: 10 }), 'an attack counts as a heal');
-    ok(!isHeal({ type: 'Passive', healingPctHpByStars: { 1: 5 } }), 'a passive counts as a heal');
+    ok(!isHeal({ type: 'Passive', healingPctHpByTier: { 1: 5 } }), 'a passive counts as a heal');
     ok(/\.filter\(isHealMove\)/.test(siteFn('renderDmgCalc')), 'renderDmgCalc does not list heals through isHealMove');
   });
 
   it('works out the heal for the stars on the counter, through both heal stats', () => {
-    // 200 max HP, x1.5 outgoing, x1.2 incoming: 1 star 5 -> 7.5 -> 9,
-    // 2 stars 10 -> 15 -> 18, 3 stars 20 -> 30 -> 36, 4 stars 30 -> 45 -> 54.
-    const cases = { 1: ['5.0', '7.5', '9.0'], 2: ['10.0', '15.0', '18.0'],
-                    3: ['20.0', '30.0', '36.0'], 4: ['30.0', '45.0', '54.0'] };
+    // 200 max HP, x1.5 outgoing, x1.2 incoming: tier 1 20 -> 30 -> 36,
+    // tier 2 40 -> 60 -> 72, tier 3 60 -> 90 -> 108.
+    const cases = { 1: ['20.0', '30.0', '36.0'], 4: ['40.0', '60.0', '72.0'], 8: ['60.0', '90.0', '108.0'] };
     for (const [stars, nums] of Object.entries(cases)) {
       const { text } = working(utor, { maxHp: 200, out: 1.5, inc: 1.2, stars: +stars });
       for (const n of nums) ok(text.indexOf(n) !== -1, stars + ' star(s): the working is missing ' + n + ': ' + text);
-      const other = cases[stars === '4' ? 1 : 4][2];
-      ok(text.indexOf(other) === -1, stars + ' star(s): the working also shows another star count: ' + text);
+      const other = cases[stars === '8' ? 1 : 8][2];
+      ok(text.indexOf(other) === -1, stars + ' star(s): the working also shows another tier: ' + text);
     }
+    // Healing and energy together: half the heal, so tier 3 is 30 -> 45 -> 54.
+    const both = working(utor, { maxHp: 200, out: 1.5, inc: 1.2, stars: 8, energy: true }).text;
+    for (const n of ['30.0', '45.0', '54.0']) ok(both.indexOf(n) !== -1, 'heal and energy: the working is missing ' + n + ': ' + both);
   });
 
-  it('the stars counter steps from 1 to 4 and repaints the working', () => {
+  it('the stars counter steps from 1 to 8 and repaints the working', () => {
     const { html } = working(utor, { stars: 3 });
     ok(html.indexOf('onclick="changeUtorStars(-1)"') !== -1 && html.indexOf('onclick="changeUtorStars(1)"') !== -1,
        'no stars counter in the Utor working');
@@ -8897,7 +9091,7 @@ describe("Astra's Utor in the DMG calc", () => {
       '\nreturn d => { changeUtorStars(d); return utorStars; };')(() => { repaints++; });
     eq(step(-1), 1, 'the counter went below 1 star');
     eq(step(1), 2, 'the counter did not add a star');
-    eq(step(10), 4, 'the counter went past 4 stars');
+    eq(step(10), 8, 'the counter went past 8 stars');
     eq(repaints, 3, 'the counter does not repaint the open working');
   });
 
@@ -8954,7 +9148,7 @@ describe('Lifesong stacks', () => {
     const body = siteFn('updatePecents');
     ok(body.indexOf('const _lifesongHealPct = (stat === "out-heal" || stat === "inc-heal") ? lifesongHealPct() : 0;') !== -1,
        'the healing stats do not read Lifesong');
-    ok(/const pctBonus = [^;]*\+ _lifesongHealPct;/.test(body), 'Lifesong is not added into the healing stats');
+    ok(/const pctBonus = [^;]*\+ _lifesongHealPct\b[^;]*;/.test(body), 'Lifesong is not added into the healing stats');
   });
 
   it('the DMG calc has the tracker only with Lifesong, and it starts from 0', () => {

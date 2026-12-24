@@ -265,7 +265,7 @@
     });
     const drops = x => bossLoot.some(k => distance(k, x.e.key, 2) <= Math.min(2, slack(k.length)));
     add('gear-boss', 'gear', 'Name a gear that drops from a boss or mini boss',
-        gear(x => /^(boss|shade)/i.test(x.series) || drops(x)));
+        gear(x => /^(boss|shade|judge|phoenix)/i.test(x.series) || drops(x)));
     add('gear-trait', 'gear', 'Name a gear trait',
         Object.keys(S.gearTraits).map(id => makeEntry('trait', S.gearTraits[id].name, 0)));
 
@@ -274,6 +274,12 @@
     [S.mainWeaponSeries, S.offhandSeries].forEach(table => Object.keys(table).forEach(series => {
       Object.keys(table[series]).forEach(name => {
         const type = table[series][name].type;
+        // The winter sets are listed whole: the game's notes don't name their weapons.
+        if (type === 'Any type') {
+          const set = name.replace(/ Weapon$/, '');
+          weapons.push({ type, e: makeEntry('weapon', set, 0, [name, name + 's']) });
+          return;
+        }
         const alts = series === 'Unique' || series === 'Shields' ? [] : [series + ' ' + type];
         if (series === 'Dragon') alts.push('Dragon Bone ' + type, 'Dragonbone ' + type);
         if (series === 'Blight') alts.push('Blightrock ' + type);
@@ -283,7 +289,9 @@
       });
     }));
     const PLURAL = { Gauntlets: 'a set of gauntlets or cestus', Axe: 'an axe', Staff: 'a staff', Shield: 'a shield' };
-    Array.from(new Set(weapons.map(w => w.type))).forEach(t => {
+    add('weapon-winter', 'weapons', 'Name a weapon set added in the Winter update',
+        weapons.filter(w => w.type === 'Any type').map(w => w.e));
+    Array.from(new Set(weapons.map(w => w.type))).filter(t => t !== 'Any type').forEach(t => {
       add('weapon-' + t.toLowerCase(), 'weapons', 'Name ' + (PLURAL[t] || 'a ' + t.toLowerCase()),
           weapons.filter(w => w.type === t).map(w => w.e));
     });

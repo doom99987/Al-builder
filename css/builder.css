@@ -2069,3 +2069,11 @@ h2 {
 @media (prefers-reduced-motion: reduce) {
   #page-builder .info-jump-flash { animation: none; }
 }
+
+/* Class evolutions: the line that says the list is for reading only. */
+.evo-note {
+  color: #9a9a9a;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 4px 0 8px;
+}

@@ -1482,3 +1482,7 @@
 .enc-npc-stock-row:last-child { border-bottom: none; }
 .enc-npc-stock-price { font-size: 12px; color: #ddaa00; font-weight: 700; margin-left: auto; }
 .enc-npc-stock-note  { font-size: 11px; color: #777; font-style: italic; }
+
+/* Texts that carry their own line breaks (dice tables, quest steps). */
+.enc-mech-status-desc,
+.enc-quest-desc { white-space: pre-line; }

@@ -45,7 +45,7 @@
   -->
   <link rel="stylesheet" href="css/base.css?v=12">
   <link rel="stylesheet" href="css/nav.css?v=19">
-  <link rel="stylesheet" href="css/builder.css?v=32">
+  <link rel="stylesheet" href="css/builder.css?v=33">
   <link rel="stylesheet" href="css/qte.css?v=16">
   <link rel="stylesheet" href="css/mobile.css?v=20">
   <link rel="stylesheet" href="css/auth.css?v=25">
@@ -56,7 +56,7 @@
   <!-- Trades and LF Party are disabled (2026-09-23)
   <link rel="stylesheet" href="css/party.css?v=12"> -->
   <link rel="stylesheet" href="css/builds.css?v=6">
-  <link rel="stylesheet" href="css/encyclopedia.css?v=7">
+  <link rel="stylesheet" href="css/encyclopedia.css?v=8">
   <link rel="stylesheet" href="css/lore.css?v=1">
   <!-- Matchmaking is disabled (2026-09-11) - restore by uncommenting every block with this marker.
   <link rel="stylesheet" href="css/matchmaking.css?v=8"> -->
@@ -270,6 +270,10 @@
       <div class="home-panel">
         <div class="home-panel-title">What's New</div>
         <ul class="home-changelog">
+          <li>
+            <span class="home-cl-tag home-cl-tag-new">New</span>
+            <span class="home-cl-text">Winter update: the bow classes, 3 races, 43 gears, 7 weapon sets, 4 enchants, the Tempurus and Ferrea marks, the Necromancer and Withered Grove reworks, and class evolutions</span>
+          </li>
           <li>
             <span class="home-cl-tag home-cl-tag-new">New</span>
             <span class="home-cl-text">Lost Lore: a daily trivia game where rarer answers score more, with a leaderboard and a practice mode</span>
@@ -1281,6 +1285,10 @@
           <h3 class="moves-section-title">Mastery Passives</h3>
           <div id="mastery-info-content"></div>
         </div>
+        <div id="evolution-info-section" class="enchant-info-section" style="display:none">
+          <h3 class="moves-section-title">Class Evolutions</h3>
+          <div id="evolution-info-content"></div>
+        </div>
         <div id="moves-content">
           <p class="moves-placeholder">Make a selection to view moves.</p>
         </div>
@@ -1720,6 +1728,7 @@
     core.js            : global constants, QTE SFX, ping sim, LB hook, dmgcalc state
     data-class-moves.js: classMoves data (read by builder + move-renderer)
     data-race-moves.js : raceMoves data  (read by move-renderer)
+    data-evolutions.js : class evolutions and the bow supers' masteries, text only (builder + encyclopedia)
     move-renderer.js   : move card HTML generators + renderMoves()
     builder.js         : full builder UI (stats, pickers, dmgcalc, soul/mastery trees, build I/O)
     qte.js             : all 17 QTE trainer IIFEs
@@ -1727,23 +1736,24 @@
     lore-data.js       : Lost Lore's questions and rules; lore.js, its page, reads the data in
                          builder.js, data-*-moves.js and encyclopedia.js, so it comes after them
 -->
-<script src="js/core.js?v=18"></script>
-<script src="js/data-class-moves.js?v=28"></script>
-<script src="js/data-race-moves.js?v=23"></script>
+<script src="js/core.js?v=19"></script>
+<script src="js/data-class-moves.js?v=29"></script>
+<script src="js/data-race-moves.js?v=24"></script>
+<script src="js/data-evolutions.js?v=1"></script>
 <script src="js/move-renderer.js?v=14"></script>
-<script src="js/builder.js?v=127"></script>
+<script src="js/builder.js?v=128"></script>
 <script src="js/qte-guard.js?v=3"></script>
 <script src="js/qte-rules.js?v=3"></script>
 <script src="js/qte.js?v=28"></script>
 <script src="js/saved-builds.js?v=16"></script>
-<script src="js/trades.js?v=57"></script>
+<script src="js/trades.js?v=58"></script>
 <!-- Trades and LF Party are disabled (2026-09-23)
-<script src="js/party.js?v=33"></script> -->
-<script src="js/builds.js?v=8"></script>
-<script src="js/encyclopedia.js?v=29"></script>
-<script src="js/lore-data.js?v=1"></script>
+<script src="js/party.js?v=34"></script> -->
+<script src="js/builds.js?v=9"></script>
+<script src="js/encyclopedia.js?v=30"></script>
+<script src="js/lore-data.js?v=2"></script>
 <script src="js/lore.js?v=1"></script>
-<script src="js/bank.js?v=11"></script>
+<script src="js/bank.js?v=12"></script>
 <script src="js/overlay.js?v=4"></script>
 <!-- Donations are disabled (2026-09-22)
 <script src="js/donation.js?v=6"></script> -->
@@ -1906,7 +1916,7 @@
     ['Golem Rune Core','Gear',1,1],['Grain of Balance','Gear',1,1],
     ['Haze Chunk','Ingredient',1,1],['Hightail','Ingredient',1,1],
     ['Imbued Chains','Gear',1,1],['Imperial Headband','Gear',1,1],['Impure Crown','Gear',1,1],
-    ['Laneus Ore','Ore',1,1],['Lethal Blackajck','Gear',1,1],["Madseer's Codex",'Gear',1,1],
+    ['Laneus Ore','Ore',1,1],['Natural 21','Gear',1,1],["Madseer's Codex",'Gear',1,1],
     ['Magma Charm','Gear',1,1],['Molten Carapace','Gear',1,1],['Mushroom Cap','Ingredient',1,1],
     ['Party Egg','Gear',1,1],["Pathfinder's Mark",'Gear',1,1],['Phantom Ooze','Gear',1,1],
     ['Rabbit Pelt','Gear',1,1],["Rabbit's Foot",'Gear',1,1],
@@ -2277,7 +2287,7 @@
   // Deliberately a BANNER and not an automatic reload. A tab may be sitting on
   // an unsaved build, and reloading it out from under someone would destroy
   // their work. Offer the reload; let them pick the moment.
-  const SITE_VERSION    = '2026-12-23.1';
+  const SITE_VERSION    = '2026-12-23.2';
   const VERSION_POLL_MS = 600000;   // 10 minutes
 
   (function watchSiteVersion() {

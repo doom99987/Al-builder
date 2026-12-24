@@ -254,12 +254,30 @@ gear/artifact/weapon tier values and the crit rework **do** feed the damage
 calculator through the stat rows. The following are recorded and displayed but compute
 nothing: most stat milestones (Luck 25's crit damage and the STR / ARC 110 damage
 perks do compute), most of the Corruption Forms (the Blasphemy Notch, Tyranny's
-Condemned and Heresy's Light Force are DMG-calculator switches), the Corrupt
-Power gears' spend effects apart from the ones with a DMG-calculator switch
-(Crystalline Spike, Blooming Eye, Lucky Horns, Ages Pages), and most of the new
+Condemned and Heresy's Light Force are DMG-calculator switches), and most of the
 races' and enchants' passives (a few are DMG-calculator controls that do compute,
 e.g. Boreas's Frost Stacks, Drauga's Enhanced Bloodlust, and Midas's Luck stacks,
 which also reach the Luck row and crit chance).
+
+#### Winter update (2026-12): counter rows, and what is text only
+
+- **`COUNTER_ROWS`** (`js/builder.js`, § COUNTER ROWS) is where a gear, enchant,
+  mark, race or class effect that depends on a count is priced: one entry per
+  item, with the count's range and functions for `dmg`, `crit`, `critMult`,
+  `target`, `proc` and so on. The DMG BONUS list draws the counter, and
+  `getActiveDmgTerms` / `getStatusMultiplier` / the crit readouts read it. Add a
+  new "+X% per stack" item there, not as a new layer. `skip: true` says the
+  item's own text must not become an automatic row.
+- **Text only**: class evolutions and the bow supers' masteries
+  (`js/data-evolutions.js`; the tree layout was not published, so those masteries
+  are not in `masteryClassData`), Swordmancer, Fisher, the Usury form, Corrupt
+  Cards, Books of Command, Primus, and the new bosses' numbers.
+- The seven weapon sets are one entry each ("Snowchime Weapon", type "Any type"):
+  the notes never name the single weapons.
+- `GEAR_RENAMES` (builder) and `BK_RENAMED` (bank) carry renamed items in saved
+  data: Lethal Blackjack is now Natural 21.
+- Blooming Eye's defence pierce is not calculated: the calculator models no enemy
+  defence.
 
 **The DMG calculator uses the §12 damage formula** ("Part2 New Damage Formula",
 since 2026-09-21): every "+X% damage" is ADDED into one Multi sum, and only the
@@ -282,9 +300,10 @@ target's statuses and the crit multiply. Per hit:
   from its game text.
 - Multipliers: `getStatusMultiplier` (Vulnerable, ×1.25 with Crusher; Hexed;
   Fractured; Tyranny's Condemned; the Sinister Gaze reflections), `getBossResMult`,
-  and the crit. Flat is Crystalline Spike (`getFlatDmgBonus`); TrueFlat is
-  Blooming Eye (`getTrueFlatDmg`), added per hit after the crit. Nothing feeds
-  TrueMulti or TrueDR.
+  the `target` part of `COUNTER_ROWS`, and the crit. Flat (`getFlatDmgBonus`) and
+  TrueFlat (`getTrueFlatDmg`, added per hit after the crit) both return 0 since the
+  winter update reworked the two gears that fed them; the steps are still in every
+  damage path. Nothing feeds TrueMulti or TrueDR.
 - The old per-layer multipliers (`getActiveDmgMult`, `getShardOfBlightMult`,
   `getBlizzardMult`, `getMilestoneDmgMult`) are gone; each is a `…Pct` term now.
   `getEnchantMult` stays only for DeathBeak's proc, which takes the enchant alone.
@@ -423,24 +442,25 @@ overcrit tier). The Luck stat row and `_buildStatDetail('lck')` both already
 include gear, so any disagreement between them and the Crit Chance readout is
 this bug coming back.
 
-### Share-link bit widths — the silent killer
+### Share-link formats
 
-`_packState` writes each item index at a width derived from its list's length
-(`_wb(list.length)`). Growing a list past a power of two widens the field, shifts
-every field after it, and **invalidates every share link ever generated.** Nothing
-fails loudly; users just find old links decode to the wrong build.
+`_packState` writes each item as its index in a list, in a fixed number of bits
+(`SHARE_BITS`, `js/builder.js`). **Changing a width breaks every link made with
+it**, and nothing fails loudly: old links just decode to the wrong build.
 
-`node tools/check-data.js` now reports headroom. As of 2026-08-25 the tight ones
-are **marks (1 entry of room)** and **enchants (1)** — Polaris/Octantis/Skyblaze
-took enchants from 12 to 15, so a 16th widens the field. Shards have 2,
-artifacts 4. Gears sit at 80 with room to 128; races at 19 with room to 32. Adding a single new Mark breaks every existing
-link — check before any content update that adds to those lists.
+- **Format 1** (until 2026-12-23) derived each width from the list's length, so
+  growing a list past a power of two broke every link. Its widths are frozen in
+  `SHARE_BITS_V1`; never edit them. Old links still open.
+- **Format 2** starts with `SHARE_V2_MARK` (63) in the 6 bits where format 1 has
+  "level - 1", a value no format 1 link can hold, and uses the wide `SHARE_BITS`.
+- `node tools/check-data.js` warns when a list is close to filling its field. Then
+  add a format 3 the same way; do not widen a field.
 
-**`gearSeries` is append-only for the same reason.** `_L.gear` is
+**Every list is append-only, `gearSeries` included.** `_L.gear` is
 `Object.values(gearSeries).flat()`, so a gear's position in that structure *is*
 its share-link id. Inserting into an existing series shifts every gear after it.
 New gears go at the end of the last series, or in a new series appended last —
-that is why Withered Grove is at the bottom. Renaming in place is safe (the
+that is why Withered Grove and the winter series are at the bottom. Renaming in place is safe (the
 index is unchanged), which is how `Crystallized Star` → `Crystalized Star` was
 fixed without breaking links.
 
@@ -458,7 +478,8 @@ decodes byte-identical for every field ahead of the weapon block. Note
 `getBuildState()` calls the field **`wti`**, not `wi` — `_packState` already has
 a local helper named `wi`.
 
-**`pStat` (Permuth / Venia +40%) is packed last**, 3 bits. It had been produced by
+**`pStat` (the Permuth choice) is packed last**, as its place in `PERMUTH_CODES`
+(append only): a random stat at +40%, a chosen one at +30%, or all at +15%. It had been produced by
 `getBuildState()` and consumed by `loadBuildState()` since Venia was added but was
 never written to the blob, so every shared Venia build silently arrived without
 its +40% stat buff — a large, invisible discrepancy between the builder and the
@@ -469,9 +490,10 @@ link. Old links read 0 = none, which matches what they actually carried.
 | `races` (name → stat block) | `js/builder.js` |
 | `armourItems`, `gearItems`, `markItems`, `enchantItems`, `artifactItems`, `shardItems` | `js/builder.js` |
 | `gearSeries`, `gearPctBonuses`, `markMoves`, `artifactMoves` | `js/builder.js` |
-| `classMoves` (30 classes, per-move records) | `js/data-class-moves.js` |
+| `classMoves` (35 classes, per-move records) | `js/data-class-moves.js` |
 | `raceMoves` | `js/data-race-moves.js` |
-| `ENC_ITEMS` (495 entries: `[name, type, description]`) | `js/encyclopedia.js` |
+| `CLASS_EVOLUTIONS`, `CLASS_MASTERY_NOTES` (text only) | `js/data-evolutions.js` |
+| `ENC_ITEMS` (660+ entries: `[name, type, description]`) | `js/encyclopedia.js` |
 | `GEAR_NAME_MAP`, `WEAPON_NAME_MAP` (encyclopedia name → moves key) | `js/encyclopedia.js` |
 | `VL_ITEMS` (value list: `[name, category, value, demand]`) | **inline `<script>` in `index.html`** |
 
@@ -523,6 +545,10 @@ The `owner` field matters: a *different* account logging in must **replace** loc
 - `index.html` declares `<meta charset="utf-8">` and it must stay first in `<head>`. Without it browsers fall back to windows-1252 and every em-dash in the UI renders as mojibake. GitHub Pages sends the charset in its header, which masks the problem in production while breaking `python -m http.server` locally.
 
 ## Build AI (tools/ai)
+
+**The Build AI is parked at the Shade update** (owner request, 2026-12): its engine
+and data snapshot do not know the winter content. Tests that need it are
+`itParked` in `tools/ai/test.js`; a parked test that starts passing fails the run.
 
 Before pricing anything new, read `tools/ai/LEARNING.md` - the learning index: verified game facts with provenance, every correction and what it taught, the open gaps ranked by damage impact, and the game-update checklist.
 

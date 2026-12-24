@@ -225,12 +225,12 @@ window._toggleQteMode = function () {
 // § DMGCALC STATE
 // These globals are declared early because updatePecents() references them before the
 // damage calculator section is parsed. Keep them here to avoid temporal dead zones.
-var crystalStarStacks        = 0;     // 0–5  : Crystallized Star LCK stacks (+10 LCK each)
+var crystalStarStacks        = 0;     // 0+   : Crystalized Star LCK stacks (+3 LCK each, no cap)
 var frozenDiademColdActive   = false; // true when target has Cold status → +5% crit chance (Frozen Diadem innate)
 var frozenDiademIceActive    = false; // true when Cold was just applied → +10% crit chance for 2 turns (Frozen Diadem)
 var flamingOverdriveStacks   = 0;     // 0–15 : Burning stacks on enemy → +1% dmg each (Flaming Overdrive passive)
-var vasticLckProcActive      = false; // true when Vastic Glaive LCK proc is active → +80% crit chance
+var vasticLckProcActive      = false; // true when Vastic Glaive LCK proc is active → +30% crit chance a proc
 var vasticProcCount          = 1;     // 1+: number of Vastic Glaive bomb procs (for multi-hit attacks)
-var vasticLckProcs           = 1;     // 1+: Vastic Glaive LCK procs stacked on the next attack, +80% crit chance each (owner: no cap of one)
+var vasticLckProcs           = 1;     // 1-3: Vastic Glaive LCK procs at once, +30% crit chance each
 var tearBloodCrystalActive   = false; // true when Tear Blood Crystal bleed buff is active → +5% crit chance
 var weirdAccessoryActive     = false; // reserved for accessory with custom conditional behaviour

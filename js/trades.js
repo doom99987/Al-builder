@@ -359,6 +359,10 @@
       'Timelocked Steel', 'Timelocked Sanctuary', 'Timelocked Fragment', 'Timelocked Crater',
       'Timelocked Sky', 'Timelocked Moon', 'Timelocked Epoch', 'Timelocked Monolith',
     ]},
+    { group: 'Weapons — Winter Update', items: [
+      'Snowchime Weapon', 'Emberwrought Weapon', 'Ashreaped Weapon', 'Cinderscorn Weapon',
+      'Wildcard Weapon', 'Deathbloom Weapon', 'Shadow Deathbloom Weapon',
+    ]},
     { group: 'Weapons — Unique', items: [
       'Vastic Glaive', 'Star-Seeing Hammer',
     ]},
@@ -412,8 +416,27 @@
     { group: 'Gear — Shade Bosses', items: [
       'Broken Compass', 'Dark Diary', "Nameless King's Coffin", 'Soul Collector',
     ]},
+    { group: 'Gear — Winter Event 2026', items: [
+      'Everfrost Horn', "Vela's Scarf", "Rurik's Whistle", 'The Faceless', 'Lost Light',
+      'Snowspark Scarf', 'Elven Tidings', "Santa's Machinegun", 'Snowflake Charm',
+      'Gingerbread Talisman', 'Sack of Gifts', 'Woven Mistletoe', 'Icicle Spine', 'Ulfhednar',
+    ]},
+    { group: 'Gear — Tundra Outskirts', items: [
+      'Freeze Ring', 'Crystalized Moon', 'Frigid Stave', 'Alpha Claws', 'Mark of the Pack',
+      "Yeti's Paw", 'Static Frost', 'Blizzard in a Bottle', 'Frozen Remains',
+      'Revenant Glacier', 'Frosted Slush', 'Leaking Core',
+    ]},
+    { group: 'Gear — Judge No.42', items: [
+      'Natural 21', 'Poker Face', 'Double or Nothing', 'Snake Eyes', 'Loaded Die',
+      'Arcane Slots',
+    ]},
+    { group: 'Gear — Phoenix', items: [
+      'Rekindled Coal', 'Embernest', 'Scorched Wreath', 'Pyre Bellows', 'Cinder Maw',
+      'Ashen Halo', "Phoenix's Witness", 'Undying Charm', 'Everlasting Flame',
+      'Blazing Sycophant', "Phoenix's Fury", 'Overscorch Rune',
+    ]},
     { group: 'Gear — Other', items: [
-      'Lethal Blackjack', 'Everbeating Drums',
+      'Everbeating Drums',
     ]},
     { group: 'Ore', items: [
       'Aestic Ore', 'Ferrus Ore', 'Laneus Ore',

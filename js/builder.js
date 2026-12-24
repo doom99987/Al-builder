@@ -33,7 +33,11 @@ const races = {
   // Owner, 2026-10-18 (Halloween update): obtainable; base stats from the owner.
   "Pumpulp (Ob)": {str: 1, arc: 4, end: 4, lck: 1, spd: 2},
   // Owner, 2026-12-03: new 1% race. Appended last, like every race above.
-  "Fulgora (1%)": {str: 5, arc: 5, end: 1, lck: 1, spd: 2}
+  "Fulgora (1%)": {str: 5, arc: 5, end: 1, lck: 1, spd: 2},
+  // Winter update (2026-12-23), base stats from its patch notes.
+  "Cresdan (3%)": {str: 2, arc: 1, end: 1, lck: 1, spd: 3},
+  "Flurie (3%)": {str: 1, arc: 3, end: 1, lck: 2, spd: 1},
+  "Cyendal (Ob)": {str: 3, arc: 3, end: 3, lck: 1, spd: 1}
 };
 
 let raceBase = { str: 0, arc: 0, end: 0, lck: 0, spd: 0 };
@@ -1185,13 +1189,209 @@ function updatePoints() {
   document.getElementById("points-left").textContent = getEffectiveTotal() - spent;
 }
 
-let permuthStat = ''; // chosen stat for Permuth (Venia mark) +40% buff: 'str'|'arc'|'end'|'spd'|'lck'|''
-// Ages Pages: 50 Corrupt Power spent -> +35 crit for one attack instead of
-// the standing +5. Declared HERE rather than beside luckyHornsSpend because
-// updatePecents() reads it and runs once at load, while a `let` further down
-// the file is still in its temporal dead zone - the same trap the crit-stat
-// comment below already warns about for dmgBonusActive.
-let agesPagesSpend = false;
+// § COUNTER ROWS
+// "So much per stack" effects from the winter update, one table instead of a
+// hand-written switch, counter and price for each. Keyed by the name of the
+// passive, buff, mastery or enchant that grants them; each entry is one DMG
+// BONUS row. collectDmgBonusPassives adds the rows (and does not read a
+// percentage out of that item's text), the panel draws the counter, and the
+// fields below say what the row is worth. A field is a number, a list (one value
+// per step of the counter) or a function of the counter.
+//
+//   dmg      % added to the Multi sum (§12), like every "+X% damage"
+//   base     base damage added to the move named in `move`
+//   crit     crit chance          critMult  factor on the crit multiplier
+//   heal     outgoing + incoming healing %      outHeal  outgoing only
+//   target   % more damage the TARGET takes: multiplies, like Haunted
+//   proc     % of the hit dealt again as its own hit: multiplies, like SSB
+//   types / notTypes   the elements it applies to
+//   applies  which moves it applies to
+//   min, max, start, count     the counter: range, first value, what it counts
+//
+// Declared above updatePecents' load-time pass, which reads the totals.
+const counterState = {};   // row name -> counter value; missing = the row's start
+const _ownMove  = m => !isSummonAttack(m);
+const _moveCost = m => parseInt(m.cost, 10) || 0;
+const _isMove   = name => m => m.name === name;
+const _seedPowerRow = name => ({ name: `${name}: Corrupt Power`, dmg: n => n / 5, min: 25, max: 100, step: 25, start: 100, count: "Corrupt Power spent (in a form)" });
+const COUNTER_ROWS = {
+  // Winter event gears
+  "Lost Light":        [{ dmg: n => 1.5 * n, outHeal: n => 1.5 * n, types: ["Holy"], max: 10, start: 10, count: "statuses held", note: "Holy" }],
+  "Snowspark Scarf":   [{ dmg: -15, notTypes: ["Ice", "Fire"], note: "not Ice or Fire" }],
+  "Elven Tidings":     [{ heal: n => 7.5 * n, max: 10, start: 10, count: "turns unhurt" }],
+  "Snowflake Charm":   [{ dmg: n => 5 * n, max: 6, start: 6, count: "turns applying Cold" }],
+  "Woven Mistletoe":   [{ heal: 25 }],
+  "Icicle Spine":      [{ dmg: n => 1.5 * n, max: 25, start: 25, count: "Icicles used", applies: m => _ownMove(m) && !/[x+]/i.test(String(m.damage)), note: "single-hit moves" }],
+  // Tundra Outskirts gears
+  "Freeze Ring":       [{ dmg: 10, note: "attack after meditating" }],
+  "Frigid Stave":      [{ dmg: n => 10 * n, max: 5, start: 5, count: "Freezing on you" }],
+  "Mark of the Pack":  [{ dmg: n => 2 * n, max: 5, count: "players wearing it" }],
+  // Judge No.42 gears
+  "Natural 21":        [{ crit: n => [15, 7.5, 5][n] ?? -5 * n, critMult: n => [1.15, 1.075, 1.05][n] ?? 1, min: 0, max: 20, start: 0, count: "away from 21" }],
+  "Snake Eyes":        [{ dmg: 11, crit: 11 }],
+  "Loaded Die":        [{ dmg: [-10, 0, 5, 10, 20, 30], max: 6, start: 6, count: "die face" }],
+  "Arcane Slots":      [{ dmg: 25 }],
+  // Phoenix gears
+  "Scorched Wreath":   [{ dmg: 30, types: ["Fire"], note: "Fire" }],
+  "Pyre Bellows":      [{ dmg: 30, note: "attack after meditating" }],
+  "Cinder Maw":        [{ dmg: n => 1.5 * n, max: 20, start: 20, count: "Burning eaten", applies: m => _ownMove(m) && _moveCost(m) >= 3, note: "moves costing 3+" }],
+  "Ashen Halo":        [{ crit: n => 2 * n, max: 10, start: 10, count: "Cinderflame on the target" }],
+  "Phoenix's Witness": [{ dmg: n => n, max: 10, start: 10, count: "Verses" }],
+  "Blazing Sycophant": [{ dmg: n => 10 * n, max: 3, start: 3, count: "turns burned" }],
+  // Reworked Withered Grove gears
+  "Ages Pages":        [{ crit: n => 4 * n, max: 8, start: 8, count: "Pages" }],
+  "Blooming Eye":      [{ dmg: n => 10 + 0.05 * n, min: 0, max: 500, step: 50, start: 0, count: "Corrupt Power (in a form)", note: "Marked and Sundered target" }],
+  "Crystalline Spike": [{ target: n => 2 * n, max: 5, start: 5, count: "Crystals on the target" }],
+  "Lucky Horns":       [{ proc: 40 }],
+  // Weapon sets
+  "Emberwrought":      [{ dmg: [25, 35], max: 2, count: "1 = applies Burn, 2 = Ghostflame" }],
+  "Cinderscorn":       [{ dmg: 20 }],
+  "Wildcard":          [{ dmg: 10, note: "used at 5+ energy" }],
+  "Deathbloom":        [{ dmg: n => 5 * n, max: 5, start: 5, count: "Seeds" }, _seedPowerRow("Deathbloom")],
+  "Shadow Deathbloom": [{ dmg: n => 4 * n, max: 5, start: 5, count: "Seeds in you" }, _seedPowerRow("Shadow Deathbloom")],
+  "Jolly":             [{ outHeal: 33 }],
+  // Marks
+  "Conisura":          [{ base: n => 4 * n, move: "Conisura", min: 0, max: 10, start: 0, count: "different statuses (Hexed = 2)" }],
+  "Dominioneer":       [{ name: "Dominioneer: damage", dmg: n => 10 * n, max: 3, start: 3, count: "tier" },
+                        { name: "Dominioneer: crit", crit: n => 10 * n, max: 3, start: 3, count: "tier" }],
+  "Retrograde":        [{ base: n => 3 * n, move: "Retrograde", min: 3, max: 6, start: 3, count: "Temporal Anchors" }],
+  // "25% reduced effectiveness for every 10 on the field, down to 25%", read as
+  // the whole bonus losing 25% at 10, 20 and 30 Blades.
+  "Blade Lineage":     [{ dmg: n => bladeLineagePct(n), outHeal: n => bladeLineagePct(n), max: 40, start: 5, count: "Blades on the field" }],
+  // Classes
+  "Predation":         [{ skip: true }],
+  "Blinding Light":    [{ dmg: n => 2 * n, max: 10, start: 10, count: "Blinded on the target" }],
+  "Sun Sigil":         [{ crit: 25, note: "the hit that detonates it" }],
+  "Divination":        [{ dmg: n => n, min: 0, max: 50, step: 5, start: 30, count: "damage %: 50 minus the % HP your team lost" }],
+  "Bear Witness":      [{ name: "Tremble", dmg: 10, crit: 20, note: "after a 10+ base damage hit" }],
+  "Reverence":         [{ skip: true }],
+  "Miracle":           [{ skip: true }],
+  "Dark Caster":       [{ dmg: 10 }],
+  "Dark Siphon":       [{ dmg: n => 5 * n, types: ["Dark"], max: 5, start: 5, count: "Umbral Spheres", note: "Dark" }],
+  "Grave Spark":       [{ dmg: 15, applies: m => isSummonAttack(m), note: "next summon hit" }],
+  "Dead Man's Gift":   [{ dmg: 8 }],
+  "Death Dragon — 2 energy attack": [{ name: "Death Dragon: Burning", dmg: n => 3 * n, max: 15, start: 15, count: "Burning on the target", applies: _isMove("Death Dragon — 2 energy attack") }],
+  "Death Dragon — finisher":        [{ name: "Death Dragon: turns out", dmg: n => 4 * n, max: 10, start: 10, count: "turns", applies: _isMove("Death Dragon — finisher") }],
+  "Call Skeleton Proficiency":      [{ name: "Dark Skeleton", dmg: 30, applies: m => isSummonAttack(m), note: "summon" }],
+  "Darklight Drain Proficiency":    [{ name: "Darklight Drain: enraged summons", dmg: [14, 28, 35], max: 3, count: "uses", applies: m => isSummonAttack(m), note: "summons" }],
+  "Life Absorption":   [{ skip: true }],
+  "Final Goodbye":     [{ skip: true }],
+  "Raise Dead Proficiency": [{ skip: true }],
+  // Races
+  "Carnivore":         [{ dmg: 10, applies: m => _ownMove(m) && _moveCost(m) >= 1, note: "moves costing 1+" }],
+  "Overwinter":        [{ skip: true }],
+  "Black Garden Blood":[{ name: "True Poison", target: 5 }],
+  "Waxing Moon":       [{ skip: true }],
+  "Gorge":             [{ dmg: n => 10 * n, max: 10, start: 5, count: "Bleed on the target", applies: _isMove("Gorge") }],
+  "Moon Eater":        [{ name: "Moon Eater: Mooncharm", base: n => 3 * (n - 1), move: "Moon Eater", max: 15, start: 10, count: "Mooncharm eaten" },
+                        { name: "Moon Eater: turns in Wolf Moon", dmg: n => 15 * n, max: 4, count: "turns", applies: _isMove("Moon Eater") }],
+};
+
+Object.entries(COUNTER_ROWS).forEach(([key, list]) => list.forEach(row => { row.name = row.name || key; }));
+
+function bladeLineagePct(n) {
+  return 2.5 * n * Math.max(0.25, 1 - 0.25 * Math.floor(n / 10));
+}
+
+function counterValue(row) {
+  const n = counterState[row.name];
+  return n === undefined ? (row.start ?? row.min ?? 1) : n;
+}
+// One field of a row at its counter's current value.
+function counterField(row, field) {
+  const v = row[field];
+  if (v === undefined) return 0;
+  const n = counterValue(row);
+  if (typeof v === "function") return v(n);
+  return Array.isArray(v) ? v[n - (row.min ?? 1)] : v;
+}
+// A field summed over the rows that are on. Read inside a try: updatePecents
+// runs at load, before the list of rows leaves its dead zone.
+function counterSum(field) {
+  try {
+    return dmgBonusPassives.reduce((s, p) => (p.row && dmgBonusActive[p.key]) ? s + counterField(p.row, field) : s, 0);
+  } catch (e) { return 0; }
+}
+function counterCritMult() {
+  try {
+    return dmgBonusPassives.reduce((f, p) => (p.row && p.row.critMult && dmgBonusActive[p.key]) ? f * counterField(p.row, "critMult") : f, 1);
+  } catch (e) { return 1; }
+}
+// Base damage the rows that are on add to move `m`.
+function counterBaseBonus(m) {
+  return dmgBonusPassives.reduce((s, p) => (p.row && p.row.move === m.name && dmgBonusActive[p.key]) ? s + counterField(p.row, "base") : s, 0);
+}
+// What the row adds to a hit's Multi sum; null when it does not reach this hit.
+function counterRowPct(row, moveType, m) {
+  if (moveType && row.types && !row.types.includes(moveType)) return null;
+  if (moveType && row.notTypes && row.notTypes.includes(moveType)) return null;
+  // moveType set = a hit is being priced; without a move to test, a row that
+  // only reaches some moves is left out rather than guessed.
+  if (moveType && row.applies && !(m && row.applies(m))) return null;
+  return counterField(row, "dmg");
+}
+// The figure at the right of the row.
+function counterRowLabel(row) {
+  const parts = [];
+  const pct = (v, tail) => { if (v) parts.push(`${fmtSignedPct(v)}%${tail}`); };
+  pct(counterField(row, "dmg"), "");
+  if (row.base) parts.push(`+${counterField(row, "base")} base`);
+  pct(counterField(row, "crit"), " Crit");
+  if (row.critMult && counterField(row, "critMult") !== 1) parts.push(`×${counterField(row, "critMult")} Crit dmg`);
+  pct(counterField(row, "heal"), " healing");
+  pct(counterField(row, "outHeal"), " outgoing heal");
+  if (row.target) parts.push(`×${(1 + counterField(row, "target") / 100).toFixed(2)}`);
+  if (row.proc) parts.push(`×${(1 + counterField(row, "proc") / 100).toFixed(2)}`);
+  const note = row.target ? "on the target" : row.proc ? "separate hit" : row.note;
+  return (parts.join(" · ") || "+0%") + (note ? ` <span style="color:#888;font-size:11px">[${note}]</span>` : "");
+}
+function changeCounterRow(btn, dir) {
+  const p = dmgBonusPassives[+btn.dataset.counterRow];
+  if (!p || !p.row) return;
+  const row = p.row;
+  counterState[row.name] = Math.min(row.max, Math.max(row.min ?? 1, counterValue(row) + dir * (row.step ?? 1)));
+  renderDmgBonusSection(); updatePecents(); recalcOpenDetails();
+}
+
+// Marksman's Deadeye: up to 15% crit chance, falling evenly from full health to
+// half. Reads the DMG calculator's HP slider (100% unless you move it).
+function deadeyeCritPct() {
+  try {
+    return classPicker.value === "Marksman" ? 15 * Math.max(0, (playerHpPct - 50) / 50) : 0;
+  } catch (e) { return 0; }
+}
+
+// Flat stats that come and go in a fight: Crystalized Star's Luck a crit, and
+// the Vastic Glaive's Speed proc (+25 to every stat but Speed). One helper, so
+// the stat rows, crit chance and the calculator all count the same.
+const CRYSTAL_STAR_LCK = 3;
+const VASTIC_SPD_FLAT  = 25;
+const VASTIC_LCK_CRIT = 30;   // crit chance per Luck proc
+const VASTIC_LCK_MAX  = 3;    // Luck procs that stack
+let vasticSpdProcActive = false;
+function crystalStarLck()        { return crystalStarStacks * CRYSTAL_STAR_LCK; }
+function vasticFlatStat(statKey) { return vasticSpdProcActive && statKey !== "spd" ? VASTIC_SPD_FLAT : 0; }
+function combatFlatStat(statKey) { return (statKey === "lck" ? crystalStarLck() : 0) + vasticFlatStat(statKey); }
+
+// Everything the rows that are on add to the stats panel, as one string: the
+// panel is redrawn when a change of gear or class moves it.
+function counterReadoutKey() {
+  return [counterSum("crit"), counterCritMult(), counterSum("heal"), counterSum("outHeal")].join("|");
+}
+
+// Permuth (Venia tier 2): '' none; 'str'.. = 500 gold, +40% to a random stat;
+// 'str:30'.. = 2,000 gold, +30% to the stat you pick; 'all' = 1,250 gold, +15%
+// to every stat. A bare stat is what builds saved before the winter update hold.
+// Declared up here because updatePecents() reads it during page load.
+let permuthStat = '';
+const PERMUTH_CODES = ['', 'str', 'arc', 'end', 'spd', 'lck', 'str:30', 'arc:30', 'end:30', 'spd:30', 'lck:30', 'all'];
+function permuthPct(statKey) {
+  if (!permuthStat || markPicker?.value !== 'Venia') return 0;
+  if (permuthStat === 'all') return 15;
+  const [stat, pct] = permuthStat.split(':');
+  return stat === statKey ? +(pct || 40) : 0;
+}
+function permuthMult(statKey) { return 1 + permuthPct(statKey) / 100; }
 
 // Ivory enchant: "Gaining energy increases all your stats by 3% for 3 turns."
 // (4% until the 2026-11-24 patch.)
@@ -1333,7 +1533,7 @@ function updatePecents() {
   // 45 tier points of Luck through Permuth is 31.5 crit chance at the current
   // ratio - a third of the way to the next crit tier, dropped on the floor.
   let totalLck = (lckRow ? +lckRow.value : 0) + (raceBase.lck ?? 0) + (masteryStats.lck ?? 0)
-               + (gearStatBonuses.lck ?? 0) + (armour.lck ?? 0) + lvlStatBonus + crystalStarStacks * 10;
+               + (gearStatBonuses.lck ?? 0) + (armour.lck ?? 0) + lvlStatBonus + combatFlatStat("lck");
   if (coagNailActive) totalLck += coagNailBonus;
   // Looter (Rogue (N) rm1): +15.75% Luck a kill stack, gated as getTotalStat
   // gates it. Read inside a try: its state is declared far below this load-time
@@ -1345,7 +1545,7 @@ function updatePecents() {
   } catch (e) { _looterLckMult = 1; }
   if (_looterLckMult > 1) totalLck = Math.round(totalLck * _looterLckMult);
   // (Overload no longer touches Luck: since 2026-10-18 it is +5% Strength.)
-  if (permuthStat === 'lck' && markPicker?.value === 'Venia') totalLck = Math.round(totalLck * 1.4);
+  if (permuthPct('lck')) totalLck = Math.round(totalLck * permuthMult('lck'));
   // Ivory (every stat +4% a stack), after Permuth as in getTotalStat.
   { const _ivoryLckMult = ivoryStatMult(); if (_ivoryLckMult > 1) totalLck = Math.round(totalLck * _ivoryLckMult); }
   // Midas LCK stacks (+5% each, up to 4) reach crit chance through this total.
@@ -1409,7 +1609,7 @@ function updatePecents() {
     }
     if (statInput) {
       if (coagNailActive) val += coagNailBonus;
-      if (permuthStat === stat && markPicker?.value === 'Venia') val = val * 1.4;
+      val = (val + vasticFlatStat(stat)) * permuthMult(stat);
     }
     _statVals[stat] = val;
     const base = calcPercentage(stat, val);
@@ -1427,7 +1627,11 @@ function updatePecents() {
     const _lckMsCritDmg = (stat === "crit-dmg" && totalLck >= STAT_MILESTONE_TIERS[0]) ? 0.1 : 0;
     // Lifesong stacks (DMG calc tracker): +20% to both healing stats a stack.
     const _lifesongHealPct = (stat === "out-heal" || stat === "inc-heal") ? lifesongHealPct() : 0;
-    const pctBonus = armourStatPct + (soulTreeBonuses[stat] ?? 0) + (weaponPct[stat] ?? 0) + (covPct[stat] ?? 0) + (gearPct[stat] ?? 0) + _masteryHealPct + _endHealPct + _lckMsCritDmg + _lifesongHealPct;
+    const pctBonus = armourStatPct + (soulTreeBonuses[stat] ?? 0) + (weaponPct[stat] ?? 0) + (covPct[stat] ?? 0) + (gearPct[stat] ?? 0) + _masteryHealPct + _endHealPct + _lckMsCritDmg + _lifesongHealPct
+      // Winter update effects that are on (COUNTER_ROWS), and Marksman's Deadeye.
+      + (stat === "crit-chance" ? counterSum("crit") + deadeyeCritPct() : 0)
+      + (stat === "inc-heal" || stat === "out-heal" ? counterSum("heal") : 0)
+      + (stat === "out-heal" ? counterSum("outHeal") : 0);
     let display;
     if (base === "—") {
       display = "—";
@@ -1449,7 +1653,9 @@ function updatePecents() {
     } else if (stat === "energy") {
       display = pctBonus > 0 ? pctBonus.toFixed(1) : "—";
     } else {
-      display = (parseFloat(base) + pctBonus).toFixed(stat === "crit-dmg" ? 2 : 1);
+      display = stat === "crit-dmg"
+        ? ((parseFloat(base) + pctBonus) * counterCritMult()).toFixed(2)
+        : (parseFloat(base) + pctBonus).toFixed(1);
     }
     if (stat === "crit-chance" && isStultus) {
       display = (parseFloat(display) + Math.min(100, stultusBonus)).toFixed(1);
@@ -1459,19 +1665,14 @@ function updatePecents() {
       if (frozenDiademIceActive)  display = (parseFloat(display) + 10).toFixed(1);
     }
     if (stat === "crit-chance" && vasticLckProcActive) {
-      // Each LCK proc adds 80; they stack (owner, 2026-10-21: not capped at one).
-      display = (parseFloat(display) + 80 * Math.max(1, vasticLckProcs || 1)).toFixed(1);
+      // Each Luck proc adds 30 for 4 turns, up to 3 at once (winter update).
+      display = (parseFloat(display) + VASTIC_LCK_CRIT * Math.min(VASTIC_LCK_MAX, Math.max(1, vasticLckProcs || 1))).toFixed(1);
     }
     if (stat === "crit-chance" && _pctCache.artifactPicker?.value === "Stellian Core" && dmgBonusActive["passive:Stellian Core"] && playerHpPct >= 95) {
       display = (parseFloat(display) + 15).toFixed(1);
     }
     if (stat === "crit-chance" && tearBloodCrystalActive) {
       display = (parseFloat(display) + 5).toFixed(1);
-    }
-    // Ages Pages' spend raises +5 to +35, so only the difference is added here;
-    // the standing +5 is already in the total via gearPctBonuses.
-    if (stat === "crit-chance" && agesPagesSpend && hasGearEquipped("Ages Pages")) {
-      display = (parseFloat(display) + 30).toFixed(1);
     }
     // Rallying Shout (team buff): "+20% Crit Chance" for 3T. Poised Slayer: +5%
     // crit chance a stack. Read inside a try: this pass also runs during page
@@ -1522,7 +1723,7 @@ function updatePecents() {
   // Update stat total display (merged, uses same cached stat rows)
   _pctCache.statRows.forEach(({ stat, input, totalEl, investedEl, bonusEl }) => {
     const allocated = input ? +input.value : 0;
-    const crystalBonus = stat === "lck" ? crystalStarStacks * 10 : 0;
+    const crystalBonus = combatFlatStat(stat);
     const otherFlat = (armour[stat] ?? 0) + (masteryStats[stat] ?? 0) + (gearStatBonuses[stat] ?? 0) + crystalBonus;
     const totalStatPct = (INNATE_STAT_PCT[stat] ?? 0) + (STAT_PCT_KEYS.has(stat) ? (armourPct[stat] ?? 0) : 0);
     // pct only boosts: invested + race base + level bonus
@@ -1531,7 +1732,7 @@ function updatePecents() {
     if (hasGearEquipped("Coagulated Finger Nail") && dmgBonusActive["passive:Coagulated Finger Nail"]) {
       displayTotal += coagNailStacks * 1.5;
     }
-    if (permuthStat === stat && markPicker?.value === 'Venia') displayTotal = Math.round(displayTotal * 1.4);
+    if (permuthPct(stat)) displayTotal = Math.round(displayTotal * permuthMult(stat));
     // Ivory: "Gaining energy increases all your stats by 3% for 3 turns."
     // getTotalStat() applies this after Permuth, so it has to be applied in the
     // same place and the same way here — otherwise the stat shown to the player
@@ -1570,7 +1771,7 @@ function _buildStatDetail(statKey) {
   gearParts.forEach(c => Object.entries(c.stats).forEach(([k, v]) => {
     if (v) gearStatBonuses[k] = (gearStatBonuses[k] || 0) + v;
   }));
-  const crystalBonus = statKey === "lck" ? crystalStarStacks * 10 : 0;
+  const crystalBonus = combatFlatStat(statKey);
   const STAT_PCT_SET = new Set(["str", "arc", "spd"]);
   const INNATE = { str: 15, arc: 15 };
   const innatePct   = INNATE[statKey] ?? 0;
@@ -1598,7 +1799,8 @@ function _buildStatDetail(statKey) {
     // A fixed gear has no tier to cite, so its chosen value is labelled plainly.
     if (tier) sources.push({ label: c.fixed ? c.name : c.name + " · T" + c.tier, val: tier, sub: true });
   });
-  if (crystalBonus) sources.push({ label: "Crystal Stars", val: crystalBonus });
+  if (statKey === "lck" && crystalStarLck()) sources.push({ label: "Crystal Stars", val: crystalStarLck() });
+  if (vasticFlatStat(statKey)) sources.push({ label: "Vastic Glaive SPD proc", val: vasticFlatStat(statKey) });
   const coagNailBonus = (hasGearEquipped("Coagulated Finger Nail") && dmgBonusActive["passive:Coagulated Finger Nail"])
     ? Math.round(coagNailStacks * 1.5 * 10) / 10 : 0;
   if (coagNailBonus) sources.push({ label: `Coag. Nail ×${coagNailStacks}`, val: coagNailBonus });
@@ -1608,11 +1810,10 @@ function _buildStatDetail(statKey) {
     (armourData[statKey] ?? 0) + (masteryStats[statKey] ?? 0) +
     (gearStatBonuses[statKey] ?? 0) + crystalBonus + coagNailBonus
   );
-  const permuthActive = permuthStat === statKey && markPicker?.value === 'Venia';
-  if (permuthActive) {
-    const permuthBonus = Math.round(displayTotal * 1.4) - displayTotal;
-    sources.push({ label: "Permuth (+40%)", val: permuthBonus });
-    displayTotal = Math.round(displayTotal * 1.4);
+  if (permuthPct(statKey)) {
+    const permuthTotal = Math.round(displayTotal * permuthMult(statKey));
+    sources.push({ label: `Permuth (+${permuthPct(statKey)}%)`, val: permuthTotal - displayTotal });
+    displayTotal = permuthTotal;
   }
   // Ivory enchant, in the same position in the order as getTotalStat() applies
   // it — after Permuth, so it multiplies the Permuth'd total. Given its own row
@@ -1699,11 +1900,15 @@ updatePecents();
 const markItems = {
   "Venia": {},
   "Astra": {},
-  "Petent": {}
+  "Petent": {},
+  "Tempurus": {},
+  "Ferrea": {}
 };
 
 // Move and passive definitions for each mark, shown in the Info tab.
 // To add mark abilities: "Mark Name": { innatePassives: [...], learns: [...] }
+// Winter update (2026-12-23): Venia, Astra and Petent reworked into three tiers,
+// Tempurus and Ferrea added.
 const markMoves = {
   "Venia": {
     innatePassives: [],
@@ -1712,31 +1917,29 @@ const markMoves = {
         slot: "Tier 1",
         level: 1,
         type: "Passive",
-        name: "Venia",
+        name: "Muto",
         quote: "",
-        effect: "Grants you the item \"Muto\", allowing you to sell various artifacts for Primal Essence and purchase others. The buy:sell ratio for most items is 1:3.5. This essence persists on the slot through wipes.\n\nPrices:\n• Memory Fragment / Soul Dust — 10 Sell | 35 Buy\n• Resplendent Essence / Darksigil — 100 Sell | 350 Buy\n• Shifting Hourglass — 100 Sell | 245 Buy\n• Reality Watch / Narthana's Sigil — 80 Sell | 280 Buy\n• Metrom's Amulet — 180 Sell | 630 Buy\n• Skyward Totem — ??? Sell | 1025 Buy"
+        effect: "Opens a shop of rare items. Selling gives Primal Essence, and buying costs it.\n\n• It now sells pseudo artifacts, boss artifacts and boss weapons. Event weapons are not included.\n• Every item starts locked. Selling one copy in the Muto shop unlocks it for good on that slot.\n• Bought items come with an unidentified tier.\n• Selling pays a share of the buy price depending on the tier. For an item that rolls T2-T5: T2 10%, T3 15%, T4 20%, T5 25%. T6 pays 50% and an unidentified one 20%."
+      },
+      {
+        slot: "Tier 2",
+        level: 1,
+        type: "Active",
+        name: "Permuth",
+        quote: "",
+        moveType: "Magic",
+        category: "Buff",
+        duration: 3,
+        effect: "Bonus Action: it does not end your turn. Opens a menu, each choice lasting 3 turns:\n\n• 500 gold: a 40% buff to a random stat, leaning towards the ones you invested in. 5 turn cooldown.\n• 2,000 gold: a 30% buff to a stat of your choice. 8 turn cooldown.\n• 1,250 gold: a 15% buff to all of your stats. 10 turn cooldown.\n\nGold in the Venian Coffer is used first.",
+        image: "https://trello.com/1/cards/67c2f3cde91e26bd11540f15/attachments/697898d91022e8aec0bfecbc/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260127154927.png"
       },
       {
         slot: "Tier 3",
         level: 1,
-        type: "Active",
-        name: "Permuth",
-        quote: "Exchange 5% of your health into a random 40% stat buff for 3 turns, has weighting towards invested stats. Fails if you don't have enough health.",
-        cost: 2,
-        cooldown: 10,
-        moveType: "Magic",
-        category: "Buff",
-        duration: 2,
-        effect: "Consumes 5% of your HP and increases a random stat by 40%. Has a ~50% chance to increase your highest invested stat and a ~50% chance to increase another stat instead. Buffs towards Endurance result in a defense buff.\n\nNote: Stats inside the brackets of your stats are not included in stat buffs.",
-        image: "https://trello.com/1/cards/67c2f3cde91e26bd11540f15/attachments/697898d91022e8aec0bfecbc/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260127154927.png"
-      },
-      {
-        slot: "Tier 5",
-        level: 1,
         type: "Passive",
         name: "Venian",
         quote: "",
-        effect: "When finishing a fight, you receive gold equal to 5× your level. Your level is the only factor which affects the gold you receive."
+        effect: "You receive more gold at the end of a fight than you used to. The new amount is not published.\n\nVenian Coffer: stores up to 50,000 gold for Permuth to use before your own. It survives death and wipes, but cannot be taken back out."
       }
     ]
   },
@@ -1749,37 +1952,34 @@ const markMoves = {
         type: "Passive",
         name: "Starborn",
         quote: "",
-        effect: "Whenever you crit or apply a status effect you spawn a miniature star. You can have 8 stars in total. Stars are consumed by moves gained at later tiers."
+        effect: "Critting or applying debuffs gives you stars, up to 8. Your other Astra moves use them up. Your stars are shown next to your Corrupt Energy."
+      },
+      {
+        slot: "Tier 2",
+        level: 1,
+        type: "Active",
+        name: "Edo",
+        quote: "",
+        moveType: "Magic",
+        category: "Buff",
+        duration: 3,
+        effect: "Opens a menu of buffs for you and all your allies, paid for with stars. Only one can be active at a time.\n\n• 2 stars: 10% Speed for 3 turns. 3 turn cooldown.\n• 3 stars: 15% DR for 3 turns. 6 turn cooldown.\n• 5 stars: +10% enchant proc chance for 3 turns. 6 turn cooldown.\n• 6 stars: cleanses basic debuffs. 6 turn cooldown.\n• 8 stars: heals the whole team for 20%. 8 turn cooldown.",
+        image: "https://trello.com/1/cards/67c2f3cfa9460f3f089beb7a/attachments/69789bb19879fb04c0f15530/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260127160327.png"
       },
       {
         slot: "Tier 3",
         level: 1,
         type: "Active",
-        name: "Edo",
-        quote: "Activate your constellation with at least 5 sparks, granting your team a random positive effect.",
-        cost: 1,
-        cooldown: 8,
-        moveType: "Magic",
-        category: "Buff",
-        duration: 5,
-        effect: "Consumes 5+ stars to give everyone on the team a random positive effect (cleanse, heal, speed, defense, or enchant proc chance).",
-        image: "https://trello.com/1/cards/67c2f3cfa9460f3f089beb7a/attachments/69789bb19879fb04c0f15530/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260127160327.png"
-      },
-      {
-        slot: "Tier 5",
-        level: 1,
-        type: "Active",
         name: "Utor",
-        quote: "Consume 2 sparks of your constellation, instantly restoring some health and energy.",
-        cost: 1,
-        cooldown: 7,
+        quote: "",
+        cooldown: 6,
         moveType: "Magic",
         category: "Buff",
-        // % of max HP by stars spent - no base heal, no stat scaling. 2-4 stars
-        // from the 2026-11-24 patch (20/33/40 -> 5/10/15). 1 star was 10% from
-        // the owner, half the old 2-star figure; 2.5 keeps that ratio, unconfirmed.
-        healingPctHpByStars: { 1: 2.5, 2: 5, 3: 10, 4: 15 },
-        effect: "Use 2–4 stars to restore 5%, 10%, or 15% of your max HP. Grants 2 energy if used at max stars. Affected by both Incoming and Outgoing heal stats.",
+        // % of max HP for the heal-only choice, by how many stars you hold:
+        // 1-4 stars, 4-7 stars, 8 stars. No base heal, no stat scaling. Healing
+        // and energy together gives half of it.
+        healingPctHpByTier: { 1: 10, 2: 20, 3: 30 },
+        effect: "Opens a menu of effects for yourself. Any choice uses up all your stars, and is stronger the more you hold: tier 1 at 1-4 stars, tier 2 at 4-7, tier 3 at 8.\n\n• Heal: 10 / 20 / 30% of max HP.\n• Energy: 2 / 3 / 4.\n• Both: 5% and 1 energy / 10% and 1 energy / 15% and 2 energy.",
         image: "https://trello.com/1/cards/67c2f3cfa9460f3f089beb7a/attachments/69789bb279be04ca19c84ad2/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260127160357.png"
       }
     ]
@@ -1793,30 +1993,149 @@ const markMoves = {
         type: "Passive",
         name: "Rima",
         quote: "",
-        effect: "Grants you the item \"Rima\", which allows you to teleport to a range of locations. Both you and anyone in your party can go through these portals.\n\nAvailable locations:\nZombie Mushroom, Caldera, Sand Golem, Ruins, Blades, Volcano, Cursed Corpse, Deeproot, Westwood, Cessgrounds"
+        effect: "Gives you the item \"Rima\", which teleports you to various locations.\n\nIt also gives a passive depending on where you are:\n\n• The Crossing / Icerift Approach: Mulligan against a killing attack.\n• Waving Sands / Handaconda: 5% chance to dodge attacks.\n• Mount Thul / Yar'thul: 10% DR against Fire moves and immunity to lava.\n• Deeproot / Metrom's Vessel: 15% more drops.\n• Cessgrounds / Thorian: Cursed affects you 10% less, and Cess anomalies hurt you 20% less.\n• Deeproot Depths: falling into the void returns you to the beginning, and void damage is lower.\n• Withered Grove: 20% more corruption gain.\n• Tundra Outskirts: Cold builds up half as fast."
+      },
+      {
+        slot: "Tier 2",
+        level: 1,
+        type: "Active",
+        name: "Conisura",
+        quote: "Open a rift on an enemy that swallows half of every negative status effect on them, then explodes.",
+        cost: 3,
+        cooldown: 10,
+        moveType: "Magic",
+        category: "Attack",
+        damage: 5,
+        scaling: "STR/75 + ARC/75",
+        effect: "Swallows half of every negative status on the target, then explodes for 4 more base damage per different status, up to 10 of them. Hexed counts for double.",
+        image: "https://trello.com/1/cards/67c2f3caf633ab0ca6ab3ffd/attachments/6978984d4c3facdd6ccd7db6/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260127154847.png"
+      },
+      {
+        slot: "Tier 3",
+        level: 1,
+        type: "Passive",
+        name: "Dominioneer",
+        quote: "",
+        effect: "After Conisura, spend the debuffs it swallowed on a buff of your choice. 10 debuffs give tier 1, 24 give tier 2 and 50 give tier 3:\n\n• 10 / 20 / 30% damage\n• 10 / 20 / 30% DR\n• 10 / 20 / 30% Speed\n• 10 / 20 / 30% crit chance\n• 1 / 2 / 3 energy\n\nAlso unlocks every Rima location at once, and keeps them through a wipe."
+      }
+    ]
+  },
+  "Tempurus": {
+    innatePassives: [],
+    learns: [
+      {
+        slot: "Tier 1",
+        level: 1,
+        type: "Passive",
+        name: "Paradoxical Plication",
+        quote: "",
+        effect: "World Chronos. Dodging, a perfect QTE, taking damage, dealing damage or doing an action records its time into a Temporal Anchor, up to 6. Each one lasts 12 turns and cannot be replaced early.\n\nTempurus's later abilities use Anchors. 3 can also be sealed for good to save you from dying in combat, or used to execute an enemy: up to 7.5% health on a boss, 35% on others."
+      },
+      {
+        slot: "Tier 1",
+        level: 1,
+        type: "Passive",
+        name: "Space Time Space",
+        quote: "",
+        effect: "Utility. Slams a World Time key into the ground and sends you and anyone within 100 studs into the World Time Space for as long as you hold the key. It heals you to full, starts your next combat at max energy and prevents encounters. You can meditate inside."
+      },
+      {
+        slot: "Tier 2",
+        level: 1,
+        type: "Active",
+        name: "Retrograde",
+        quote: "",
+        cooldown: 16,
+        moveType: "Magic",
+        category: "Attack",
+        damage: 6,
+        scaling: "ARC/80 + SPD/80",
+        effect: "Needs at least 3 Temporal Anchors. Creates the World Time Space in combat and stops the fight for 2 turns with 3-4 Anchors, or 3 turns with 5-6. The 16 turn cooldown is shared.\n\nMeanwhile you choose one: cleanse negative statuses, put your HP back to what it was at the start of combat, fill your energy, or damage all enemies for 6 base damage, +3 per Anchor.\n\nThe damage element is not published; it is counted as Magic."
+      },
+      {
+        slot: "Tier 3",
+        level: 1,
+        type: "Passive",
+        name: "Speaker of Eras",
+        quote: "",
+        effect: "For the first 10 turns of combat your hits deal between -5% and +15% true damage on top. For the next 10 turns you get 2x rewards, whatever the reward is. After 30 turns you regenerate 1 more energy naturally and your energy cap moves between -1 and +2.\n\nThis repeats, and runs 5 times faster inside the World Time Space."
       },
       {
         slot: "Tier 3",
         level: 1,
         type: "Active",
-        name: "Conisura",
-        quote: "Open a rift on an enemy, sucking out all status effects currently applied to them, then exploding dealing damage based on how many status effects were absorbed.",
-        cost: 3,
-        cooldown: 10,
+        name: "Soul Time and Shatter",
+        quote: "",
         moveType: "Magic",
-        category: "Attack",
-        damage: 7,
-        scaling: "STR/ARC",
-        effect: "Removes all negative statuses on the target, increasing base damage by 3 per unique status absorbed, or 6 if the status was hexed.",
-        image: "https://trello.com/1/cards/67c2f3caf633ab0ca6ab3ffd/attachments/6978984d4c3facdd6ccd7db6/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260127154847.png"
-      },
+        category: "Buff",
+        duration: 3,
+        effect: "Only usable with 6 Anchors. Lowers your cooldowns by 2 for 3 turns, then raises them by 2 for 3 turns.\n\nIf you choose not to use a skill during this time, you create a body double with half of your Anchors, half of your skills at random, and all of your stats, gears and health. It takes half of your max energy, and what it has left is given back to you, good or bad.\n\nSpeaker of Eras stops working until this is off cooldown."
+      }
+    ]
+  },
+  "Ferrea": {
+    innatePassives: [],
+    learns: [
       {
-        slot: "Tier 5",
+        slot: "Tier 1",
         level: 1,
         type: "Passive",
-        name: "Dominioneer",
+        name: "Blade Lineage",
         quote: "",
-        effect: "Decreases all environmental damage by a bit. (Currently bugged and does not work.)"
+        effect: "Gain 2.5% damage and outgoing healing per Blade on the field. Dual wielding counts as two. At Tier 3 your allies share it.\n\nIt is 25% less effective for every 10 Blades on the field, down to 25%."
+      },
+      {
+        slot: "Tier 1",
+        level: 1,
+        type: "Active",
+        name: "Soulformed Steel",
+        quote: "",
+        cost: 0,
+        cooldown: 15,
+        moveType: "Physical",
+        category: "Buff",
+        duration: 3,
+        effect: "Pick a Blade from your inventory. For 3 turns your weapon uses that Blade's effects, stats and shards instead."
+      },
+      {
+        slot: "Tier 2",
+        level: 1,
+        type: "Active",
+        name: "Unison Raid",
+        quote: "",
+        cost: 2,
+        cooldown: 12,
+        moveType: "Physical",
+        category: "Attack",
+        effect: "Bonus Action. You and allies wielding Blades use Strike on the target for up to 5 hits, giving you the extra one if it is uneven. Each hit counts as that player's own Strike. Calls 3 Broken Blades to the field, plus 1 per enemy.\n\nAs a Swordmancer you get 1 energy back and Aria joins in, for up to 5 AoE strikes together."
+      },
+      {
+        slot: "Tier 2",
+        level: 1,
+        type: "Passive",
+        name: "Master of Shards",
+        quote: "",
+        effect: "Utility. Add and remove weapon shards anywhere, for free. At Tier 3 you can merge weaker shards into stronger ones."
+      },
+      {
+        slot: "Tier 3",
+        level: 1,
+        type: "Active",
+        name: "Eonic Perspicacity",
+        quote: "",
+        cost: 2,
+        cooldown: 10,
+        moveType: "Physical",
+        category: "Buff",
+        effect: "Gives a target bonuses based on your highest stat.\n\n• On you: 10% of your highest stat is added to your 3 lowest. As a Swordmancer, another 5% of it is added to all 5 stats.\n• On an ally: they gain 10% of their highest stat, plus 5% of the median of your stats. As a Swordmancer, this also heals them for the total stats you give.\n\nThe target also gets your Blade Lineage bonus. On you, that bonus is raised by 50% instead. As a Swordmancer it calls 5 Broken Blades to the field."
+      },
+      {
+        slot: "Tier 3",
+        level: 1,
+        type: "Passive",
+        name: "Expert Learning",
+        quote: "",
+        effect: "Lets you teleport to your Super Class trainer at any time."
       }
     ]
   }
@@ -1924,6 +2243,23 @@ const enchantItems = {
   "Spooked": {
     level: null,
     effect: "At the start of your turn, either gain 1 energy and heal 5% of max HP, or lose 1 energy and lose 5% of max HP. The chance of the good outcome increases by 5% per energy you hold."
+  },
+  // Winter update (2026-12-23).
+  "Ignition": {
+    level: null,
+    effect: "Attacks have a 15% chance to apply 5 Burning to the enemy and to you.\n\nIncreases damage by 20% against enemies with Burning or Ghostflame.\n\nObtained by combining the Inferno enchant with an Ember Heart at the Scorchforge."
+  },
+  "Jolly": {
+    level: null,
+    effect: "When you overheal an ally, half of the extra goes to your ally with the lowest HP. If that heals them for more than 10% of their max HP, you get +33% outgoing healing for 4 turns.\n\nObtained from Unopened Presents and Frostbound Sacks."
+  },
+  "Fervor": {
+    level: null,
+    effect: "Attacks have a 15% chance to apply 2 Burning. Applying Burning heals you for half the stacks, up to 15 HP a turn.\n\nObtained from the Phoenix or the Scorchforge."
+  },
+  "Ardour": {
+    level: null,
+    effect: "Attacks have a 20% chance to apply 2 Burning. Any Burning you apply has a 15% chance to become Cinderflame.\n\nObtained from the Dark Phoenix or the Scorchforge."
   }
 };
 
@@ -2361,7 +2697,7 @@ const CORRUPTION_GENERAL = [
   { name: "Corrupt Energy", text: "Runs 0-100. You gain some each turn, plus 2 per energy you are actively holding. While in your Corruption Form it drains each turn instead." },
   { name: "Soul Ignition",  text: "At 100 Corrupt Energy you can spend it to enter your Corruption Form in its default stance." },
   { name: "Recoil",         text: "Certain actions build Recoil while you are in form. When the form ends — however it ends — Recoil triggers a backlash dealing Max Health damage scaled to how much you had." },
-  { name: "Corrupt Power",  text: "Builds over the course of a battle and does not fade easily; it only resets when you leave combat. Corrupt gear spends it for a powerup, while Cards grow stronger the more of it you bank." },
+  { name: "Corrupt Power",  text: "Builds over the course of a battle and does not fade easily; it only resets when you leave combat. Corrupt gear and some weapons use it for a powerup." },
 ];
 
 const corruptionForms = {
@@ -2407,6 +2743,12 @@ const corruptionForms = {
       { name: "Saved NRG",  text: "Your NRG count is kept when you generate a Notch (5/3 becomes 2/3), including NRG over the 6 NRG cap (7/3 becomes 1/3 after generating 2 Notches)." },
       { name: "Holding cost", text: "Holding Notches costs Recoil every turn, scaling with how full the stack is relative to your cap and ramping up to +50% over 3 turns. You also gain 15 Corrupt Power per Notch held, each turn." },
     ],
+  },
+  // Announced in the winter update (2026-12-23) with a name and a title only.
+  "Usury": {
+    subtitle: "The monarch of chance. The game's patch notes do not describe what it does yet.",
+    variants: [],
+    mechanics: [],
   },
 };
 
@@ -2541,15 +2883,6 @@ const gearPctBonuses = {
   // +0.05 on it - the unit the soul tree's Critical Point (+2% a rank = 0.02)
   // uses. model.js critMultiplier reads it from here through pctSources.
   "Crystal Sphere":  { "crit-chance": 5, "crit-dmg": 0.05 },
-  // The always-on half of Ages Pages. The other half - 50 Corrupt Power for
-  // +35 on one attack - is a combat state, so it lives on the toggle below
-  // rather than in the build's standing numbers.
-  //
-  // Deliberately here and NOT in the Dmg Bonus panel: that panel models damage
-  // percentages, and +5 CRIT CHANCE listed there would be applied as +5% damage
-  // (see the Withered Grove note beside Lucky Horns). Crit chance has its own
-  // path, which is the one Crystal Sphere already uses.
-  "Ages Pages":      { "crit-chance": 5 },
   "Narthana's Leaf": { "out-heal": 75, "end": -25 },
 };
 
@@ -2573,7 +2906,8 @@ const UNRELEASED_GEAR = new Set([
 ]);
 
 const gearItems = {
-  "Lethal Blackjack":    { str: 0, arc: 0, end: 0, spd: 0, lck: 3 },
+  // Was Lethal Blackjack until the winter update reworked it (GEAR_RENAMES).
+  "Natural 21":          { str: 0, arc: 0, end: 0, spd: 0, lck: 7 },
   "Everbeating Drums":   { str: 4, arc: 0, end: 0, spd: 0, lck: 0 },
   // Easter Gears
   "Rabbit Pelt":         { str: 0, arc: 0, end: 2, spd: 0, lck: 0 },
@@ -2655,12 +2989,9 @@ const gearItems = {
   "Empty Blade":           { str: 4, arc: 0, end: 0, spd: 0, lck: 0 },
   "Faded Heirloom":        { str: 0, arc: 0, end: 0, spd: 0, lck: 1 },
   "Ring of Heroism":       { str: 3, arc: 0, end: 0, spd: 0, lck: 0 },
-  // Withered Grove — the "Corrupt Power" gears. Each grants a small
-  // unconditional bonus on every attack, and once per turn, while in a
-  // Corruption Form with enough Corrupt Power banked, can spend it for a much
-  // larger version. Only the unconditional half is modelled so far.
+  // Withered Grove — the "Corrupt Power" gears, reworked in the winter update.
   "Ages Pages":            { str: 0, arc: 0, end: 0, spd: 0, lck: 4 },
-  "Blooming Eye":          { str: 0, arc: 4, end: 0, spd: 0, lck: 0 },
+  "Blooming Eye":          { str: 0, arc: 5, end: 0, spd: 0, lck: 0 },
   "Crystalline Spike":     { str: 4, arc: 0, end: 0, spd: 0, lck: 0 },
   "Shadow Gauntlets":      { str: 0, arc: 0, end: 4, spd: 0, lck: 0 },
   "Infected Skin":         { str: 2, arc: 0, end: 2, spd: 0, lck: 0 },
@@ -2680,8 +3011,59 @@ const gearItems = {
   "Dark Diary":             { str: 0, arc: 0, end: 0, spd: 0, lck: 3 },
   "Nameless King's Coffin": { str: 1, arc: 1, end: 2, spd: 0, lck: 0 },
   "Soul Collector":         { str: 0, arc: 3, end: 0, spd: 0, lck: 0 },
+  // Winter Event Gears (winter update, 2026-12-23)
+  "Everfrost Horn":        { str: 0, arc: 5, end: 0, spd: 0, lck: 0 },
+  "Vela's Scarf":          { str: 0, arc: 0, end: 4, spd: 0, lck: 0 },
+  "Rurik's Whistle":       { str: 0, arc: 3, end: 0, spd: 0, lck: 0 },
+  "The Faceless":          { str: 0, arc: 0, end: 5, spd: 0, lck: 0 },
+  "Lost Light":            { str: 0, arc: 2, end: 0, spd: 0, lck: 0 },
+  "Snowspark Scarf":       { str: 0, arc: 2, end: 0, spd: 0, lck: 2 },
+  "Elven Tidings":         { str: 0, arc: 0, end: 0, spd: 2, lck: 2 },
+  "Santa's Machinegun":    { str: 3, arc: 0, end: 3, spd: 0, lck: 0 },
+  "Snowflake Charm":       { str: 0, arc: 2, end: 0, spd: 2, lck: 0 },
+  "Gingerbread Talisman":  { str: 0, arc: 0, end: 5, spd: 0, lck: 0 },
+  "Sack of Gifts":         { str: 0, arc: 0, end: 0, spd: 2, lck: 2 },
+  "Woven Mistletoe":       { str: 0, arc: 1, end: 3, spd: 0, lck: 0 },
+  "Icicle Spine":          { str: 0, arc: 0, end: 2, spd: 0, lck: 1 },
+  "Ulfhednar":             { str: 2, arc: 0, end: 2, spd: 0, lck: 0 },
+  // Tundra Outskirts Gears (winter update, 2026-12-23)
+  "Freeze Ring":           { str: 0, arc: 3, end: 0, spd: 0, lck: 0 },
+  "Crystalized Moon":      { str: 1, arc: 0, end: 2, spd: 0, lck: 0 },
+  "Frigid Stave":          { str: 2, arc: 2, end: 0, spd: 0, lck: 0 },
+  "Alpha Claws":           { str: 2, arc: 0, end: 0, spd: 0, lck: 1 },
+  "Mark of the Pack":      { str: 2, arc: 0, end: 2, spd: 0, lck: 0 },
+  "Yeti's Paw":            { str: 2, arc: 2, end: 0, spd: 0, lck: 0 },
+  "Static Frost":          { str: 0, arc: 1, end: 0, spd: 0, lck: 3 },
+  "Blizzard in a Bottle":  { str: 0, arc: 2, end: 0, spd: 2, lck: 0 },
+  "Frozen Remains":        { str: 0, arc: 1, end: 3, spd: 0, lck: 0 },
+  "Revenant Glacier":      { str: 2, arc: 0, end: 2, spd: 0, lck: 0 },
+  "Frosted Slush":         { str: 0, arc: 0, end: 2, spd: 3, lck: 0 },
+  "Leaking Core":          { str: 0, arc: 2, end: 2, spd: 0, lck: 0 },
+  // Judge No.42 Gears (winter update, 2026-12-23)
+  "Poker Face":            { str: 0, arc: 0, end: 0, spd: 0, lck: 7 },
+  "Double or Nothing":     { str: 0, arc: 0, end: 0, spd: 0, lck: 7 },
+  "Snake Eyes":            { str: 0, arc: 0, end: 0, spd: 0, lck: 7 },
+  "Loaded Die":            { str: 0, arc: 0, end: 0, spd: 0, lck: 4 },
+  "Arcane Slots":          { str: 0, arc: 0, end: 0, spd: 0, lck: 7 },
+  // Phoenix Gears (winter update, 2026-12-23)
+  "Rekindled Coal":        { str: 0, arc: 2, end: 2, spd: 0, lck: 0 },
+  "Embernest":             { str: 0, arc: 2, end: 2, spd: 0, lck: 0 },
+  "Scorched Wreath":       { str: 0, arc: 2, end: 0, spd: 0, lck: 2 },
+  "Pyre Bellows":          { str: 2, arc: 2, end: 0, spd: 0, lck: 0 },
+  "Cinder Maw":            { str: 2, arc: 0, end: 0, spd: 2, lck: 0 },
+  "Ashen Halo":            { str: 0, arc: 0, end: 0, spd: 0, lck: 4 },
+  "Phoenix's Witness":     { str: 0, arc: 2, end: 0, spd: 0, lck: 2 },
+  "Undying Charm":         { str: 0, arc: 0, end: 4, spd: 0, lck: 0 },
+  "Everlasting Flame":     { str: 0, arc: 4, end: 0, spd: 0, lck: 0 },
+  "Blazing Sycophant":     { str: 0, arc: 0, end: 5, spd: 0, lck: 0 },
+  "Phoenix's Fury":        { str: 2, arc: 0, end: 0, spd: 2, lck: 0 },
+  "Overscorch Rune":       { str: 0, arc: 4, end: 0, spd: 0, lck: 0 },
 };
 
+// Gears the game renamed or replaced in place. The share link stores a position,
+// so only builds and banks saved by name need this.
+const GEAR_RENAMES = { "Lethal Blackjack": "Natural 21" };
+window._gearRenames = GEAR_RENAMES;
 const gearSeries = {
   "Easter Gears":         ["Rabbit Pelt", "Egg Shelmet", "Chocolate Egg", "Party Egg", "Gleaming Carrot", "Rabbit's Foot"],
   "Winter Solstice Gears":["Snorb", "Elementary Resonance", "Frosty Topper"],
@@ -2694,10 +3076,14 @@ const gearSeries = {
   // position in this structure IS its share-link id. Inserting into an existing
   // series shifts every gear after it and repoints every link ever generated.
   // New gears go at the end of the last series, or in a new series appended here.
-  "Other":                ["Lethal Blackjack", "Everbeating Drums"],
+  "Other":                ["Natural 21", "Everbeating Drums"],
   "Withered Grove":       ["Ages Pages", "Blooming Eye", "Crystalline Spike", "Dread Fang", "Empty Blade", "Faded Heirloom", "Infected Skin", "Lucky Horns", "Ring of Heroism", "Shadow Gauntlets"],
   "Halloween Gears":      ["Witch Broom", "Witch Cap", "Stained Mask", "Haunted Cloth", "Spider Hairclip", "Pumpkin Guts", "Ectoplasmic Gel", "Tooth and Nail", "Coiled Cobwebs"],
   "Shade Gears":          ["Broken Compass", "Dark Diary", "Nameless King's Coffin", "Soul Collector"],
+  "Winter Event Gears":   ["Everfrost Horn", "Vela's Scarf", "Rurik's Whistle", "The Faceless", "Lost Light", "Snowspark Scarf", "Elven Tidings", "Santa's Machinegun", "Snowflake Charm", "Gingerbread Talisman", "Sack of Gifts", "Woven Mistletoe", "Icicle Spine", "Ulfhednar"],
+  "Tundra Outskirts Gears":["Freeze Ring", "Crystalized Moon", "Frigid Stave", "Alpha Claws", "Mark of the Pack", "Yeti's Paw", "Static Frost", "Blizzard in a Bottle", "Frozen Remains", "Revenant Glacier", "Frosted Slush", "Leaking Core"],
+  "Judge No.42 Gears":    ["Poker Face", "Double or Nothing", "Snake Eyes", "Loaded Die", "Arcane Slots"],
+  "Phoenix Gears":        ["Rekindled Coal", "Embernest", "Scorched Wreath", "Pyre Bellows", "Cinder Maw", "Ashen Halo", "Phoenix's Witness", "Undying Charm", "Everlasting Flame", "Blazing Sycophant", "Phoenix's Fury", "Overscorch Rune"],
 };
 
 const gearPickers = document.querySelectorAll(".gear-picker");
@@ -3290,6 +3676,17 @@ const mainWeaponSeries = {
     "Timelocked Epoch":      { type: "Hammer" },
     "Timelocked Monolith":   { type: "Greatsword" },
   },
+  // Winter update (2026-12-23). The patch notes describe the seven sets but not the
+  // weapons in them, so each set is one entry until their names are known.
+  "Winter Update Sets": {
+    "Snowchime Weapon":          { type: "Any type" },
+    "Emberwrought Weapon":       { type: "Any type" },
+    "Ashreaped Weapon":          { type: "Any type" },
+    "Cinderscorn Weapon":        { type: "Any type" },
+    "Wildcard Weapon":           { type: "Any type" },
+    "Deathbloom Weapon":         { type: "Any type" },
+    "Shadow Deathbloom Weapon":  { type: "Any type" },
+  },
 };
 
 const offhandSeries = {
@@ -3329,6 +3726,14 @@ const ghostgraveWepPassive = mkPassive("Ghostgrave", "Deal increased damage base
 // parseDmgBonus reads as the +10% DMG calc row (switch it on at U1+ when the
 // enemy has Subspace); the cooldown effects (U2, U3) compute nothing here.
 const timelockedWepPassive = mkPassive("Timelocked", "Allows the use of weapon locked skills in respect to their weapon type.\n\nU0: 15% chance to apply 3 stacks of Subspace. (Subspace: each stack gives the enemy's skills that cost less than 2 energy a 2.5% chance to fail, capped at 15% / 7 stacks.)\n\nU1: Deal 10% more damage and have +10% Proc Chance against enemies with stacks of Subspace.\n\nU2: Using a move has a 20% chance to reduce its cooldown by 1 turn, at the cost of its energy increasing by 1.\n\nU3: All moves have their cooldowns reduced by 1 turn if the enemy has more than 6 stacks of Subspace.");
+// Winter update sets (2026-12-23).
+const snowchimeWepPassive = mkPassive("Snowchime", "Allows the use of weapon locked skills in respect to their weapon type.\n\nYour hits have a 15% chance to apply 2 stacks of Freezing. At 10 Freezing, 10 stacks are used up and the enemy's next move costing 2 or more energy is locked for 3 turns.");
+const emberwroughtWepPassive = mkPassive("Emberwrought", "Allows the use of weapon locked skills in respect to their weapon type.\n\nGrants a 25% damage buff if the attack applies any Burn, or 35% if it applies Ghostflame.\n\nAlso has a 10% chance to apply 2 stacks of Burn.");
+const ashreapedWepPassive = mkPassive("Ashreaped", "Allows the use of weapon locked skills in respect to their weapon type.\n\nYour hits have a 15% chance to apply 2 stacks of Cinderflame.\n\nWhile the target has Cinderflame, you have a chance to land a bonus hit for 33% of the attack's damage. The chance is half of the Burning stacks on the enemy, up to 25%.");
+const cinderscornWepPassive = mkPassive("Cinderscorn", "Allows the use of weapon locked skills in respect to their weapon type.\n\nYour hits build up Lesser Kindling on the enemy based on your base damage. Crits add 30% more of it.\n\nGrants a 20% damage buff.");
+const wildcardWepPassive = mkPassive("Wildcard", "Allows the use of weapon locked skills in respect to their weapon type.\n\nApplies Fated depending on the energy you have right before paying for a damage move:\n\n• 0: 10 to the target, 3 to you\n• 1: 8 to the target, 3 to you\n• 2: 8 to the target, 2 to you\n• 3: 10 to the target, 1 to you\n• 4: 15 to the target, 2 to you\n• 5: 18 to the target, and a 10% damage or DR boost\n• 6: 25 to the target, and a 10% damage and DR boost for 3 turns\n\nEvery energy used beyond this point applies 5 more.");
+const deathbloomWepPassive = mkPassive("Deathbloom", "Allows the use of weapon locked skills in respect to their weapon type.\n\nEach move plants a Seed in its target. Each Seed gives you a +5% damage buff.\n\nAt 5 Seeds, or when the target dies, they bloom: your party heals 2% max HP per Seed, or 4% if the target died. Extra healing becomes Shield HP, up to 20% of max HP.\n\nGives you Seed Throw, which throws a Seed at an enemy.\n\nIn a Corruption Form: also spends up to 100 Corrupt Power for up to a +20% damage buff for 3 turns, and gives 5 Corrupt Energy per turn for 5 turns.");
+const shadowDeathbloomWepPassive = mkPassive("Shadow Deathbloom", "Allows the use of weapon locked skills in respect to their weapon type.\n\nEach move plants a Seed in you, up to 5. Each one gives a +4% damage buff but drinks 1% of your current HP per turn.\n\nWhen you drop below 30% health they bloom: each Seed heals you for 4% max HP and deals 3 base Dark damage, split between all enemies.\n\nGives you Seed Throw, which throws a Seed at an enemy.\n\nIn a Corruption Form: also spends up to 100 Corrupt Power for up to a +20% damage buff for 3 turns, and gives 5 Corrupt Energy per turn for 5 turns.\n\nA thrown Seed counts as your own and does not drink your HP.");
 const ivoryWepPassive      = mkPassive("Ivory",     "Allows the use of weapon locked skills in respect to their weapon type.\n\nIncreases your luck stat by X amount.\n\nCritical attacks have a ~15% chance to grant you 1 energy and heal you by 5% of your max hp. (can only happen twice in one turn)");
 
 function w(passive) { return { learns: passive ? [passive] : [] }; }
@@ -3424,7 +3829,7 @@ const weaponMoves = {
   "Ivory Hammer":     w(ivoryWepPassive),
   "Ivory Greatsword": w(ivoryWepPassive),
   // Unique
-  "Vastic Glaive":      { learns: [mkPassive("Vastic Glaive", "Allows the use of Spear locked skills.\n\nOn hit, you have a 12.5% chance to proc a random effect based on your highest stat. (16.6% if Vastayan)\n\nSTR — Places a bomb on the enemy that explodes. Can kill, cannot crit.\nARC — Places a bomb on the enemy that explodes. Cannot kill, cannot crit.\nEND — Heals you for 5% of your max HP.\nLCK — Grants an 80% increased crit chance for your next attack.\nSPD — Grants damage, defense, and speed buffs for 2 turns. (BUGGED)")] },
+  "Vastic Glaive":      { learns: [mkPassive("Vastic Glaive", "Allows the use of Spear locked skills.\n\nOn hit, you have a 12.5% chance to proc a random effect based on your highest stat. (16.6% if Vastayan)\n\nSTR — Places a bomb on the enemy: 7 base damage with STR/75, affected by your damage buffs. Can kill, cannot crit.\nARC — The same bomb, 7 base damage with STR/75. It can now kill too.\nEND — Heals you for 5% of your max HP, affected by incoming and outgoing healing, up to 20% of your HP. 5 turn cooldown.\nLCK — +30% crit chance for 4 turns, up to 3 stacks.\nSPD — +25 to every stat except Speed for 3 turns.")] },
   "Star-Seeing Hammer": { learns: [mkPassive("Star-Seeing Hammer", "Allows the use of Hammer locked skills.\n\nDoes nothing.")] },
   // Candy
   "Candy Corn Sword":      w(candyWepPassive),
@@ -3453,6 +3858,14 @@ const weaponMoves = {
   "Timelocked Moon":       w(timelockedWepPassive),
   "Timelocked Epoch":      w(timelockedWepPassive),
   "Timelocked Monolith":   w(timelockedWepPassive),
+  // Winter update sets
+  "Snowchime Weapon":        w(snowchimeWepPassive),
+  "Emberwrought Weapon":     w(emberwroughtWepPassive),
+  "Ashreaped Weapon":        w(ashreapedWepPassive),
+  "Cinderscorn Weapon":      w(cinderscornWepPassive),
+  "Wildcard Weapon":         w(wildcardWepPassive),
+  "Deathbloom Weapon":       w(deathbloomWepPassive),
+  "Shadow Deathbloom Weapon":w(shadowDeathbloomWepPassive),
   // Halloween shields: the set passive (Damage Reduction not known yet)
   "Thoreo":                w(candyWepPassive),
   "Ghostgrave Shield":     w(ghostgraveWepPassive),
@@ -3479,28 +3892,25 @@ const gearMoves = {
     mkPassive("Rabbit's Foot", "+5 Luck Stat.\n+5 Speed Stat.\nEvery turn, have a 33% chance to gain a 5% luck and speed boost for that turn, a 33% chance to gain 2 cursed stacks on yourself, and a 33% chance to gain 1 cursed stack and 1 hex stack on yourself."),
   ]},
 
-  // Withered Grove — the Corrupt Power gears. Only Lucky Horns is registered
-  // here: its bonus is a straight damage percentage, which is what this panel
-  // models. The others grant flat damage, crit chance, lifesteal and DR, and
-  // listing them here would have the panel apply those numbers as if they were
-  // damage percentages — wrong in a way that looks right.
+  // Withered Grove — the Corrupt Power gears, reworked in the winter update.
+  // What each is worth in the DMG calculator is in COUNTER_ROWS.
   "Lucky Horns": { learns: [
-    mkPassive("Lucky Horns", "Always grants +5% Damage. Once per turn while in a Corruption Form, spending 50 Corrupt Power raises this to +45% Damage for that attack."),
+    mkPassive("Lucky Horns", "Your hits have a 10% chance to deal 40% more damage as true damage. The chance goes up to 20% at 100 Corrupt Energy.\n\nIn a Corruption Form: the chance is always 40%. Each one costs 5 Corrupt Energy and 10 Corrupt Power, taking health for what you cannot pay, and your Corrupt Energy drains 15% faster."),
   ]},
   "Ages Pages": { learns: [
-    mkPassive("Ages Pages", "Always grants +5 Crit Chance. Once per turn while in a Corruption Form, spending 50 Corrupt Power raises this to +35 Crit Chance for that attack."),
+    mkPassive("Ages Pages", "A Page orbits you for every turn you do not attack and every hit that does not crit, up to 8. Each Page gives +4% Crit Chance. A crit uses up all your Pages.\n\nIn a Corruption Form: critting with more than 3 Pages gives 10 Corrupt Power and 2 Corrupt Energy."),
   ]},
   "Blooming Eye": { learns: [
-    mkPassive("Blooming Eye", "Always grants +5 True Flat Damage. Once per turn while in a Corruption Form, spending 100 Corrupt Power raises this to +35 True Flat Damage for that attack."),
+    mkPassive("Blooming Eye", "Your first hit on an enemy Marks it for 3 turns and ends its Invisibility. Your hits on Marked enemies pierce 15% of their defenses and resistances, and get a 10% damage boost if they are Sundered.\n\nIn a Corruption Form: they pierce 30%, and the Sundered boost grows by 0.05% for each Corrupt Power you have."),
   ]},
   "Crystalline Spike": { learns: [
-    mkPassive("Crystalline Spike", "Always grants +1 Flat Damage. Once per turn while in a Corruption Form, spending 60 Corrupt Power raises this to +8 Flat Damage for that attack."),
+    mkPassive("Crystalline Spike", "Your hits put a Crystal on the target, and it grows by 1 each turn. Each Crystal makes the target take 2% more damage from you, up to 10%.\n\nAt 5 Crystals they shatter for 5% of the damage you dealt since the first one, or 10% if the fifth Crystal grows between hits.\n\nIn a Corruption Form: your hits add 2."),
   ]},
   "Shadow Gauntlets": { learns: [
     mkPassive("Shadow Gauntlets", "Always grants +1% Lifesteal. Once per turn while in a Corruption Form, spending 45 Corrupt Power raises this to +25% Lifesteal for that attack."),
   ]},
   "Infected Skin": { learns: [
-    mkPassive("Infected Skin", "Always grants +10 DR. Once per turn while in a Corruption Form, spending 50 Corrupt Power raises this to +165 DR for that attack."),
+    mkPassive("Infected Skin", "20% of the damage you take is held back and dealt to you over your next 2 turns.\n\nIn a Corruption Form: 35% is held back, and that part gets up to 3x your Damage Resist, growing with your Corrupt Energy. Whatever is left when the fight ends is gone."),
   ]},
 
   // Winter Solstice Gears
@@ -3544,7 +3954,7 @@ const gearMoves = {
     { slot: "", level: 1, type: "Active", name: "From Sky to Soul", quote: "", cost: 3, cooldown: 10, moveType: "Physical", effect: "Suffuse your soul with elemental essence. Applies 3 Vulnerable to yourself for 3 turns. Magic, Fire, Ice, and Hex abilities deal increasing damage over the next 3 turns (10% / 20% / 30%).\n\nFixed in the 2026-11-24 patch: the buff now works as described.", image: "https://trello.com/1/cards/696ab334c45d0880564f11ad/attachments/697eca8f8218c2bff4726102/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260131203726.png" },
   ]},
   "Crystalized Star": { learns: [
-    mkPassive("Crystalized Star", "You gain a flat +10 Luck buff every successful crit for 2 effective turns. (5 stacks max)"),
+    mkPassive("Crystalized Star", "You gain a flat +3 Luck buff every successful crit for 2 effective turns. The stacks have no cap."),
   ]},
   "Pathfinder Mark": { learns: [
     mkPassive("Pathfinder Mark", "Your Strike now scales with END at a rate of END/75."),
@@ -3763,8 +4173,145 @@ const gearMoves = {
   "Everbeating Drums": { learns: [
     mkPassive("Everbeating Drums", "Gives every attack a 20% chance to deal a portion of the damage dealt to all enemies."),
   ]},
-  "Lethal Blackjack": { learns: [
-    { slot: "", level: 1, type: "Active", name: "D20", quote: "", cost: 0, cooldown: 4, effect: "Roll a D20 for a random effect.\n\n1 — Lose HP down to 10% remaining, drain all energy, gain 2 Cursed. (HP won't change if already below 10%)\n2 — Lose half of current HP, gain 1 Cursed, lose 1 Energy.\n3 — Gain 2 Hexed and 2 Cursed, lose 2 Energy.\n4 — Gain a 10% Damage Down, lose 1 Energy.\n5 — Lose 1 Energy, gain Healing Reduced and 1 Vulnerable.\n6 — Gain 3 Vulnerable and 3 Weakened.\n7 — Gain 2 Vulnerable and 2 Cripple.\n8 — Gain 1 Vulnerable.\n9 — Lose 5 HP.\n10 — Nothing happens.\n11 — Heal 5 HP.\n12 — Gain a 5% Speed buff for 3 turns.\n13 — Gain a 5% Speed and 5% Luck buff for 3 turns.\n14 — Gain a 5% Defence buff for 3 turns.\n15 — Gain a 5% Defence and 5% Damage buff for 3 turns.\n16 — Gain a 10% Damage buff and 1 Energy.\n17 — Gain a 5% Damage buff, 10% Luck buff, 10% Defence buff, and 1 Energy.\n18 — Heal 25% of max HP, gain 2 Energy, reduce all move cooldowns by 1.\n19 — Gain 2 Energy and a 10% Damage, Luck, and Defence boost for 3 turns.\n20 — Fully heal to 100% HP and gain 6 Energy for the next 3 turns.", image: "https://trello.com/1/cards/67c45450bc87ff359b42b78c/attachments/697eca3036b0dabd9e1726b9/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260131203309.png" },
+  "Natural 21": { learns: [
+    mkPassive("Natural 21", "Meditating adds up the base damage of the skills you used in the last 3 turns. How close you are to 21 changes your crits:\n\n• Exactly 21: +15% crit chance and 1.15x crit damage for 4 turns.\n• 1 away: +7.5% crit chance and 1.075x crit damage for 3 turns.\n• 2 away: +5% crit chance and 1.05x crit damage for 2 turns.\n• 3 or more away: lose 5% crit chance for each point you were off by, for 5 turns."),
+  ]},
+
+  // Winter Event Gears (winter update, 2026-12-23)
+  "Everfrost Horn": { learns: [
+    mkPassive("Everfrost Horn", "At the start of your turn, every enemy gets 2 Cold and 2 Vulnerable."),
+  ]},
+  "Vela's Scarf": { learns: [
+    mkPassive("Vela's Scarf", "At the start of your turn it wraps around your ally with the lowest HP, summons included. When one of you is healed, the other gets a third of it."),
+  ]},
+  "Rurik's Whistle": { learns: [
+    mkPassive("Rurik's Whistle", "Using a move on an ally takes 1 turn off the cooldown of the next move they cast."),
+  ]},
+  "The Faceless": { learns: [
+    mkPassive("The Faceless", "An enemy that hits you can't target you on its next turn. If it has nobody else to target, it deals 10% less damage to you that turn instead.\n\nMoves that hit your whole team always deal 10% less to you."),
+  ]},
+  "Lost Light": { learns: [
+    mkPassive("Lost Light", "At the start of your turn, removes 1 stack of every bad status from the ally with the most and keeps them, up to 10. Each stack it holds gives you +1.5% healing and Holy damage. It loses 2 on a turn with nothing to take."),
+  ]},
+  "Snowspark Scarf": { learns: [
+    mkPassive("Snowspark Scarf", "All your Ice and Fire moves count as both elements for buffs, passives and damage type.\n\nMoves that aren't Ice or Fire get a -15% damage penalty."),
+  ]},
+  "Elven Tidings": { learns: [
+    mkPassive("Elven Tidings", "Gain +7.5% outgoing and incoming healing and +0.25 regen every turn that you don't take damage. Taking damage in a turn removes 3 of these stacks. Capped at 10 stacks."),
+  ]},
+  "Santa's Machinegun": { learns: [
+    mkPassive("Santa's Machinegun", "Every energy you gain grants one Snowball, up to 25. Attacking while at max energy launches every Snowball from the cannon on your back. Each has a proc coefficient of 0.05. Applies 3 Cold for every 5 Snowballs."),
+  ]},
+  "Snowflake Charm": { learns: [
+    mkPassive("Snowflake Charm", "Gain a stacking 5% damage boost on each turn you apply Cold, capped at 30%. Not applying Cold on a turn removes 10% of that boost."),
+  ]},
+  "Gingerbread Talisman": { learns: [
+    mkPassive("Gingerbread Talisman", "Whenever you gain Shield HP, gain 20% more. Whenever you lose all your Shield HP, gain 1 energy."),
+  ]},
+  "Sack of Gifts": { learns: [
+    mkPassive("Sack of Gifts", "Every turn you have a 30% chance to throw out a gift, doubled if you were hit the previous turn.\n\nThe gift depends on your alignment:\n• Orderly: 5% self heal\n• Neutral: +3 Energised\n• Chaotic: +10% proc coefficient for 2 turns"),
+  ]},
+  "Woven Mistletoe": { learns: [
+    mkPassive("Woven Mistletoe", "Every turn, a random teammate is marked with Mistletoe. Healing or buffing that player gives you +25% outgoing and incoming healing for 3 turns."),
+  ]},
+  "Icicle Spine": { learns: [
+    mkPassive("Icicle Spine", "Landing multi-hit moves builds up Icicles on your back equal to the number of hits, up to 25.\n\nLanding a single-hit move breaks them into your attack: each one costs 0.75% HP and adds a 1.5% damage boost.\n\nUsing over 10 Icicles gives the attack a 25% chance to apply that many stacks of Cold."),
+  ]},
+  "Ulfhednar": { learns: [
+    mkPassive("Ulfhednar", "Once per round, the first bad status an enemy gives you goes back to them instead, with the same stacks."),
+  ]},
+
+  // Tundra Outskirts Gears (winter update, 2026-12-23)
+  "Freeze Ring": { learns: [
+    mkPassive("Freeze Ring", "Meditating makes your next attack Ice and gives it a 10% damage boost. If the attack was already Ice, it refunds 1 energy instead.\n\nAll Ice moves have a 10% chance of applying Freezing."),
+  ]},
+  "Crystalized Moon": { learns: [
+    mkPassive("Crystalized Moon", "Guarding an attack that would otherwise do 10% of your max HP grants you 7.5% DR for 4 turns."),
+  ]},
+  "Frigid Stave": { learns: [
+    mkPassive("Frigid Stave", "Dealing damage to yourself applies 3 stacks of Freezing to yourself. Gain a 10% damage boost per stack of Freezing you applied to yourself, up to 50%."),
+  ]},
+  "Alpha Claws": { learns: [
+    mkPassive("Alpha Claws", "Applying Weakened has a 33% chance to turn it into the status the target has the most of. If this happens, the stacks of Weakened are given to you instead."),
+  ]},
+  "Mark of the Pack": { learns: [
+    mkPassive("Mark of the Pack", "Applying Bleed gives the rest of your allies (not you) +3% damage and +3% crit chance against that target for 3 turns, up to 5 stacks.\n\nFor each player in your team wearing this, you included, gain a 2% damage and DR boost."),
+  ]},
+  "Yeti's Paw": { learns: [
+    mkPassive("Yeti's Paw", "The duration of your field effects goes up by half of the energy you gained in the 2 turns before using them.\n\nEnergy you gain through extra energy chance is doubled."),
+  ]},
+  "Static Frost": { learns: [
+    mkPassive("Static Frost", "Overcritting an enemy stops the statuses on it from decaying for 1 turn. 5 turn cooldown."),
+  ]},
+  "Blizzard in a Bottle": { learns: [
+    mkPassive("Blizzard in a Bottle", "When applying Cold, you have a 15% chance to also apply 2 stacks of Freezing."),
+  ]},
+  "Frozen Remains": { learns: [
+    mkPassive("Frozen Remains", "Whenever a summon dies, its killer gets 2 Freezing and 4 Cold.\n\nSummons have a 10% chance to apply 3 Cold. If this crits, it becomes 2 Freezing instead."),
+  ]},
+  "Revenant Glacier": { learns: [
+    mkPassive("Revenant Glacier", "Gain lifesteal based on the number of Freezing stacks on your target.\n\nNote: the patch notes do not say how much."),
+  ]},
+  "Frosted Slush": { learns: [
+    mkPassive("Frosted Slush", "Start the fight with a -25% speed boost. Whenever you gain a speed boost, it is doubled until you reach a speed boost of 50%."),
+  ]},
+  "Leaking Core": { learns: [
+    mkPassive("Leaking Core", "On every second turn, your attack applies 1 Glassfrost."),
+  ]},
+
+  // Judge No.42 Gears (winter update, 2026-12-23)
+  "Poker Face": { learns: [
+    mkPassive("Poker Face", "You can no longer see the energy and health of allies or enemies.\n\nUsing a move with the same energy cost as your target's next move refunds the energy, applies 15 Fated and gives you a +10% proc coefficient buff for 4 turns."),
+  ]},
+  "Double or Nothing": { learns: [
+    mkPassive("Double or Nothing", "Grants a Bonus Action you can only use on the first turn of the battle: a 50/50 roll for either double drops or none.\n\nAfterwards, gain a 50% chance to apply 7 Fated and a 50% chance to remove 5 Fated."),
+  ]},
+  "Snake Eyes": { learns: [
+    mkPassive("Snake Eyes", "Using two 1-energy moves in a row gives your next attack an 11% damage boost, +11% crit chance and +11% proc coefficient."),
+  ]},
+  "Loaded Die": { learns: [
+    mkPassive("Loaded Die", "A die over your head shows this turn's face, and a smaller one shows the next. Faces 1 to 6 change your damage by -10%, 0%, +5%, +10%, +20% and +30%. Your Fated lands on the same face."),
+  ]},
+  "Arcane Slots": { learns: [
+    mkPassive("Arcane Slots", "All your moves' elements are randomised every turn.\n\nUsing the same element 3 turns in a row makes all your moves that element for 4 turns, gives them a 25% damage boost and makes them apply Fated equal to twice their base damage. 7 turn cooldown."),
+  ]},
+
+  // Phoenix Gears (winter update, 2026-12-23)
+  "Rekindled Coal": { learns: [
+    mkPassive("Rekindled Coal", "Whenever you would apply Cinderflame, apply 3 Burning instead. Every other Burning you apply gets 50% more stacks."),
+  ]},
+  "Embernest": { learns: [
+    mkPassive("Embernest", "At the start of your turn, heal 0.25% of your max HP for each Burning and Cinderflame on your enemies, up to 5%. At full HP, the heal goes to your ally with the lowest HP instead."),
+  ]},
+  "Scorched Wreath": { learns: [
+    mkPassive("Scorched Wreath", "Using any elemental move except Fire primes you for 2 turns. Your next Fire move uses it up for a 30% damage boost. One move can't do both."),
+  ]},
+  "Pyre Bellows": { learns: [
+    mkPassive("Pyre Bellows", "Meditating while an enemy has 25 or more Burning makes your next attack Fire and gives it a 30% damage boost."),
+  ]},
+  "Cinder Maw": { learns: [
+    mkPassive("Cinder Maw", "Moves that cost 3 or more energy eat up to 20 Burning from the target and get a 1.5% damage boost for each one eaten, up to +30%."),
+  ]},
+  "Ashen Halo": { learns: [
+    mkPassive("Ashen Halo", "+2% crit chance for each Cinderflame on the target, up to +20%."),
+  ]},
+  "Phoenix's Witness": { learns: [
+    mkPassive("Phoenix's Witness", "Every different move your team uses adds 1 Verse, up to 10. Each Verse gives the whole team a 1% damage boost."),
+  ]},
+  "Undying Charm": { learns: [
+    mkPassive("Undying Charm", "Your tail has 4 flames. A hit for 15% or more of your max HP puts one out, and half of that hit comes back as healing over your next 2 turns. One flame relights every 5 turns."),
+  ]},
+  "Everlasting Flame": { learns: [
+    mkPassive("Everlasting Flame", "The first enemy you burn always has at least 10 Burning until it dies. Then the flame moves to the next enemy you burn."),
+  ]},
+  "Blazing Sycophant": { learns: [
+    mkPassive("Blazing Sycophant", "Each turn that fire damage over time hurts you gives a 10% damage boost for 3 turns, up to +30%.\n\nIt hurts you 1.5x as much instead of healing you, and 2x more on top of that for 4 turns after you guard."),
+  ]},
+  "Phoenix's Fury": { learns: [
+    mkPassive("Phoenix's Fury", "Start the fight with 2 Overheat. Every 4 turns, gain 1 if you have more than 3 energy, or lose 1 if you don't, up to 10."),
+  ]},
+  "Overscorch Rune": { learns: [
+    mkPassive("Overscorch Rune", "Your Fire and Ice hits have a 30% chance to apply 2 Burning. Applying Burning has a 50% chance to turn all Cold on the target into twice as much Burning."),
   ]},
 };
 
@@ -4401,7 +4948,7 @@ covenantRankInput.addEventListener("change", () => {
 // Suffixes: (Or) = Order, (N) = Neutral, (Ch) = Chaotic.
 // To add a base class:  "ClassName": ["SuperClass1 (Or)", "SuperClass2 (N)", ...]
 // To add a sub-class:   push the name into the subClasses array below.
-const subClasses = ["Bard", "Beastmaster", "Alchemist", "Blacksmith", "Miner"];
+const subClasses = ["Bard", "Beastmaster", "Alchemist", "Blacksmith", "Miner", "Fisher"];
 
 const classes = {
   "Thief": ["Ranger (Or)", "Rogue (N)", "Assassin (Ch)"],
@@ -4410,7 +4957,8 @@ const classes = {
   "Martial Artist":["Monk (Or)", "Brawler (N)", "Darkwraith (Ch)"],
   "Slayer":["Saint (Or)", "Lancer (N)", "Impaler (Ch)"],
   "Marauder":["Lionheart (N)", "Apostate (Ch)"],
-  "Sentry":["Citadel (Or)", "Arbiter (N)"]
+  "Sentry":["Citadel (Or)", "Arbiter (N)"],
+  "Marksman":["Peacekeeper (Or)", "Thaumaturge (N)"]
 };
 
 const classPicker = document.getElementById("class-picker");
@@ -4426,6 +4974,8 @@ const CLASS_GOLD_COST = {
   "Rogue (N)": 3750, "Hexer (N)": 3750, "Lancer (N)": 3750,
   "Blade Dancer (N)": 3750, "Brawler (N)": 3750,
   "Lionheart (N)": 6250, "Arbiter (N)": 6250,
+  // Winter update: 625 a skill. Marksman's and Fisher's prices are not published.
+  "Peacekeeper (Or)": 3125, "Thaumaturge (N)": 3750,
   "Assassin (Ch)": 2000, "Berserker (Ch)": 2000, "Necromancer (Ch)": 2000,
   "Darkwraith (Ch)": 2000, "Impaler (Ch)": 2400, "Apostate (Ch)": 3125,
   "Bard": 1200,
@@ -4528,15 +5078,18 @@ let healCalcMoveList = [];
 // Cursed status on either end of a heal (Support section switches): self halves
 // your outgoing healing, target halves the healing it receives.
 const healCursedActive = { self: false, target: false };
-let utorStars = 1; // 1-4: Astra stars Utor spends (2.5/5/10/15% of max HP)
+let utorStars = 1;          // 1-8: Astra stars you hold when Utor uses them all
+let utorWithEnergy = false; // Utor's "heal and energy" choice: half the heal
+// Tier 1 at 1-4 stars, 2 at 4-7, 3 at 8. The notes put 4 stars in both of the
+// first two; read as the higher one.
+function utorTier() { return utorStars >= 8 ? 3 : utorStars >= 4 ? 2 : 1; }
 let energyCount = 0;
 let darkCoreCount = 0;
 let playerHpPct = 100; // 1-100: current player HP% — used by Bloody Berserker, Stellian Core
 let absRadTurn = 1; // 1-5: current turn for Absolute Radiance buff
 const ABS_RAD_BONUSES = [7.5, 10, 12.5, 15, 22.5];
 let bulkUpStacks = 1; // 1-10: number of Bulk Up uses (additive 20% per stack)
-let verdantArcherStacks = 1; // 1-10: number of Verdant Archer procs (additive 15%/30% per stack, capped at 150%)
-const VERDANT_ARCHER_CAP = 150; // Verdant Archer's damage buff can not exceed 150%
+let verdantArcherStacks = 1; // 1+: number of Verdant Archer procs (additive 15%/30% per stack; no cap since the winter update)
 let poisedSlayerStacks = 1;  // 1-5: Poised Slayer block/dodge stacks (+5% damage and +5% crit chance each)
 const POISED_SLAYER_CAP = 50;  // Poised Slayer's damage buff can not exceed 50%
 let swiftFighterStacks = 1;  // 1-2: Swift Fighter dodges (20% SPD, capped at 30%)
@@ -4609,44 +5162,23 @@ let lightForceRatio = 35;  // 30..40  Crit Chance per Light Force, in % (owner's
 function lightForceCritPct() { return lightForceAmt * lightForceRatio / 100; }
 
 let overheatStacks = 1; // 1-10: Overheat stacks (+8% dmg each)
-const enchantCondActive = { cursed: false, cursedSundered: false, inferno: false, midasProc: false, reaperProc: false, frostedColdEnemy: false };
+const enchantCondActive = { cursed: false, cursedSundered: false, inferno: false, midasProc: false, reaperProc: false, frostedColdEnemy: false, ignition: false };
 let enchantReaperEnemyHp = 100; // 0-100: enemy HP% for Reaper proc damage calc
 let ghoststeelStacks = 0;  // Ghoststeel: successful steals, 0-5, +5% damage each
 let hauntedStacks = 0;     // Wraith: Haunted on the target, 0-5, +3% damage taken each
 let hauntedClothBlind = 0;  // Haunted Cloth: Blinded stacks on enemies, 0-50 -> +stacks/2 Crit Chance (cap 25)
-let luckyHornsSpend = false;  // Lucky Horns: 50 Corrupt Power spent -> +45% instead of +5%
-let crystallineSpikeSpend = false;  // Crystalline Spike: 60 Corrupt Power -> CRYSTALLINE_SPIKE_SPEND_FLAT instead of CRYSTALLINE_SPIKE_FLAT
-let bloomingEyeSpend = false;  // Blooming Eye: 100 Corrupt Power -> +35 True Flat instead of +5
 // Stealth Strike: "Increases damage dealt by 100% if invisible while attacking".
 // On, that one move gets +100 in its Multi sum. Invisibility's own +20% (and
 // Shadow Master's +30%) stays on the Shadow Form row.
 let stealthStrikeInvisible = false;
 
-// Crystalline Spike is the only source of flat damage in the game so far, but
-// this is deliberately a general accessor rather than an inline check: a second
-// source would otherwise have to find and patch every damage path again.
-// Returns damage added to the SCALED base - the formula's Flat (§12) - so it
-// rides the Multi sum, statuses, boss modifiers and crits rather than being
-// tacked on at the end where it would be worth almost nothing.
-// Crystalline Spike's flat damage per hit, and what spending 60 Corrupt Power in a
-// form raises it to for that attack. Owner, 2026-10-16: the nerf took both down,
-// +5 -> +1 and +40 -> +8 (the 8 measured through Immolation). Named so the build
-// AI reads the same numbers (tools/ai/extract-data.js).
-const CRYSTALLINE_SPIKE_FLAT = 1;
-const CRYSTALLINE_SPIKE_SPEND_FLAT = 8;
-function getFlatDmgBonus() {
-  if (!hasGearEquipped("Crystalline Spike")) return 0;
-  return crystallineSpikeSpend ? CRYSTALLINE_SPIKE_SPEND_FLAT : CRYSTALLINE_SPIKE_FLAT;
-}
-// Blooming Eye is the formula's TrueFlat (§12): "a separate channel that skips
-// DR and Affinity entirely". It is added to each hit AFTER everything - not
-// multiplied by the Multi sum, the target's resistance, its statuses or a crit.
-function getTrueFlatDmg() {
-  if (!hasGearEquipped("Blooming Eye")) return 0;
-  return bloomingEyeSpend ? 35 : 5;
-}
-// agesPagesSpend lives up beside permuthStat, not here: updatePecents()
-// reads it and runs at load, long before this line executes.
+// The formula's Flat (added to the SCALED base, so it rides the Multi sum,
+// statuses and crits) and TrueFlat (added to each hit after everything). The
+// winter update reworked the two gears that fed them, Crystalline Spike and
+// Blooming Eye, so nothing does now. Every damage path still reads both: a new
+// source only has to be priced here.
+function getFlatDmgBonus() { return 0; }
+function getTrueFlatDmg()  { return 0; }
 let crusherStacks = 1; // 1-11: Crusher status applications (+7% each, total capped at +75%)
 // Crusher (Brawler): every status you apply, new or already on the target,
 // grants +7%, and the game caps what Crusher can give at +75%. Additive like
@@ -4852,7 +5384,7 @@ function getTotalStat(statKey) {
   gearStatContributions().forEach(c => Object.entries(c.stats).forEach(([k, v]) => {
     if (v) gearBonuses[k] = (gearBonuses[k] || 0) + v;
   }));
-  const crystalBonus = statKey === "lck" ? crystalStarStacks * 10 : 0;
+  const crystalBonus = combatFlatStat(statKey);
   // Combined pct: innate (str/arc +15%) + armour stat pct. Applied only to (invested + race base + level bonus).
   const INNATE_PCT = { str: 15, arc: 15 };
   const armourStatPct = (armourData.pct || {})[statKey] ?? 0;
@@ -4870,7 +5402,7 @@ function getTotalStat(statKey) {
   if (statKey === "str" && statBuffsActive.fireSutraStr) total = Math.round(total * 1.25);
   // Overload (Lancer cm1): "Poised Slayer also grants you a 5% Strength Buff."
   if (statKey === "str" && statBuffsActive.overloadStr) total = Math.round(total * 1.05);
-  if (permuthStat === statKey && markPicker.value === 'Venia') total = Math.round(total * 1.4);
+  if (permuthPct(statKey)) total = Math.round(total * permuthMult(statKey));
   const _ivoryMult = ivoryStatMult();
   if (_ivoryMult > 1) total = Math.round(total * _ivoryMult);
   if (statKey === "lck") { const _midasMult = midasLckMult(); if (_midasMult > 1) total = Math.round(total * _midasMult); }
@@ -4952,14 +5484,18 @@ function toggleHealCursed(key) {
 }
 
 // A move the DMG calc's Support list works out: a base heal figure (Holy Grace),
-// or only a share of max HP by stars spent (Astra's Utor).
+// or only a share of max HP by the stars you hold (Astra's Utor).
 function isHealMove(m) {
-  return m.type === "Active" && (m.healing !== undefined || m.healingPctHpByStars !== undefined);
+  return m.type === "Active" && (m.healing !== undefined || m.healingPctHpByTier !== undefined);
 }
 
 // The counter sits in Utor's own working, so repainting the open workings is enough.
 function changeUtorStars(delta) {
-  utorStars = Math.min(4, Math.max(1, utorStars + delta));
+  utorStars = Math.min(8, Math.max(1, utorStars + delta));
+  recalcOpenDetails();
+}
+function toggleUtorEnergy() {
+  utorWithEnergy = !utorWithEnergy;
   recalcOpenDetails();
 }
 
@@ -4974,11 +5510,11 @@ function toggleHealDetail(rowEl, idx, forceOpen = false) {
 
   // Utor: the share of max HP for the stars on its counter, through the same
   // heal multipliers as below.
-  if (m.healingPctHpByStars) {
-    const pct = m.healingPctHpByStars[utorStars];
+  if (m.healingPctHpByTier) {
+    const pct = m.healingPctHpByTier[utorTier()] * (utorWithEnergy ? 0.5 : 1);
     const maxHp = getMaxHp();
     let v = maxHp * pct / 100;
-    let line = `${utorStars} star${utorStars === 1 ? "" : "s"}: ${pct}% of ${Math.round(maxHp)} max HP = <b>${v.toFixed(1)}</b>`;
+    let line = `${utorStars} star${utorStars === 1 ? "" : "s"} (tier ${utorTier()}): ${pct}% of ${Math.round(maxHp)} max HP = <b>${v.toFixed(1)}</b>`;
     [[getOutHealMult(), "outgoing heal"], [getCursedOutHealMult(), "you are Cursed"],
      [getIncHealMult(), "incoming heal"], [getCursedIncHealMult(), "target is Cursed"]].forEach(([mult, tag]) => {
       if (mult === 1) return;
@@ -4986,12 +5522,15 @@ function toggleHealDetail(rowEl, idx, forceOpen = false) {
       line += ` × ${mult.toFixed(2)} <span class="dc-bonus-tag">[${tag}]</span> = <b>${v.toFixed(1)}</b>`;
     });
     detail.innerHTML = `<div class="dc-energy-section" style="margin:4px 0 6px 0">
-        <span class="dc-energy-label">Stars spent <span style="color:#aaa;font-size:11px">(1–4)</span></span>
+        <span class="dc-energy-label">Stars held <span style="color:#aaa;font-size:11px">(1–8, all used up)</span></span>
         <div class="dc-energy-counter">
           <button class="dc-energy-btn" onclick="changeUtorStars(-1)">−</button>
           <span class="dc-energy-val">${utorStars}</span>
           <button class="dc-energy-btn" onclick="changeUtorStars(1)">+</button>
         </div>
+      </div><div class="dc-energy-section" style="margin:4px 0 6px 0">
+        <span class="dc-energy-label">Heal and energy <span style="color:#aaa;font-size:11px">(half the heal)</span></span>
+        <div class="dc-bonus-check dc-toggle-btn${utorWithEnergy ? " dc-bonus-on" : ""}" onclick="toggleUtorEnergy()" style="cursor:pointer;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border:1px solid #555;border-radius:3px;">${utorWithEnergy ? "✓" : ""}</div>
       </div><div class="dc-calc">${line}</div>`;
     detail.style.display = "block"; rowEl.classList.add("dc-row-open");
     return;
@@ -5083,7 +5622,7 @@ function getOvercritInfo() {
 // Each crit tier past a normal crit adds +1 to the crit multiplier (Withered
 // Grove rework: "Getting a higher tier of critical hit will increase the Crit
 // Damage multiplier by 1"). At 2.25x, orange is 3.25x - not 2.25 x 2 = 4.50x.
-// `trueFlat` is the move's True Flat total (Blooming Eye x hits): it is added
+// `trueFlat` is the move's True Flat total (per hit x hits): it is added
 // to each tier's figure after the crit, never multiplied by it (§12).
 function buildOvercritLines(finalDmg, critMult, ccOverride = null, trueFlat = 0) {
   if (critMult === null) return '';
@@ -5122,7 +5661,7 @@ function draugaCritHealLine(critDmg) {
 }
 
 // Mastery lifesteal heal lines shown below the final damage result.
-// `finalDmg` is the hit before True Flat; `trueFlat` (Blooming Eye x hits) is
+// `finalDmg` is the hit before True Flat; `trueFlat` (per hit x hits) is
 // damage dealt too, so it is added to the healed figure, uncritted.
 function buildLifestealHealLines(finalDmg, m, critMult = null, trueFlat = 0) {
   let out = '';
@@ -5260,9 +5799,9 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
   // resistance and crits stay multipliers; True Flat is added last.
   const _out = getOutsideDmgMult(m);
   const trueFlat = getTrueFlatDmg();
-  // The True Flat step: "+ 15 [Blooming Eye, True Flat, 5 × 3 hits] = 60.3".
+  // The True Flat step: "+ 15 [True Flat, 5 × 3 hits] = 60.3".
   const tfStep = (hits, before) => trueFlat
-    ? ` + ${trueFlat * hits} <span class="dc-bonus-tag">[Blooming Eye, True Flat${hits > 1 ? `, ${trueFlat} × ${hits} hits` : ''}]</span> = <b>${(before + trueFlat * hits).toFixed(1)}</b>`
+    ? ` + ${trueFlat * hits} <span class="dc-bonus-tag">[True Flat${hits > 1 ? `, ${trueFlat} × ${hits} hits` : ''}]</span> = <b>${(before + trueFlat * hits).toFixed(1)}</b>`
     : '';
 
   // Move-specific crit-only damage bonus (Empowered Pierce: "50% more damage when landing a
@@ -5289,7 +5828,7 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
   // only when N-Consume reaches the move), the statuses that used to ride those buffs
   // (Condemned, the Sinister Gaze reflections) and the resistance.
   const frostedAoeLine = (effType, resMult) => {
-    const terms = getActiveDmgTerms(effType, dcEnergyAfter(m));
+    const terms = getActiveDmgTerms(effType, dcEnergyAfter(m), m);
     const _notchAoe = notchPctFor(m);
     if (_notchAoe) terms.push({ label: "Blasphemy Notch", pct: _notchAoe });
     // Stealth Strike / Shadow Form / Shadow Master multiply (as in getDmgMulti).
@@ -5327,6 +5866,12 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
     const multiHit = dmgStr.match(/^(\d+(?:\.\d+)?)\s*x\s*(\d+)$/i);
     if (multiHit) { baseDmgNum = +multiHit[1]; hitCount = +multiHit[2]; }
     else if (/^\d+(\.\d+)?$/.test(dmgStr)) baseDmgNum = +dmgStr;
+    else if (/^\d+(\.\d+)?(\+\d+(\.\d+)?)+$/.test(dmgStr)) {
+      // "12+6+6": hits of different sizes, priced as that many average hits.
+      const parts = dmgStr.split("+").map(Number);
+      hitCount = parts.length;
+      baseDmgNum = parts.reduce((a, b) => a + b, 0) / hitCount;
+    }
     else if (/^\d+x\(Darkcores\)$/i.test(dmgStr)) {
       if (darkCoreCount === 0) {
         detail.innerHTML = `<div class="dc-calc-unavail">Fails with 0 Dark Cores.</div>`;
@@ -5406,15 +5951,16 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
   if (m.name === "Expurgation" && superPicker.value === "Apostate (Ch)") {
     baseDmgNum += 2 * apostateStacks;
   }
+  // Base damage from the winter rows (Conisura's statuses, Retrograde's Anchors).
+  baseDmgNum += counterBaseBonus(m);
 
   if (!scalings) {
     const effectiveMoveType = _out.effectiveMoveType;
     const totalMult         = _out.total;
     const typeTag           = effectiveMoveType !== m.moveType ? `<span class="dc-bonus-tag">[${m.moveType} → ${effectiveMoveType}]</span> ` : '';
     let formula; let currentDmg;
-    // Flat damage (Crystalline Spike) lands on every hit here too: the item says
-    // it ALWAYS grants it, and the Frosted proc below already took it. Only moves
-    // with a stat scaling used to get it.
+    // Flat damage lands on every hit here too, as it does in the Frosted proc
+    // below. (Nothing gives Flat since the winter update.)
     const _flat0   = getFlatDmgBonus();
     const _hit0    = baseDmgNum + _flat0;
     const _hit0Str = _flat0 ? `(${baseDmgNum} + ${_flat0})` : `${baseDmgNum}`;
@@ -5745,20 +6291,21 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
 
   // Vastic Glaive bomb procs (shown when equipped and STR or ARC is highest stat)
   if (document.getElementById("weapon-main")?.value === "Vastic Glaive") {
-    const _fvStr = getTotalStat("str"), _fvArc = getTotalStat("arc");
-    const _fvEnd = getTotalStat("end"), _fvSpd = getTotalStat("spd"), _fvLck = getTotalStat("lck");
+    const _fvStr = getTotalStat("str");
     const _vasticLvlBonus2 = levelStatBonus(+lvlInput.value);
     const _getVB2 = stat => +(document.querySelector(`.stat-row[data-stat="${stat}"] .stat-val`)?.value || 0) + (raceBase[stat] ?? 0) + _vasticLvlBonus2;
     const _fiStr = _getVB2("str"), _fiArc = _getVB2("arc"), _fiEnd = _getVB2("end"), _fiSpd = _getVB2("spd"), _fiLck = _getVB2("lck");
     const _fvMax = Math.max(_fiStr, _fiArc, _fiEnd, _fiSpd, _fiLck);
-    if (_fiStr === _fvMax) {
-      const _bomb = 10 + Math.floor(_fvStr / 40);
+    // STR and ARC place the same bomb since the winter update: 7 base, STR/75,
+    // with your damage buffs (not the move's own bonuses), and either can kill.
+    if (_fiStr === _fvMax || _fiArc === _fvMax) {
+      const _isStr = _fiStr === _fvMax;
+      const _bombMulti = getDmgMulti(null, effectiveMoveType, dcEnergyAfter(m));
+      const _bomb  = vasticBombDmg() * _bombMulti.mult;
       const _total = _bomb * vasticProcCount;
-      formula += `<br><span class="dc-avg-line" style="color:#f4a460">+ Vastic STR Bomb: ${_bomb}${vasticProcCount > 1 ? ` × ${vasticProcCount} procs = <b>${_total}</b>` : ` = <b>${_bomb}</b>`} <span class="dc-bonus-tag">[can kill]</span></span>`;
-    } else if (_fiArc === _fvMax) {
-      const _bomb = 10 + Math.floor(_fvArc / 20);
-      const _total = _bomb * vasticProcCount;
-      formula += `<br><span class="dc-avg-line" style="color:#9b7ae8">+ Vastic ARC Bomb: ${_bomb}${vasticProcCount > 1 ? ` × ${vasticProcCount} procs = <b>${_total}</b>` : ` = <b>${_bomb}</b>`} <span class="dc-bonus-tag">[no kill]</span></span>`;
+      formula += `<br><span class="dc-avg-line" style="color:${_isStr ? "#f4a460" : "#9b7ae8"}">+ Vastic ${_isStr ? "STR" : "ARC"} Bomb: 7(1 + STR(${_fvStr})/75)`
+               + (_bombMulti.mult !== 1 ? ` × ${_bombMulti.mult.toFixed(2)} <span class="dc-bonus-tag">${buildBonusTag(_bombMulti)}</span>` : "")
+               + ` = <b>${_bomb.toFixed(1)}</b>${vasticProcCount > 1 ? ` × ${vasticProcCount} procs = <b>${_total.toFixed(1)}</b>` : ""} <span class="dc-bonus-tag">[can kill, cannot crit]</span></span>`;
     }
   }
 
@@ -5861,6 +6408,20 @@ function collectDmgBonusPassives() {
     }
   }
 
+  // COUNTER_ROWS (§ COUNTER ROWS): the item brings its rows from the table, and
+  // its text is not read for a percentage. False when the table has no entry.
+  function addCounterRows(name, text, kind) {
+    const list = COUNTER_ROWS[name];
+    if (!list) return false;
+    list.forEach(row => {
+      const key = kind + ":" + row.name;
+      if (row.skip || seen.has(key)) return;
+      seen.add(key);
+      rawEntries.push({ key, name: row.name, bonus: 0, kind, desc: text, row });
+    });
+    return true;
+  }
+
   // Patterns that indicate a buff granted TO the user (not just attack damage)
   const buffGrantPatterns = [
     /grants?\s+(?:a\s+)?(?:you\s+)?(?:the\s+)?(?:user\s+)?\d+/i,
@@ -5875,8 +6436,12 @@ function collectDmgBonusPassives() {
 
   // Build/class/weapon/gear/mark passives & buff moves
   allData.forEach(d => {
-    (d.innatePassives || []).forEach(p => tryAdd(p.name, p.description || p.effect || "", "passive"));
+    (d.innatePassives || []).forEach(p => {
+      const text = p.description || p.effect || "";
+      if (!addCounterRows(p.name, text, "passive")) tryAdd(p.name, text, "passive");
+    });
     (d.learns || []).forEach(m => {
+      if (addCounterRows(m.name, m.effect || "", m.type === "Passive" ? "passive" : "buff")) return;
       // Passives handled manually below (stacking logic, bypass parseDmgBonus)
       const _manualPassives = ["Bloodlust", "Aspect of Maladaptation", "Enhanced Bloodlust"];
       if (m.type === "Passive" && !_manualPassives.includes(m.name)) tryAdd(m.name, m.effect || "", "passive");
@@ -5906,10 +6471,14 @@ function collectDmgBonusPassives() {
           const _moveSpecificMasteries = ["Blaze Proficiency", "Blazing Barrage Proficiency", "Holy Crash Proficiency"];
           // masteryName: the node's own name, which the merge pass needs once
           // the entry is registered under the name of the buff it upgrades.
+          if (addCounterRows(name, desc, "mastery")) return;
           if (!_moveSpecificMasteries.includes(name)) tryAdd(name, desc, "mastery", { masteryName: override.name || n.name });
         }
       });
   }
+
+  // Enchants are not in allData; only the ones the table prices bring a row.
+  if (enchantPicker.value) addCounterRows(enchantPicker.value, enchantItems[enchantPicker.value]?.effect || "", "passive");
 
   // Ranked soul tree nodes
   Object.values(soulTreeData).flat().forEach(node => {
@@ -6259,12 +6828,12 @@ function collectDmgBonusPassives() {
       if (e.bonusType !== undefined) entry.bonusType = e.bonusType;
       if (e.perDebuffVal !== undefined) entry.perDebuffVal = e.perDebuffVal;
       if (e.drMult !== undefined) entry.drMult = e.drMult;
+      if (e.row !== undefined) entry.row = e.row;
       merged.push(entry);
     }
   });
 
   // Nature's Wrath (Ranger (Or) lm1): doubles Verdant Archer's per-stack bonus (15% -> 30%).
-  // The 150% cap is applied where the stacks are multiplied in.
   const _rangerActive = superClass === "Ranger (Or)" || baseClass === "Ranger (Or)";
   if (_rangerActive && masteryState["lm1"]) {
     const vaEntry = merged.find(e => e.name === "Verdant Archer");
@@ -6333,11 +6902,13 @@ const MG_SCROLL_KEY = "scroll-mg:Metrom's Grasp";
 // `energyAfter` is the energy remaining once the move being priced has been
 // paid for. Left null by callers that are not pricing one specific move, in
 // which case Corealloy falls back to what is currently held.
-function dmgRowPct(p, moveType = null, energyAfter = null) {
+// `m` is the move being priced, for the rows that only reach some moves.
+function dmgRowPct(p, moveType = null, energyAfter = null, m = null) {
+  if (p.row) return counterRowPct(p.row, moveType, m);
   if (p.name === "Bloody Berserker")      return 100 - playerHpPct;
   if (p.name === "Absolute Radiance")     return ABS_RAD_BONUSES[absRadTurn - 1];
   if (p.name === "Bulk Up")               return 20 * bulkUpStacks;
-  if (p.name === "Verdant Archer")        return Math.min(VERDANT_ARCHER_CAP, p.bonus * verdantArcherStacks);
+  if (p.name === "Verdant Archer")        return p.bonus * verdantArcherStacks;
   if (p.name === "Poised Slayer")         return Math.min(POISED_SLAYER_CAP, p.bonus * poisedSlayerStacks);
   if (p.name === "Runic Shield")          return (!moveType || moveType === "Holy") ? 10 * runicShieldStacks : null;
   if (p.name === "Energy Manipulator")    return Math.min(22.5, 3.75 * energyCount);
@@ -6367,7 +6938,6 @@ function dmgRowPct(p, moveType = null, energyAfter = null) {
   if (p.name === "Spirit Awakening")      return 15; // 15% to all stats → ~15% dmg; the 50% summon buff is a separate switch
   if (p.name === "Sands Of Time")         return 20 * hourglassStacks;
   if (p.name === "Crusher")               return getCrusherPct();
-  if (p.name === "Lucky Horns")           return luckyHornsSpend ? 45 : 5;
   if (p.name === "Oppression")            return Math.min(25, 5 * oppressionCount);
   if (p.name === "Curse Consumption")     return 5 * curseConsumeCount;
   if (p.bonusType === 'per-debuff-target')    return p.perDebuffVal * shatteringDebuffCount;
@@ -6386,11 +6956,11 @@ function dmgRowPct(p, moveType = null, energyAfter = null) {
 // and getDmgMulti splits them out of the sum. The Blasphemy Notch is NOT
 // here: N-Consume reaches your own attack, not a summon's, so it is per move
 // (notchPctFor).
-function getActiveDmgTerms(moveType = null, energyAfter = null) {
+function getActiveDmgTerms(moveType = null, energyAfter = null, m = null) {
   const terms = [];
   dmgBonusPassives.filter(p => dmgBonusActive[p.key]).forEach(p => {
     if (p.key === MG_SCROLL_KEY) return; // damage over time only
-    const pct = dmgRowPct(p, moveType, energyAfter);
+    const pct = dmgRowPct(p, moveType, energyAfter, m);
     if (!pct) return;
     if (p.parts) p.parts.forEach(pt => terms.push({ label: pt.label, pct: pt.pct }));
     else terms.push({ label: p.name, pct });
@@ -6441,6 +7011,7 @@ function getEnchantPct() {
   if (ench === 'Cursed'  && enchantCondActive.cursed)         return { label: 'Cursed', pct: 30 };
   if (ench === 'Cursed'  && enchantCondActive.cursedSundered) return { label: 'Cursed vs Sundered', pct: 20 };
   if (ench === 'Inferno' && enchantCondActive.inferno)        return { label: 'Inferno', pct: 20 };
+  if (ench === 'Ignition' && enchantCondActive.ignition)      return { label: 'Ignition', pct: 20 };
   if (ench === 'Midas'   && enchantCondActive.midasProc)      return { label: 'Midas proc', pct: 15 };
   if (ench === 'Reaper'  && enchantCondActive.reaperProc)     return { label: 'Reaper proc', pct: 25 * enchantReaperEnemyHp / 100 };
   // Ghoststeel: "+5% damage buff ... (cap of 5 stacks)". Its +12% resistance
@@ -6656,7 +7227,7 @@ function changeBulkUpStacks(delta) {
 }
 
 function changeVerdantArcherStacks(delta) {
-  verdantArcherStacks = Math.min(10, Math.max(1, verdantArcherStacks + delta));
+  verdantArcherStacks = Math.max(1, verdantArcherStacks + delta);
   renderDmgBonusSection(); recalcOpenDetails();
 }
 
@@ -6758,13 +7329,16 @@ function changeFlamingOverdriveStacks(delta) {
   renderDmgBonusSection(); recalcOpenDetails();
 }
 
+// The bomb both the STR and the ARC proc place, before damage buffs.
+function vasticBombDmg() { return 7 * (1 + getTotalStat("str") / 75); }
+
 function changeVasticProcCount(delta) {
   vasticProcCount = Math.max(1, vasticProcCount + delta);
   renderDmgBonusSection(); recalcOpenDetails();
 }
 
 function changeVasticLckProcs(delta) {
-  vasticLckProcs = Math.min(99, Math.max(1, (vasticLckProcs || 1) + delta));
+  vasticLckProcs = Math.min(VASTIC_LCK_MAX, Math.max(1, (vasticLckProcs || 1) + delta));
   renderDmgBonusSection(); updatePecents(); recalcOpenDetails();
 }
 
@@ -6819,7 +7393,7 @@ function changeReversingDebuffs(delta) {
 }
 
 function changeCrystalStarStacks(delta) {
-  crystalStarStacks = Math.min(5, Math.max(0, crystalStarStacks + delta));
+  crystalStarStacks = Math.max(0, crystalStarStacks + delta);
   renderDmgBonusSection(); updatePecents(); recalcOpenDetails();
 }
 
@@ -6838,24 +7412,9 @@ function toggleTearBloodCrystal() {
   renderDmgBonusSection(); updatePecents(); recalcOpenDetails();
 }
 
-function toggleCrystallineSpikeSpend() {
-  crystallineSpikeSpend = !crystallineSpikeSpend;
-  renderDmgBonusSection(); recalcOpenDetails();
-}
-
-function toggleBloomingEyeSpend() {
-  bloomingEyeSpend = !bloomingEyeSpend;
-  renderDmgBonusSection(); recalcOpenDetails();
-}
-
 function toggleStealthStrikeInvisible() {
   stealthStrikeInvisible = !stealthStrikeInvisible;
   renderDmgBonusSection(); recalcOpenDetails();
-}
-
-function toggleAgesPagesSpend() {
-  agesPagesSpend = !agesPagesSpend;
-  renderDmgBonusSection(); updatePecents(); recalcOpenDetails();
 }
 
 function toggleShardCondition(key) {
@@ -7033,7 +7592,7 @@ function getMoveInnateTerms(m, opts) {
 // Critical Hit). `mult` = 1 + pct / 100, clamped at 0: One For All-style
 // negatives can pull it under 1, never below nothing.
 function getDmgMulti(m, effType, energyAfter, isCrit = false, opts = null) {
-  const terms = getActiveDmgTerms(effType, energyAfter);
+  const terms = getActiveDmgTerms(effType, energyAfter, m);
   const add = (label, pct) => { if (pct) terms.push({ label, pct }); };
   if (m) {
     // Energy-scaling moves (Carnage, Lightning Crash): the per-energy % is a term.
@@ -7207,6 +7766,14 @@ function getStatusMultiplier(moveType, opts) {
   if (!skipBasic && dmgBonusPassives.some(p => p.name === "Spiked Steel Ball" && dmgBonusActive[p.key])) {
     mult *= 1.35; labels.push("SSB proc ×1.35 (separate hit)");
   }
+  // Winter rows on the target (Crystalline Spike's Crystals, True Poison) and
+  // procs dealt as their own hit (Lucky Horns' true damage).
+  dmgBonusPassives.forEach(p => {
+    if (!p.row || !dmgBonusActive[p.key]) return;
+    const target = counterField(p.row, "target"), proc = skipBasic ? 0 : counterField(p.row, "proc");
+    if (target) { mult *= 1 + target / 100; labels.push(`${p.name} ×${(1 + target / 100).toFixed(2)}`); }
+    if (proc)   { mult *= 1 + proc / 100;   labels.push(`${p.name} ×${(1 + proc / 100).toFixed(2)} (separate hit)`); }
+  });
   return { mult, label: labels.join(", ") };
 }
 
@@ -7240,7 +7807,10 @@ function renderDmgBonusSection() {
   if (!container) return;
 
   const raceName = racePicker.value;
+  const _readoutBefore = counterReadoutKey();
   dmgBonusPassives = collectDmgBonusPassives();
+  // A row that came or went with a gear or class change moves crit and healing.
+  if (counterReadoutKey() !== _readoutBefore) updatePecents();
 
   const hasCrystalStar = ["gear-1","gear-2","gear-3","gear-4"].some(id => document.getElementById(id)?.value === "Crystalized Star");
 
@@ -7281,7 +7851,7 @@ function renderDmgBonusSection() {
 
   if (hasCrystalStar) {
     html += `<div class="dc-energy-section">
-      <span class="dc-energy-label">Crystal Star LCK stacks <span style="color:#aaa;font-size:11px">(+10 LCK each)</span></span>
+      <span class="dc-energy-label">Crystal Star LCK stacks <span style="color:#aaa;font-size:11px">(+3 LCK each, no cap)</span></span>
       <div class="dc-energy-counter">
         <button class="dc-energy-btn" onclick="changeCrystalStarStacks(-1)">−</button>
         <span class="dc-energy-val">${crystalStarStacks}</span>
@@ -7307,26 +7877,6 @@ function renderDmgBonusSection() {
     if (frozenDiademIceActive)  { frozenDiademIceActive  = false; updatePecents(); }
   }
 
-  if (hasGearEquipped("Crystalline Spike")) {
-    html += `<div class="dc-energy-section">
-      <span class="dc-energy-label">Crystalline Spike <span style="color:#aaa;font-size:11px">(spend 60 Corrupt Power: +${CRYSTALLINE_SPIKE_FLAT} &rarr; +${CRYSTALLINE_SPIKE_SPEND_FLAT} flat dmg)</span></span>
-      <div class="dc-bonus-check dc-toggle-btn${crystallineSpikeSpend ? " dc-bonus-on" : ""}" onclick="toggleCrystallineSpikeSpend()" style="cursor:pointer;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border:1px solid #555;border-radius:3px;">${crystallineSpikeSpend ? "✓" : ""}</div>
-    </div>`;
-  } else if (crystallineSpikeSpend) {
-    // Unequipping the gear must not leave the spend silently applied.
-    crystallineSpikeSpend = false;
-  }
-
-  // Blooming Eye: True Flat damage, added to each hit after everything else.
-  if (hasGearEquipped("Blooming Eye")) {
-    html += `<div class="dc-energy-section" title="True Flat damage skips every multiplier - the Multi sum, resistance, target statuses and crits - and is added to each hit last.">
-      <span class="dc-energy-label">Blooming Eye <span style="color:#aaa;font-size:11px">(spend 100 Corrupt Power: +5 &rarr; +35 True Flat dmg)</span></span>
-      <div class="dc-bonus-check dc-toggle-btn${bloomingEyeSpend ? " dc-bonus-on" : ""}" onclick="toggleBloomingEyeSpend()" style="cursor:pointer;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border:1px solid #555;border-radius:3px;">${bloomingEyeSpend ? "✓" : ""}</div>
-    </div>`;
-  } else if (bloomingEyeSpend) {
-    bloomingEyeSpend = false;
-  }
-
   // Stealth Strike from Invisible: x2 on that move only, outside the sum (owner,
   // 2026-10-31). Shown while the build has the move; cleared when it does not.
   if (dmgCalcMoveList.some(m => m.name === "Stealth Strike")) {
@@ -7336,15 +7886,6 @@ function renderDmgBonusSection() {
     </div>`;
   } else if (stealthStrikeInvisible) {
     stealthStrikeInvisible = false;
-  }
-
-  if (hasGearEquipped("Ages Pages")) {
-    html += `<div class="dc-energy-section">
-      <span class="dc-energy-label">Ages Pages <span style="color:#aaa;font-size:11px">(spend 50 Corrupt Power: +5 &rarr; +35 crit)</span></span>
-      <div class="dc-bonus-check dc-toggle-btn${agesPagesSpend ? " dc-bonus-on" : ""}" onclick="toggleAgesPagesSpend()" style="cursor:pointer;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border:1px solid #555;border-radius:3px;">${agesPagesSpend ? "✓" : ""}</div>
-    </div>`;
-  } else if (agesPagesSpend) {
-    agesPagesSpend = false; updatePecents();
   }
 
   const hasTearBloodCrystal = ["gear-1","gear-2","gear-3","gear-4"].some(id => document.getElementById(id)?.value === "Tear Blood Crystal");
@@ -7412,7 +7953,6 @@ function renderDmgBonusSection() {
     const isVaingLocket       = p.name === "Vainglorious Locket";
     const isStellianCore      = p.name === "Stellian Core";
     const isCoagNail          = p.name === "Coagulated Finger Nail";
-    const isLuckyHorns        = p.name === "Lucky Horns";
     const isSsb               = p.name === "Spiked Steel Ball";
     const isUnendingFlow      = p.name === "Unending Flow";
     const isRendingBarrage    = p.name === "Rending Barrage";
@@ -7442,7 +7982,8 @@ function renderDmgBonusSection() {
       ? p.bonus : (dmgRowPct(p) || 0);
     const _pctStr = v => `${fmtSignedPct(v)}%`;
     const _note   = s => ` <span style="color:#888;font-size:11px">${s}</span>`;
-    const displayBonusStr = isLooter           ? `+${(looterStacks * 15.75).toFixed(2)}% LCK · +${looterStacks * 20}% SPD`
+    const displayBonusStr = p.row              ? counterRowLabel(p.row)
+                         : isLooter           ? `+${(looterStacks * 15.75).toFixed(2)}% LCK · +${looterStacks * 20}% SPD`
                          : isCoagNail         ? `+${(coagNailStacks * 1.5).toFixed(1)} stats`
                          : isKarmaStacks      ? `${karmaStacks} stacks`
                          : isApostateStacks   ? `${apostateStacks} stacks`
@@ -7525,7 +8066,7 @@ function renderDmgBonusSection() {
     }
     if (isVerdantArcher) {
       html += `<div class="dc-energy-section" style="margin:4px 0 6px 0">
-        <span class="dc-energy-label">Stacks <span style="color:#aaa;font-size:11px">(cap +150%)</span></span>
+        <span class="dc-energy-label">Stacks <span style="color:#aaa;font-size:11px">(no cap)</span></span>
         <div class="dc-energy-counter">
           <button class="dc-energy-btn" onclick="changeVerdantArcherStacks(-1)">−</button>
           <span class="dc-energy-val">${verdantArcherStacks}</span>
@@ -7815,11 +8356,15 @@ function renderDmgBonusSection() {
         </div>
       </div>`;
     }
-    if (isLuckyHorns && on) {
-      html += `<div class="dc-bonus-row${luckyHornsSpend ? " dc-bonus-on" : ""}" data-lucky-horns style="margin:2px 0 6px 0" title="Once per turn while in a Corruption Form, spending 50 Corrupt Power raises the bonus to +45% for that attack.">
-        <div class="dc-bonus-check">${luckyHornsSpend ? "✓" : ""}</div>
-        <span class="dc-bonus-name">Spend 50 Corrupt Power</span>
-        <span class="dc-bonus-pct">${luckyHornsSpend ? "+45%" : "+5%"}</span>
+    if (p.row && p.row.max) {
+      const _btn = dir => `<button class="dc-energy-btn" data-counter-row="${fullIdx}" onclick="changeCounterRow(this, ${dir})">${dir < 0 ? "−" : "+"}</button>`;
+      html += `<div class="dc-energy-section" style="margin:4px 0 6px 0">
+        <span class="dc-energy-label">${p.row.count} <span style="color:#aaa;font-size:11px">(max ${p.row.max})</span></span>
+        <div class="dc-energy-counter">
+          ${_btn(-1)}
+          <span class="dc-energy-val">${counterValue(p.row)}</span>
+          ${_btn(1)}
+        </div>
       </div>`;
     }
     if (p.bonusType === 'conditional-hp-above') {
@@ -7851,7 +8396,7 @@ function renderDmgBonusSection() {
   } // end if (dmgBonusPassives.length)
 
   // --- Status Effects (always shown) ---
-  const hasYarthul = ["gear-1","gear-2","gear-3","gear-4"].some(id => document.getElementById(id)?.value === "Yar'thul's Wrath");
+  const hasYarthul = hasGearEquipped("Yar'thul's Wrath") || hasGearEquipped("Phoenix's Fury");
   if (!hasYarthul && statusEffectsActive.overheat) { statusEffectsActive.overheat = false; }
   // The target's statuses multiply the hit (§12 keeps them multiplicative);
   // Overheat is a status on YOU, so its damage is a "+X%" term of the sum.
@@ -7892,6 +8437,7 @@ function renderDmgBonusSection() {
     'Cursed':  [{ key: 'cursed',           label: 'Enemy is Cursed',  desc: '+30% damage against Cursed enemies. Does not stack with Sundered - only the higher buff applies.' },
                 { key: 'cursedSundered',   label: 'Enemy is Sundered', desc: '+20% damage against Sundered enemies. Does not stack with Cursed - only the higher buff applies.' }],
     'Inferno': [{ key: 'inferno',          label: 'Enemy is Burning', desc: '+20% damage when Burn is applied (includes the attack that inflicts Burning).' }],
+    'Ignition': [{ key: 'ignition',        label: 'Enemy has Burning or Ghostflame', desc: '+20% damage against enemies with Burning or Ghostflame.' }],
     'Midas':   [{ key: 'midasProc',        label: 'Midas Proc',       desc: '16.6% chance — +15% extra damage. Each proc also adds a +5% LCK stack for 2T (up to 4, set below).' }],
     'Reaper':  [{ key: 'reaperProc',       label: 'Reaper Proc',      desc: 'On proc: up to +25% damage based on enemy current HP.' }],
     'Frosted': [{ key: 'frostedColdEnemy', label: 'Enemy has Cold',   desc: 'On crit vs Cold enemy: AOE explosion with 10 base dmg (pseudo-scales with damage modifiers).' }],
@@ -7899,7 +8445,7 @@ function renderDmgBonusSection() {
   const _enchTogs = _enchantDefs[_enchantName];
   if (_enchTogs) {
     // Reset inactive enchant conditions when enchant changes
-    ['cursed','cursedSundered','inferno','midasProc','reaperProc','frostedColdEnemy'].forEach(k => {
+    ['cursed','cursedSundered','inferno','midasProc','reaperProc','frostedColdEnemy','ignition'].forEach(k => {
       if (!_enchantDefs[_enchantName].find(t => t.key === k)) enchantCondActive[k] = false;
     });
     html += `<h3 class="dc-bonus-title" style="margin-top:12px">Enchant</h3><div class="dc-bonus-list">`;
@@ -7907,7 +8453,7 @@ function renderDmgBonusSection() {
       const on = enchantCondActive[tog.key];
       // What the enchant adds to the damage bonus sum (getEnchantPct).
       const pctVal = tog.key === 'reaperProc' ? `+${fmtDmgPct(25 * enchantReaperEnemyHp / 100)}%`
-        : tog.key === 'cursed' ? '+30%' : tog.key === 'cursedSundered' ? '+20%' : tog.key === 'inferno' ? '+20%'
+        : tog.key === 'cursed' ? '+30%' : tog.key === 'cursedSundered' ? '+20%' : (tog.key === 'inferno' || tog.key === 'ignition') ? '+20%'
         : tog.key === 'midasProc' ? '+15%' : 'AOE';
       html += `<div class="dc-bonus-row${on ? " dc-bonus-on" : ""}" data-ench-key="${tog.key}" title="${tog.desc}">
         <div class="dc-bonus-check">${on ? "✓" : ""}</div>
@@ -7983,15 +8529,12 @@ function renderDmgBonusSection() {
     html += `</div>`;
   }
 
-  // --- Vastic Procs (shown when Vastic Glaive equipped & STR/ARC/LCK is highest stat) ---
+  // --- Vastic Procs (shown when Vastic Glaive equipped & anything but END is highest) ---
   const _hasVasticGlaive = document.getElementById("weapon-main")?.value === "Vastic Glaive";
   if (!_hasVasticGlaive && vasticLckProcActive) { vasticLckProcActive = false; }
+  if (!_hasVasticGlaive && vasticSpdProcActive) { vasticSpdProcActive = false; updatePecents(); }
   if (_hasVasticGlaive) {
     const _vStr = getTotalStat("str");
-    const _vArc = getTotalStat("arc");
-    const _vEnd = getTotalStat("end");
-    const _vSpd = getTotalStat("spd");
-    const _vLck = getTotalStat("lck");
     // Which buff activates is determined by: invested points + race base + level bonus only
     const _vasticLvl = Math.min(Max_Lvl, Math.max(Min_Lvl, +lvlInput.value || Min_Lvl));
     const _vasticLvlBonus = levelStatBonus(_vasticLvl);
@@ -8012,10 +8555,11 @@ function renderDmgBonusSection() {
     // Reset LCK proc toggle if LCK is no longer the highest stat
     if (!_lckMajor && vasticLckProcActive) { vasticLckProcActive = false; }
     if (!_lckMajor) vasticLckProcs = 1;
+    const _spdMajor = _iSpd === _vMax;
+    if (!_spdMajor && vasticSpdProcActive) { vasticSpdProcActive = false; updatePecents(); }
 
-    if (_strMajor || _arcMajor || _lckMajor) {
-      const _strBomb = 10 + Math.floor(_vStr / 40);
-      const _arcBomb = 10 + Math.floor(_vArc / 20);
+    if (_strMajor || _arcMajor || _lckMajor || _spdMajor) {
+      const _bombStr = vasticBombDmg().toFixed(1);
       // Reset proc count if no longer showing bomb procs
       if (!_strMajor && !_arcMajor && vasticProcCount > 1) vasticProcCount = 1;
       html += `<h3 class="dc-bonus-title" style="margin-top:12px">Vastic Procs</h3>
@@ -8024,16 +8568,16 @@ function renderDmgBonusSection() {
       if (_strMajor) {
         html += `<div class="dc-bonus-row dc-vastic-active" style="cursor:default">
           <span class="dc-bonus-name" style="color:#f4a460">STR Bomb</span>
-          <span class="dc-bonus-pct" style="color:#f4a460"><b>${_strBomb}</b></span>
+          <span class="dc-bonus-pct" style="color:#f4a460"><b>${_bombStr}</b></span>
         </div>
-        <div class="dc-vastic-formula">Base 10 + STR (${_vStr}) / 40</div>`;
+        <div class="dc-vastic-formula">7 × (1 + STR (${_vStr}) / 75), then your damage buffs</div>`;
       }
       if (_arcMajor) {
         html += `<div class="dc-bonus-row dc-vastic-active" style="cursor:default">
           <span class="dc-bonus-name" style="color:#9b7ae8">ARC Bomb</span>
-          <span class="dc-bonus-pct" style="color:#9b7ae8"><b>${_arcBomb}</b></span>
+          <span class="dc-bonus-pct" style="color:#9b7ae8"><b>${_bombStr}</b></span>
         </div>
-        <div class="dc-vastic-formula">Base 10 + ARC (${_vArc}) / 20</div>`;
+        <div class="dc-vastic-formula">7 × (1 + STR (${_vStr}) / 75), then your damage buffs</div>`;
       }
       if ((_strMajor || _arcMajor) && vasticProcCount !== undefined) {
         html += `<div class="dc-energy-section" style="margin:4px 0 6px 0">
@@ -8047,20 +8591,27 @@ function renderDmgBonusSection() {
       }
       if (_lckMajor) {
         const _lckN = Math.max(1, vasticLckProcs || 1);
-        html += `<div class="dc-bonus-row${vasticLckProcActive ? " dc-bonus-on" : ""}" data-vastic-lck style="cursor:pointer" title="Each LCK proc grants 80% crit chance on your next attack; procs stack">
+        html += `<div class="dc-bonus-row${vasticLckProcActive ? " dc-bonus-on" : ""}" data-vastic-lck style="cursor:pointer" title="Each LCK proc grants 30% crit chance for 4 turns, up to 3 at once">
           <div class="dc-bonus-check">${vasticLckProcActive ? "✓" : ""}</div>
           <span class="dc-bonus-name" style="color:#ffd700">LCK Proc${_lckN > 1 ? ` ×${_lckN}` : ""}</span>
-          <span class="dc-bonus-pct" style="color:#ffd700">+${80 * _lckN}% Crit</span>
+          <span class="dc-bonus-pct" style="color:#ffd700">+${VASTIC_LCK_CRIT * _lckN}% Crit</span>
         </div>
         <div class="dc-energy-section" style="margin:4px 0 6px 0">
-          <span class="dc-energy-label">LCK Procs <span style="color:#aaa;font-size:11px">(stack on the next attack)</span></span>
+          <span class="dc-energy-label">LCK Procs <span style="color:#aaa;font-size:11px">(4 turns each, up to 3)</span></span>
           <div class="dc-energy-counter">
             <button class="dc-energy-btn" onclick="changeVasticLckProcs(-1)">−</button>
             <span class="dc-energy-val">${_lckN}</span>
             <button class="dc-energy-btn" onclick="changeVasticLckProcs(1)">+</button>
           </div>
         </div>
-        <div class="dc-vastic-formula">Each proc adds 80% to crit chance for the next attack, and they stack: ${_lckN} × 80% = +${80 * _lckN}%</div>`;
+        <div class="dc-vastic-formula">Each proc adds 30% crit chance for 4 turns: ${_lckN} × 30% = +${VASTIC_LCK_CRIT * _lckN}%</div>`;
+      }
+      if (_spdMajor) {
+        html += `<div class="dc-bonus-row${vasticSpdProcActive ? " dc-bonus-on" : ""}" data-vastic-spd style="cursor:pointer" title="+25 to every stat except Speed for 3 turns">
+          <div class="dc-bonus-check">${vasticSpdProcActive ? "✓" : ""}</div>
+          <span class="dc-bonus-name" style="color:#7dd3fc">SPD Proc</span>
+          <span class="dc-bonus-pct" style="color:#7dd3fc">+${VASTIC_SPD_FLAT} STR / ARC / END / LCK</span>
+        </div>`;
       }
 
       html += `</div>`;
@@ -8122,11 +8673,15 @@ function renderDmgBonusSection() {
       }
       if (_hasPermuth) {
         const _pStats = [['str','STR'],['arc','ARC'],['end','END'],['spd','SPD'],['lck','LCK']];
-        html += `<div class="dc-permuth-wrap"><span class="dc-bonus-name" style="flex:0;white-space:nowrap">Permuth</span><div class="dc-permuth-chips">`;
-        _pStats.forEach(([k, label]) => {
-          html += `<button class="dc-permuth-chip${permuthStat === k ? ' dc-permuth-active' : ''}" data-permuth-stat="${k}">${label}</button>`;
+        [['500 gold: a random stat', _pStats, '+40%'],
+         ['2,000 gold: a stat you pick', _pStats.map(([k, l]) => [k + ':30', l]), '+30%'],
+         ['1,250 gold: every stat', [['all', 'ALL']], '+15%']].forEach(([tip, chips, val]) => {
+          html += `<div class="dc-permuth-wrap" title="${tip}, for 3 turns"><span class="dc-bonus-name" style="flex:0;white-space:nowrap">Permuth</span><div class="dc-permuth-chips">`;
+          chips.forEach(([k, label]) => {
+            html += `<button class="dc-permuth-chip${permuthStat === k ? ' dc-permuth-active' : ''}" data-permuth-stat="${k}">${label}</button>`;
+          });
+          html += `</div><span class="dc-bonus-pct" style="color:#c9b8ff">${val}</span></div>`;
         });
-        html += `</div><span class="dc-bonus-pct" style="color:#c9b8ff">+40%</span></div>`;
       }
       html += `</div>`;
     }
@@ -8430,6 +8985,13 @@ function renderDmgBonusSection() {
       });
       return;
     }
+    if ('vasticSpd' in row.dataset) {
+      row.addEventListener("click", () => {
+        vasticSpdProcActive = !vasticSpdProcActive;
+        updatePecents(); renderDmgBonusSection(); recalcOpenDetails();
+      });
+      return;
+    }
     if (row.dataset.enchKey) {
       row.addEventListener("click", () => toggleEnchantCond(row.dataset.enchKey));
       return;
@@ -8459,13 +9021,6 @@ function renderDmgBonusSection() {
     }
     if ('bloodlustRage' in row.dataset) {
       row.addEventListener("click", () => toggleBloodlustRage());
-      return;
-    }
-    if ('luckyHorns' in row.dataset) {
-      row.addEventListener("click", () => {
-        luckyHornsSpend = !luckyHornsSpend;
-        renderDmgBonusSection(); recalcOpenDetails();
-      });
       return;
     }
     if (row.dataset.summonKey) {
@@ -8618,7 +9173,7 @@ function renderDmgCalc() {
     healMoves.forEach((m, hi) => {
       const effectiveMoveType = getEffectiveMoveType(m.moveType, m);
       const color    = MOVE_TYPE_COLORS[effectiveMoveType] || "#cccccc";
-      const healAmt  = m.healingPctHpByStars ? Object.values(m.healingPctHpByStars).join("/") + "% max HP" : m.healing;
+      const healAmt  = m.healingPctHpByTier ? Object.values(m.healingPctHpByTier).join("/") + "% max HP" : m.healing;
       const healStr  = `<span class="dc-stat dc-heal-val">Heal: <b>${healAmt}</b></span>`;
       const sclStr   = m.scaling  ? `<span class="dc-stat">Scl: ${m.scaling}</span>` : "";
       const costStr  = m.cost     !== undefined ? `<span class="dc-stat">Cost: ${m.cost}</span>` : "";
@@ -8993,21 +9548,21 @@ const masteryClassData = {
       l5:  { name: "Speed Node" }, l6:  { name: "Speed Node" },
       l7:  { name: "Speed Node" }, l8:  { name: "Speed Node" },
       l9:  { name: "Speed Node" },
-      lm1: { name: "Death Edge",                  desc: "-1 CD on Darklight Drain when anything on field dies (allies, summons, enemies)." },
-      lm2: { name: "Call Skeleton Proficiency",   desc: "Cost reduced to 0 energy. When your skeleton dies, the energy left over gives your next skeleton 30% more damage, 50% more HP, 2% HP regen, 20% DR, and turns it black.\nThis effect does not apply to an already-buffed skeleton." },
+      lm1: { name: "Death Edge", desc: "Use up 2 Umbral Spheres to call another skeleton while Call Skeleton is on cooldown, which restarts the cooldown. Up to twice." },
+      lm2: { name: "Call Skeleton Proficiency", desc: "Use up an Umbral Sphere to make your next Call Skeleton raise a Dark Skeleton: +30% damage, but 90% of the health and -2.5% regen. 7 turn cooldown." },
       c1:  { name: "Arcane Node" }, c2a: { name: "Arcane Node" },
       c2b: { name: "Arcane Node" }, c3a: { name: "Arcane Node" },
       c4:  { name: "Arcane Node" }, c5a: { name: "Arcane Node" },
       c5b: { name: "Arcane Node" },
-      cm1: { name: "Life Absorption",             desc: "Gain 2.5% regen per summon slot filled by you.\n10% total for 4 summons." },
-      cm2: { name: "Darklight Drain Proficiency", desc: "Now gives all summons a 15% damage and damage reduction buff for 4 turns. Adds a 20% passive regen buff to everyone for 3 turns." },
+      cm1: { name: "Life Absorption", desc: "Your summons gain 10% lifesteal that heals themselves. 10% of that healing is given back to you." },
+      cm2: { name: "Darklight Drain Proficiency", desc: "Darklight Drain gives your active summons +10% damage, up to 25%. It also enrages them for 2 turns: the bonus and its cap become 1.4 times as high (14%, up to 35%) and they take 10% more damage." },
       r1:  { name: "Endurance Node" }, r2:  { name: "Endurance Node" },
       r3:  { name: "Endurance Node" }, r4:  { name: "Endurance Node" },
       r5:  { name: "Endurance Node" }, r6:  { name: "Endurance Node" },
       r7:  { name: "Endurance Node" }, r8:  { name: "Endurance Node" },
       r9:  { name: "Endurance Node" },
-      rm1: { name: "Final Goodbye",               desc: "When a summon dies, remnants of its power remain in your hands, granting a stack of Arcane buff (up to 15% max, at 5% per summon death)." },
-      rm2: { name: "Raise Death Proficiency",     desc: "Revived ally HP increased from 60% to 80%. Revived ally cannot die until their next turn begins (but their turn is skipped upon revival). Cooldown reduced from 16 turns to 11 turns." },
+      rm1: { name: "Final Goodbye", desc: "Darklight Drain can target yourself. It deals 25% of its damage to you, and heals as if it had dealt 150%." },
+      rm2: { name: "Raise Dead Proficiency", desc: "Raise Dead cooldown reduced to 12 turns and it no longer makes you Cursed. The ally takes no damage for 2 turns, and Umbral Spheres count for 25% more." },
     }
   },
   "Ranger (Or)": {
@@ -9022,7 +9577,7 @@ const masteryClassData = {
       l5:  { name: "Arcane Node" }, l6:  { name: "Arcane Node" },
       l7:  { name: "Arcane Node" }, l8:  { name: "Arcane Node" },
       l9:  { name: "Arcane Node" },
-      lm1: { name: "Nature's Wrath",              desc: "Verdant Archer's damage buff is increased.\nDoubles the damage buffs from Verdant Archer from 15% to 30% per stack. The 150% cap still applies.\nThe buff now lasts 1 more turn." },
+      lm1: { name: "Nature's Wrath",              desc: "Verdant Archer's damage buff is increased.\nDoubles the damage buffs from Verdant Archer from 15% to 30% per stack. The stacks have no cap.\nThe buff now lasts 1 more turn." },
       lm2: { name: "Flourish Proficiency",        desc: "Increase aggro buff to 100% and increases speed buff.\nAggro buff is currently bugged. Speed is increased by a flat 48 while using Flourish instead of the previous 25." },
       c1:  { name: "Speed Node" }, c2a: { name: "Speed Node" },
       c2b: { name: "Speed Node" }, c3a: { name: "Speed Node" },
@@ -9518,6 +10073,7 @@ function renderMasteryInfoSection() {
   // loadBuildState drives the pickers with synthetic 'change' events and each
   // handler re-renders this panel; it renders everything once itself at the end.
   if (window._albLoadingBuild) return;
+  renderEvolutionSection();
   const section = document.getElementById("mastery-info-section");
   const content = document.getElementById("mastery-info-content");
   if (!section || !content) return;
@@ -9540,6 +10096,26 @@ function renderMasteryInfoSection() {
       ${desc ? `<div class="mastery-passive-desc">${desc.replace(/\n/g, "<br>")}</div>` : ""}
     </div>`;
   }).join("");
+}
+
+// The chosen super's evolutions (js/data-evolutions.js), and the masteries of the
+// two bow supers, whose tree layout is not published. Reference text only.
+function renderEvolutionSection() {
+  const section = document.getElementById("evolution-info-section");
+  const content = document.getElementById("evolution-info-content");
+  if (!section || !content) return;
+  const sup = superPicker?.value || "";
+  const evos = window.CLASS_EVOLUTIONS?.[sup] || [];
+  const masteries = window.CLASS_MASTERY_NOTES?.[sup] || [];
+  if (!evos.length && !masteries.length) { section.style.display = "none"; return; }
+  const cards = list => list.map(e => `<div class="mastery-passive-card">
+      <div class="mastery-passive-name">${e.name}</div>
+      <div class="mastery-passive-desc">${e.desc.replace(/\n/g, "<br>")}</div>
+    </div>`).join("");
+  section.style.display = "";
+  content.innerHTML =
+    (masteries.length ? `<p class="evo-note">Masteries: the game's notes don't say where these sit on the tree, so they can't be picked here yet.</p>${cards(masteries)}` : "")
+    + (evos.length ? `<p class="evo-note">Evolutions: for reading only. They change nothing in the stats or the damage numbers.</p>${cards(evos)}` : "");
 }
 
 let _masteryModalTarget = null;
@@ -10084,6 +10660,21 @@ const GEAR_SHAPE_BITS      = 2;   // up to 4 shapes per tier (T6 has 3)
 const GEAR_STATPICK_BITS   = 3;   // 0 = unset, 1-5 = the five stats
 const _L = _buildLists();
 
+// Field widths of a share link.
+//
+// Format 2 (winter update, 2026-12-23) writes every list at a fixed, roomy
+// width. Format 1 derived each width from the list's length, so growing a list
+// past a power of two broke every link; that update would have done it to
+// classes, marks, corruption forms and gears at once. Links written before it are read
+// with the widths their lists had then: never change SHARE_BITS_V1.
+//
+// A format 2 link starts with SHARE_V2_MARK where format 1 has "level - 1": 63
+// would be level 64, which no build can have. Changing SHARE_BITS breaks every
+// format 2 link; if a list outgrows its field, add a format 3 the same way.
+const SHARE_BITS_V1 = { race: 5, cls: 3, sub: 3, mark: 2, cov: 3, ench: 5, art: 4, shard: 4, gear: 7, wm: 7, wo: 4, arm: 5, ls: 3, sc: 4, corr: 2, permuth: 3 };
+const SHARE_BITS    = { race: 8, cls: 5, sub: 5, mark: 5, cov: 5, ench: 7, art: 6, shard: 6, gear: 10, wm: 9, wo: 6, arm: 8, ls: 7, sc: 7, corr: 4, permuth: 4 };
+const SHARE_V2_MARK = 63;
+
 function _i(list, val) { return val ? list.indexOf(val) : -1; }
 function _v(list, idx) { return (idx >= 0 && idx < list.length) ? list[idx] : ''; }
 
@@ -10192,9 +10783,6 @@ class _BitReader {
   }
 }
 
-// Returns the minimum number of bits needed to represent values 0..n (n+1 distinct values).
-function _wb(n) { let b = 1; while ((1 << b) <= n) b++; return b; }
-
 // Position-dependent Caesar cipher over the base64url alphabet.
 // Each character is rotated by a different offset so repeated input values
 // produce visually distinct output strings (e.g. an empty build won't look like "AAAAAAA").
@@ -10282,34 +10870,35 @@ async function _decompressB64u(s) {
 function _packState(state) {
   const bw = new _BitWriter();
   const supList = classes[state.cls] || [];
-  const wi = (list, val) => {
-    const idx = val ? list.indexOf(val) : -1;
-    bw.write(idx < 0 ? 0 : idx + 1, _wb(list.length));
+  const wi = (key, val) => {
+    const idx = val ? _L[key].indexOf(val) : -1;
+    bw.write(idx < 0 ? 0 : idx + 1, SHARE_BITS[key]);
   };
+  bw.write(SHARE_V2_MARK, 6);
   bw.write(state.lvl - 1, 6);
-  wi(_L.race, state.race);
-  wi(_L.cls,  state.cls);
+  wi('race', state.race);
+  wi('cls',  state.cls);
   const supIdx = supList.indexOf(state.sup);
   bw.write(supIdx < 0 ? 0 : supIdx + 1, 4);
-  wi(_L.sub,  state.sub);
+  wi('sub',  state.sub);
   ['str','arc','end','spd','lck'].forEach(s => bw.write(state[s] || 0, 8));
-  wi(_L.mark, state.mark);
-  wi(_L.cov,  state.cov);
+  wi('mark', state.mark);
+  wi('cov',  state.cov);
   bw.write((state.covR || 1) - 1, 5);
-  wi(_L.ench, state.ench);
-  wi(_L.art,  state.art);
-  (state.sh || []).forEach(s => wi(_L.shard, s));
-  (state.g  || []).forEach(g => wi(_L.gear,  g));
-  wi(_L.wm,  state.wm);
-  wi(_L.wo,  state.wo);
-  wi(_L.arm, state.arm);
+  wi('ench', state.ench);
+  wi('art',  state.art);
+  (state.sh || []).forEach(s => wi('shard', s));
+  (state.g  || []).forEach(g => wi('gear',  g));
+  wi('wm',  state.wm);
+  wi('wo',  state.wo);
+  wi('arm', state.arm);
   const mstySet = new Set(state.msty);
   masteryNodes.forEach(nd => bw.write(mstySet.has(nd.id) ? 1 : 0, 1));
   Object.keys(soulTreeRanks).forEach(id => bw.write(state.soul[id] || 0, 3));
   // Scrolls appended at end so old links still decode correctly (trailing zeros = empty)
-  wi(_L.ls,  state.ls  || '');
-  wi(_L.sc,  state.sc1 || '');
-  wi(_L.sc,  state.sc2 || '');
+  wi('ls',  state.ls  || '');
+  wi('sc',  state.sc1 || '');
+  wi('sc',  state.sc2 || '');
   // Gear tiers / allocations / traits, likewise appended so pre-tier links keep
   // decoding: their missing trailing bits read back as zeros, i.e. tier 0 and no
   // traits, which is exactly what those builds meant.
@@ -10332,7 +10921,7 @@ function _packState(state) {
     }
   });
   // Corruption form, appended after the gear block for the same reason.
-  wi(_L.corr, state.corr || '');
+  wi('corr', state.corr || '');
   // Artifact instance last. Same field layout as a gear instance but only
   // SPEC_ARTIFACT.slots trait slots.
   {
@@ -10363,16 +10952,13 @@ function _packState(state) {
       bw.write(idx < 0 ? 0 : idx + 1, GEAR_STATPICK_BITS);
     }
   });
-  // Permuth's chosen stat (Venia mark, +40%). getBuildState/loadBuildState have
-  // always carried it, but it was never packed — so a shared Venia build silently
-  // lost a 40% stat buff. Appended last; old links read 0 = none, which is what
-  // they meant anyway.
-  bw.write(GEAR_ALLOC_STATS.indexOf(state.pStat) + 1, GEAR_STATPICK_BITS);
+  // Permuth's choice (PERMUTH_CODES). Appended after the weapons; 0 = none.
+  bw.write(Math.max(0, PERMUTH_CODES.indexOf(state.pStat || '')), SHARE_BITS.permuth);
   // Scroll slots 3 and 4, appended LAST. They cannot go beside sc1/sc2: the
   // gear block is written after those, so inserting there would shift every
   // later field and break every share link already in the wild.
-  wi(_L.sc, state.sc3 || '');
-  wi(_L.sc, state.sc4 || '');
+  wi('sc', state.sc3 || '');
+  wi('sc', state.sc4 || '');
   // Unique Tiers (§ UNIQUE TIERS), appended after everything else: the four gear
   // slots, then the two weapons. 0 = unset (fully upgraded), so older links,
   // which run out of bytes here, read every item at its max.
@@ -10385,31 +10971,34 @@ function _packState(state) {
 // Unpack binary build back into state fields (no name — caller supplies it)
 function _unpackState(blob, name) {
   const br = new _BitReader(blob);
-  const ri = list => { const v = br.read(_wb(list.length)); return v === 0 ? '' : (list[v - 1] || ''); };
-  const lvl     = br.read(6) + 1;
-  const race    = ri(_L.race);
-  const cls     = ri(_L.cls);
+  const first   = br.read(6);
+  const v2      = first === SHARE_V2_MARK;
+  const bits    = v2 ? SHARE_BITS : SHARE_BITS_V1;
+  const ri      = key => { const v = br.read(bits[key]); return v === 0 ? '' : (_L[key][v - 1] || ''); };
+  const lvl     = (v2 ? br.read(6) : first) + 1;
+  const race    = ri('race');
+  const cls     = ri('cls');
   const supList = classes[cls] || [];
   const supIdx  = br.read(4) - 1;
   const sup     = supIdx < 0 ? '' : (supList[supIdx] || '');
-  const sub     = ri(_L.sub);
+  const sub     = ri('sub');
   const [str, arc, end, spd, lck] = [0,0,0,0,0].map(() => br.read(8));
-  const mark    = ri(_L.mark);
-  const cov     = ri(_L.cov);
+  const mark    = ri('mark');
+  const cov     = ri('cov');
   const covR    = br.read(5) + 1;
-  const ench    = ri(_L.ench);
-  const art     = ri(_L.art);
-  const sh      = [...document.querySelectorAll('.shard-picker')].map(() => ri(_L.shard));
-  const g       = [...document.querySelectorAll('.gear-picker')].map(()  => ri(_L.gear));
-  const wm      = ri(_L.wm);
-  const wo      = ri(_L.wo);
-  const arm     = ri(_L.arm);
+  const ench    = ri('ench');
+  const art     = ri('art');
+  const sh      = [...document.querySelectorAll('.shard-picker')].map(() => ri('shard'));
+  const g       = [...document.querySelectorAll('.gear-picker')].map(()  => ri('gear'));
+  const wm      = ri('wm');
+  const wo      = ri('wo');
+  const arm     = ri('arm');
   const msty    = masteryNodes.filter(nd => br.read(1) === 1).map(nd => nd.id);
   const soul    = {};
   Object.keys(soulTreeRanks).forEach(id => { const r = br.read(3); if (r > 0) soul[id] = r; });
-  const ls  = ri(_L.ls);
-  const sc1 = ri(_L.sc);
-  const sc2 = ri(_L.sc);
+  const ls  = ri('ls');
+  const sc1 = ri('sc');
+  const sc2 = ri('sc');
   // Pre-tier links simply run out of bytes here; _BitReader yields zeros past
   // the end, which decode to tier 0 with no traits.
   const gi = _gearSlotIds.map(() => {
@@ -10429,7 +11018,7 @@ function _unpackState(blob, name) {
     }
     return { tier, shape, stats, traits };
   });
-  const corr = ri(_L.corr);
+  const corr = ri('corr');
   const ai = (() => {
     const tier  = br.read(GEAR_TIER_BITS);
     const shape = br.read(GEAR_SHAPE_BITS);
@@ -10457,12 +11046,11 @@ function _unpackState(blob, name) {
     }
     return { tier, shape, stats };
   });
-  const _pIdx = br.read(GEAR_STATPICK_BITS);
-  const pStat = _pIdx > 0 ? (GEAR_ALLOC_STATS[_pIdx - 1] || '') : '';
+  const pStat = PERMUTH_CODES[br.read(bits.permuth)] || '';
   // Links made before slots 3 and 4 existed simply run out of bytes here, and
   // _BitReader yields zeros past the end, which ri() decodes as empty.
-  const sc3 = ri(_L.sc);
-  const sc4 = ri(_L.sc);
+  const sc3 = ri('sc');
+  const sc4 = ri('sc');
   // Unique Tiers, last in the stream (see _packState); 0 = unset.
   const _rut = () => { const v = br.read(UNIQUE_TIER_BITS); return v > 0 ? v - 1 : null; };
   gi.forEach(inst => { inst.ut = _rut(); });
@@ -10600,7 +11188,7 @@ function loadBuildState(state) {
 
   // Mark
   setPickerDisplay(markPicker, state.mark || '');
-  permuthStat = (state.mark === 'Venia' && state.pStat) ? state.pStat : '';
+  permuthStat = (state.mark === 'Venia' && PERMUTH_CODES.includes(state.pStat)) ? state.pStat : '';
   markPicker.dispatchEvent(new Event('change'));
 
   // Covenant
@@ -10630,7 +11218,7 @@ function loadBuildState(state) {
   // allocation only counts once something is actually equipped in it.
   // clampGearInstance() runs inside setGearInstances(): this data can come from
   // a stranger's share link or the account-sync row, so none of it is trusted.
-  const gears = state.g || [];
+  const gears = (state.g || []).map(n => GEAR_RENAMES[n] || n);
   document.querySelectorAll('.gear-picker').forEach((p, i) => setPickerDisplay(p, gears[i] || ''));
   setGearInstances(state.gi);
 
@@ -10739,13 +11327,13 @@ function loadBuildState(state) {
   Object.keys(teamBuffsActive).forEach(k => { teamBuffsActive[k] = false; });
   Object.keys(corruptionBuffsActive).forEach(k => { corruptionBuffsActive[k] = false; });
   notchSpent = 5; notchCap = 5; condemnedPct = 10; lightForceAmt = 0; lightForceRatio = 35;
-  luckyHornsSpend = false;
-  bloomingEyeSpend = false;
+  Object.keys(counterState).forEach(k => { delete counterState[k]; });
+  vasticSpdProcActive = false;
+  utorStars = 1;
+  utorWithEnergy = false;
   stealthStrikeInvisible = false;
-  // Blooming Eye's Flat twin, and two hidden counters: none is in a saved
-  // build, so a leftover +40 Flat or Cast Amplify stack count would carry into
-  // the next build loaded into the same page.
-  crystallineSpikeSpend = false;
+  // Two hidden counters: neither is in a saved build, so a leftover count would
+  // carry into the next build loaded into the same page.
   castAmplifyStacks = 1;
   darkCoreCount = 0;
   Object.keys(summonBuffsActive).forEach(k => { summonBuffsActive[k] = false; });
@@ -10881,7 +11469,8 @@ if (shareBuildBtn) {
 
 function _cmpCombatSave() {
   return {
-    v: { energyCount, playerHpPct, absRadTurn, bulkUpStacks, verdantArcherStacks, poisedSlayerStacks, swiftFighterStacks, runicShieldStacks, bloodlustStacks, bloodlustRage, enhancedBloodlustStacks, looterStacks, hourglassStacks, boreasStacks, vydeerCritStacks, vydeerSenseConsumed, unendingFlowStacks, rendingBarrageStacks, demonicPresenceStacks, ramiIdolStacks, vaingLocketTurn, sinisterGazeDebuffs, vydeerSenseHeld, immolationHeat, fulgoraCore, apostateStacks, overcoreActive, overheatStacks, crusherStacks, oppressionCount, shatteringDebuffCount, reversingDebuffCount, karmaStacks, crystalStarStacks, frozenDiademColdActive, frozenDiademIceActive, tearBloodCrystalActive, flamingOverdriveStacks, selectedBoss, bossCorrupted, notchSpent, notchCap, condemnedPct, lightForceAmt, lightForceRatio, luckyHornsSpend, bloomingEyeSpend, stealthStrikeInvisible, crystallineSpikeSpend, castAmplifyStacks, darkCoreCount, enchantReaperEnemyHp, ivoryNrgStacks, midasLckStacks, lifesongStacks, ghoststeelStacks, hauntedStacks, coagNailStacks, ssbProcChance, vasticLckProcActive, vasticProcCount, vasticLckProcs, goldRushGold, candyRegenPct, hauntedClothBlind, curseConsumeCount },
+    v: { energyCount, playerHpPct, absRadTurn, bulkUpStacks, verdantArcherStacks, poisedSlayerStacks, swiftFighterStacks, runicShieldStacks, bloodlustStacks, bloodlustRage, enhancedBloodlustStacks, looterStacks, hourglassStacks, boreasStacks, vydeerCritStacks, vydeerSenseConsumed, unendingFlowStacks, rendingBarrageStacks, demonicPresenceStacks, ramiIdolStacks, vaingLocketTurn, sinisterGazeDebuffs, vydeerSenseHeld, immolationHeat, fulgoraCore, apostateStacks, overcoreActive, overheatStacks, crusherStacks, oppressionCount, shatteringDebuffCount, reversingDebuffCount, karmaStacks, crystalStarStacks, frozenDiademColdActive, frozenDiademIceActive, tearBloodCrystalActive, flamingOverdriveStacks, selectedBoss, bossCorrupted, notchSpent, notchCap, condemnedPct, lightForceAmt, lightForceRatio, stealthStrikeInvisible, vasticSpdProcActive, utorStars, utorWithEnergy, castAmplifyStacks, darkCoreCount, enchantReaperEnemyHp, ivoryNrgStacks, midasLckStacks, lifesongStacks, ghoststeelStacks, hauntedStacks, coagNailStacks, ssbProcChance, vasticLckProcActive, vasticProcCount, vasticLckProcs, goldRushGold, candyRegenPct, hauntedClothBlind, curseConsumeCount },
+    counters: Object.assign({}, counterState),
     o: { statusEffectsActive: Object.assign({}, statusEffectsActive),
          healCursedActive: Object.assign({}, healCursedActive),
          statBuffsActive: Object.assign({}, statBuffsActive),
@@ -10945,10 +11534,12 @@ function _cmpCombatRestore(s) {
   condemnedPct = s.v.condemnedPct;
   lightForceAmt = s.v.lightForceAmt;
   lightForceRatio = s.v.lightForceRatio;
-  luckyHornsSpend = s.v.luckyHornsSpend;
-  bloomingEyeSpend = s.v.bloomingEyeSpend;
+  vasticSpdProcActive = s.v.vasticSpdProcActive;
+  utorStars = s.v.utorStars;
+  utorWithEnergy = s.v.utorWithEnergy;
+  Object.keys(counterState).forEach(k => { delete counterState[k]; });
+  Object.assign(counterState, s.counters);
   stealthStrikeInvisible = s.v.stealthStrikeInvisible;
-  crystallineSpikeSpend = s.v.crystallineSpikeSpend;
   castAmplifyStacks = s.v.castAmplifyStacks;
   darkCoreCount = s.v.darkCoreCount;
   enchantReaperEnemyHp = s.v.enchantReaperEnemyHp;

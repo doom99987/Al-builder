@@ -1103,5 +1103,218 @@ const raceMoves = {
         effect: "Utility | Team-Wide | Nature or Fire (switches each time you meditate).\n\nNature: an ally gains regeneration and damage reduction for 2 turns. Fire: sets an enemy ablaze and empowers your team for 2 turns, based on how badly it burns."
       }
     ]
+  },
+  // Winter update (2026-12-23), from its patch notes. Damage scalings are only
+  // published for Cinder Combustion, so the other moves carry none.
+  "Cresdan (3%)": {
+    innatePassives: [
+      {
+        level: 1,
+        name: "Mooncharm",
+        description: "Each energy you spend gives 1 Mooncharm, up to 15. Each one you hold gives +2% proc coefficient, and +2% to the Bleed and Poison stacks you apply."
+      }
+    ],
+    learns: [
+      {
+        slot: "1st Learn",
+        level: 5,
+        type: "Active",
+        name: "Call Moonwolf",
+        quote: "Spend all your Mooncharm (5 or more) to call a wolf you control.",
+        cost: 0,
+        cooldown: 0,
+        moveType: "Physical",
+        category: "Utility",
+        effect: "Spends all your Mooncharm, at least 5, to call a Moonwolf you control. More Mooncharm makes it stay longer, take more damage and hit harder."
+      },
+      {
+        slot: "Moonwolf",
+        level: 5,
+        type: "Active",
+        name: "Rake",
+        quote: "",
+        cost: 0,
+        cooldown: 0,
+        moveType: "Physical",
+        damage: 5,
+        effect: "The Moonwolf rakes an enemy with its claws."
+      },
+      {
+        slot: "Moonwolf",
+        level: 5,
+        type: "Active",
+        name: "Moon Fang",
+        quote: "",
+        cost: 2,
+        cooldown: 3,
+        moveType: "Physical",
+        damage: 11,
+        effect: "The Moonwolf bites an enemy, applying 3 Bleed."
+      },
+      {
+        slot: "Moonwolf",
+        level: 5,
+        type: "Active",
+        name: "Gorge",
+        quote: "",
+        cost: 3,
+        cooldown: 5,
+        moveType: "Physical",
+        damage: 12,
+        effect: "The Moonwolf tears into an enemy. The damage goes up by 10% for each stack of Bleed on them, up to double."
+      },
+      {
+        slot: "2nd Learn",
+        level: 20,
+        type: "Passive",
+        name: "Waxing Moon",
+        quote: "",
+        effect: "Your hits and your Moonwolf's apply 1 Moonscar, up to 5. Each one makes Bleed deal 10% more to that enemy, no matter who applied the Bleed."
+      },
+      {
+        slot: "3rd Learn",
+        level: 30,
+        type: "Active",
+        name: "Moonfall Hunt",
+        quote: "",
+        cost: 3,
+        cooldown: 8,
+        moveType: "Physical",
+        category: "Attack",
+        damage: 16,
+        effect: "Leap onto an enemy, applying 3 Bleed. Gives you 3 extra Mooncharm, and 2 energy to your Moonwolf if it is out."
+      },
+      {
+        slot: "4th Learn",
+        level: 40,
+        type: "Active",
+        name: "Wolf Moon",
+        quote: "",
+        cost: 0,
+        cooldown: 0,
+        moveType: "Physical",
+        category: "Buff",
+        effect: "Needs 10 Mooncharm. Become a giant werewolf: each of your hits is followed by a claw swipe. You lose 4 Mooncharm per turn and turn back at 0. Does not use your turn."
+      },
+      {
+        slot: "5th Learn",
+        level: 40,
+        type: "Active",
+        name: "Moon Eater",
+        quote: "",
+        cost: 3,
+        cooldown: 0,
+        moveType: "Physical",
+        category: "Attack",
+        damage: 3,
+        effect: "Only in Wolf Moon. Eats all your Mooncharm for 3 damage each (the figure here is for one), and 15% more for each turn you have been transformed. Ends the form."
+      }
+    ]
+  },
+  "Flurie (3%)": {
+    innatePassives: [
+      {
+        level: 1,
+        name: "Carnivore",
+        description: "Strike and Shoot apply 2 Poisoned. Magic Missile applies 2 Weakened. Moves that cost 1 or more energy get a 10% bonus as Nature damage."
+      }
+    ],
+    learns: [
+      {
+        slot: "1st Learn",
+        level: 5,
+        type: "Active",
+        name: "Snap Bite",
+        quote: "",
+        cost: 1,
+        cooldown: 3,
+        moveType: "Nature",
+        category: "Attack",
+        damage: 9,
+        effect: "Your arm stretches into a whip that applies 1 Cold. It hits again for every 10 Poison on the target, up to 5 more times, and heals you for each stack of Weakened on it."
+      },
+      {
+        slot: "2nd Learn",
+        level: 20,
+        type: "Passive",
+        name: "Overwinter",
+        quote: "",
+        effect: "While an enemy is Cold, its Weakened does not wear off and Poisoned hurts it 15% more."
+      },
+      {
+        slot: "3rd Learn",
+        level: 30,
+        type: "Active",
+        name: "Lost Forest",
+        quote: "",
+        cost: 3,
+        cooldown: 15,
+        moveType: "Nature",
+        category: "Buff",
+        duration: 3,
+        effect: "For 3 turns your whole team cannot be given most harmful statuses. A blocked one heals that ally instead, and so does every stack of status that wears off."
+      },
+      {
+        slot: "4th Learn",
+        level: 40,
+        type: "Active",
+        name: "Black Garden Blood",
+        quote: "",
+        cost: 6,
+        cooldown: 20,
+        moveType: "Nature",
+        category: "Attack",
+        damage: 30,
+        effect: "Impale an enemy. They stay Weakened for the rest of the fight and get True Poison: 3 Poison every round, and they take 5% extra from every hit."
+      }
+    ]
+  },
+  "Cyendal (Ob)": {
+    innatePassives: [
+      {
+        level: 1,
+        name: "Heat Instinct",
+        description: "You know Fireball on any class and with any weapon. For you it is a Bonus Action, has a 6 turn cooldown and always applies 2 Burning."
+      },
+      {
+        level: 1,
+        name: "Burning Infliction",
+        description: "Statuses you apply have a 15% chance to also apply that many Burning, up to 10. If the target was already Burning, there is a 33% chance to also apply 2 Cinderflame. All Burning you apply is doubled, and doubled again if the target is already Burning."
+      }
+    ],
+    learns: [
+      {
+        slot: "1st Learn",
+        level: 25,
+        type: "Active",
+        name: "Flames of the Heart",
+        quote: "",
+        moveType: "Fire",
+        category: "Buff",
+        duration: 2,
+        effect: "Eats all Burning on every enemy. Every ally gets that much grey health for 2 turns, up to half of their max HP. While their HP is under that line they have One Shot Protection once a turn, and each save gives you 2 Ashborn, your own included.\n\nCost and cooldown are not published."
+      },
+      {
+        slot: "2nd Learn",
+        level: 35,
+        type: "Active",
+        name: "Cinder Combustion",
+        quote: "",
+        moveType: "Fire",
+        category: "Attack",
+        duration: 5,
+        damage: 15,
+        scaling: "STR/75 + ARC/75",
+        effect: "Wings of fire surround the fight for 5 turns. Each turn they eat 10 stacks of Burning, Cinderflame or Ghostflame from all enemies. Ashborn covers what is missing, each one counting for 2 stacks. If fed, they hit every enemy for the damage shown and heal every ally for 5% of their max HP.\n\nCost and cooldown are not published."
+      },
+      {
+        slot: "3rd Learn",
+        level: 40,
+        type: "Passive",
+        name: "Ash Reborn",
+        quote: "",
+        effect: "While Cinder Combustion's wings are up and an enemy is Burning, a killing hit costs you 3 Ashborn instead. You lose HP equal to 25% of that hit for the rest of the fight and are Stunned for 1 turn."
+      }
+    ]
   }
 };

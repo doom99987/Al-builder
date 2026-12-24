@@ -12,7 +12,8 @@
 //   Slayer    → Saint (Or), Lancer (N), Impaler (Ch)
 //   Marauder  → Lionheart (N), Apostate (Ch)
 //   Sentry    → Citadel (Or), Arbiter (N)
-//   Sub-classes: Bard, Beastmaster, Alchemist, Blacksmith, Miner
+//   Marksman  → Peacekeeper (Or), Thaumaturge (N)
+//   Sub-classes: Bard, Beastmaster, Alchemist, Blacksmith, Miner, Fisher
 const classMoves = {
 
   // ── THIEF TREE ────────────────────────────────────────────────────────────
@@ -703,22 +704,18 @@ const classMoves = {
       }
     ]
   },
+  // Reworked in the winter update (2026-12-23). The order the five skills are
+  // learned in was not published, so each keeps the place of the one it replaced.
   "Necromancer (Ch)": {
-    innatePassives: [
-      {
-        level: 15,
-        name: "???",
-        description: "Necromancer Summons Cap increased to 4 summons at the same time."
-      }
-    ],
+    innatePassives: [],
     learns: [
       {
         slot: "1st Learn",
         level: 15,
         type: "Passive",
-        name: "Death Siphon",
+        name: "Dark Siphon",
         quote: "",
-        effect: "Heal 8–10% (?) of max HP when an ally or summon dies."
+        effect: "Your Umbral Spheres give you bonus effects:\n\n• Casting a spell has a 1 in (4 − half your Spheres) chance to give 1 energy. A Sphere is used up when it does.\n• 10 / 20 / 30 / 40 / 50% of your damage becomes Dark, and your Dark damage goes up by 5 / 10 / 15 / 20 / 25%. A Sphere is used up on a crit.\n• 7 / 14 / 21 / 28 / 35% less aggro."
       },
       {
         slot: "2nd Learn",
@@ -727,10 +724,10 @@ const classMoves = {
         name: "Raise Dead",
         quote: "",
         cost: 3,
-        cooldown: 16,
+        cooldown: 15,
         moveType: "Dark",
         category: "Utility",
-        effect: "Resurrect a bleeding out (dead) ally and heal them to 60% HP. The revived ally will have a Stun effect for 1 turn. Also summons one Skeleton for every entity (ally, summon or enemy) that has died this combat.",
+        effect: "Revives a downed ally at 50% health, then heals them for 5 / 10 / 15 / 20 / 25% more depending on your Umbral Spheres, using one up. You become Cursed for 2 turns.",
         image: "https://trello.com/1/cards/67b3294b205bcc638e528caa/attachments/69805412a5b3714e3740981d/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202114119.png"
       },
       {
@@ -740,12 +737,12 @@ const classMoves = {
         name: "Darklight Drain",
         quote: "",
         cost: 2,
-        cooldown: 5,
+        cooldown: 6,
         moveType: "Dark",
         category: "Attack",
-        damage: 8,
+        damage: 6,
         scaling: "ARC/65",
-        effect: "Heal yourself for 80% of damage dealt. Heal summons for ~140% of damage dealt. Each use permanently grants current summons a 5% damage boost, stacking twice (10% total).",
+        effect: "Single Target. Pick an enemy, then an ally: you and that ally each heal for 35% of the damage dealt.\n\nGives 2 Umbral Spheres, or 1 if you already hold one.",
         image: "https://trello.com/1/cards/67b3294b205bcc638e528caa/attachments/6980540e173d7ec6901f5614/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202113859.png"
       },
       {
@@ -754,26 +751,33 @@ const classMoves = {
         type: "Active",
         name: "Call Skeleton",
         quote: "",
-        cost: 1,
-        cooldown: 5,
+        cost: 0,
+        cooldown: 4,
         moveType: "Dark",
         category: "Utility",
-        scaling: "ARC/4",
-        effect: "Summons a Skeleton with 30 base HP.",
+        effect: "Bonus Action. Raises a skeleton of your choice, up to 3 at once: Warrior (single target damage), Knight (tank), Archer (AoE damage) or Mage (buffs and debuffs).\n\n• Each kind is learned from a quest given by Ulys: Warrior at level 20, Knight at 25, Archer at 30, Mage at 35. With none done it calls the basic Skeleton.\n• A summon cannot act on the turn it is called.\n• It shares your one Bonus Action with your Book of Command, so you cannot use both in the same turn. Free Action Commands still work.",
         image: "https://trello.com/1/cards/67b3294b205bcc638e528caa/attachments/69805411bda66bf0d6f17341/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202113956.png"
+      },
+      {
+        slot: "5th Learn",
+        level: 23,
+        type: "Passive",
+        name: "Dark Caster",
+        quote: "",
+        effect: "You gain an Umbral Sphere when anything dies: 2 for a player, half for a summon. You hold up to 5, and the rest of your kit gets stronger with them.\n\n• Gaining a Sphere heals you for 15% of your missing health and gives your team a 10% damage buff for 2 turns. Another Sphere refreshes it.\n• Used Spheres are removed at the end of your turn, and only 1 can be used a turn. Death Edge is the exception: it costs 2."
       },
       {
         slot: "Skeleton",
         level: 21,
         type: "Active",
         name: "Smack",
-        quote: "???",
+        quote: "",
         cost: 0,
         cooldown: 0,
         moveType: "Physical",
-        damage: 14,
-        scaling: "ARC/50",
-        effect: "Just usual smack.",
+        damage: 10,
+        scaling: "ARC/80",
+        effect: "Single Target.",
         image: "https://trello.com/1/cards/67b3294b205bcc638e528caa/attachments/6980601856a256810cb7255f/download/smack.png"
       },
       {
@@ -785,18 +789,231 @@ const classMoves = {
         cost: 2,
         cooldown: 4,
         moveType: "Physical",
-        damage: 20,
-        scaling: "ARC/50",
-        effect: "This attack is fully AoE.",
+        damage: 12,
+        scaling: "ARC/85",
+        effect: "Hits all enemies.",
         image: "https://trello.com/1/cards/67b3294b205bcc638e528caa/attachments/6980601a9128e5ad830b7e2f/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260202132757.png"
       },
       {
-        slot: "5th Learn",
-        level: 23,
-        type: "Passive",
-        name: "Dark Caster",
+        slot: "Skeletal Warrior",
+        level: 21,
+        type: "Active",
+        name: "Splinter Cut",
         quote: "",
-        effect: "You have a (?) chance to gain energy every turn."
+        cost: 0,
+        cooldown: 0,
+        moveType: "Physical",
+        damage: 12,
+        scaling: "ARC/70",
+        effect: "Single Target. Leaves a Splinter in the target, up to 3, shared between your Warriors. Each one gives your team +2.5% Crit Chance on that target, +0.25% per Luck step. A crit on the target uses them all up."
+      },
+      {
+        slot: "Skeletal Warrior",
+        level: 21,
+        type: "Active",
+        name: "Bonebreaker",
+        quote: "",
+        cost: 2,
+        cooldown: 3,
+        moveType: "Physical",
+        damage: 20,
+        scaling: "ARC/75 + END/150",
+        effect: "Single Target. Applies 2 turns of Vulnerable."
+      },
+      {
+        slot: "Skeletal Warrior",
+        level: 21,
+        type: "Active",
+        name: "Tear Loose",
+        quote: "",
+        cost: 3,
+        cooldown: 5,
+        moveType: "Physical",
+        damage: 16,
+        scaling: "ARC/70",
+        effect: "Single Target. Pulls out the Splinters and applies Sundered for 1 turn per Splinter."
+      },
+      {
+        slot: "Skeletal Knight",
+        level: 21,
+        type: "Active",
+        name: "Shield Bash",
+        quote: "",
+        cost: 0,
+        cooldown: 0,
+        moveType: "Physical",
+        damage: 9,
+        scaling: "ARC/100 + END/80",
+        effect: "Single Target. The Knight takes 20% less damage until its next turn, +1.5% per Endurance step."
+      },
+      {
+        slot: "Skeletal Knight",
+        level: 21,
+        type: "Active",
+        name: "Grave Challenge",
+        quote: "",
+        cost: 2,
+        cooldown: 4,
+        moveType: "Physical",
+        effect: "No damage. Taunts one enemy for 1 turn and Weakens it for 2. The Knight gets +4% Block Chance per Speed step until its next turn. Your Knights cannot taunt the same enemy again for 3 turns."
+      },
+      {
+        slot: "Skeletal Knight",
+        level: 21,
+        type: "Active",
+        name: "Last Rampart",
+        quote: "",
+        cost: 3,
+        cooldown: 5,
+        moveType: "Physical",
+        effect: "Shields your team for 40% of the damage the Knight has taken since the last Rampart. The most it can give is 20, +4 per step of Arcane or Endurance, whichever is higher."
+      },
+      {
+        slot: "Skeletal Archer",
+        level: 21,
+        type: "Active",
+        name: "Split Arrow",
+        quote: "",
+        cost: 0,
+        cooldown: 0,
+        moveType: "Physical",
+        damage: 12,
+        scaling: "ARC/65",
+        effect: "Hits one enemy, and every other enemy for half."
+      },
+      {
+        slot: "Skeletal Archer",
+        level: 21,
+        type: "Active",
+        name: "Pinning Shot",
+        quote: "",
+        cost: 2,
+        cooldown: 4,
+        moveType: "Physical",
+        damage: 9,
+        scaling: "ARC/85",
+        effect: "Single Target. The target cannot block or dodge for 1 turn. Each Luck step adds an 8% chance that this lasts 2."
+      },
+      {
+        slot: "Skeletal Archer",
+        level: 21,
+        type: "Active",
+        name: "Rain of Bones",
+        quote: "",
+        cost: 3,
+        cooldown: 4,
+        moveType: "Physical",
+        damage: 10,
+        scaling: "ARC/80",
+        effect: "Hits all enemies. It falls again next turn, 3% harder per Speed step, even if the Archer is gone. The second rain does not proc gears."
+      },
+      {
+        slot: "Skeletal Mage",
+        level: 21,
+        type: "Active",
+        name: "Grave Spark",
+        quote: "",
+        cost: 0,
+        cooldown: 0,
+        moveType: "Dark",
+        damage: 11,
+        scaling: "ARC/65",
+        effect: "Single Target. The next summon to hit the target deals +15%, +1.5% per Arcane step."
+      },
+      {
+        slot: "Skeletal Mage",
+        level: 21,
+        type: "Active",
+        name: "Dead Man's Gift",
+        quote: "",
+        cost: 2,
+        cooldown: 4,
+        moveType: "Dark",
+        effect: "It pulls off its own finger and hands it to an ally or summon, who deals +8% damage for 2 turns, +1% per Endurance step. One Gift per person."
+      },
+      {
+        slot: "Skeletal Mage",
+        level: 21,
+        type: "Active",
+        name: "Get Up",
+        quote: "",
+        cost: 3,
+        cooldown: 6,
+        moveType: "Dark",
+        effect: "For 2 turns, the next summon of yours to die gets back up at 20% health, +2% per Luck step. It still counts as a death."
+      },
+      {
+        slot: "The Guardian",
+        level: 21,
+        type: "Active",
+        name: "Door Slam",
+        quote: "",
+        cost: 0,
+        cooldown: 0,
+        moveType: "Physical",
+        damage: 12,
+        scaling: "ARC/100 + END/80",
+        effect: "Needs the Reaper's Providence evolution. The Guardian has 5 times your max health.\n\nSingle Target. The ally inside heals for the damage dealt."
+      },
+      {
+        slot: "The Guardian",
+        level: 21,
+        type: "Active",
+        name: "Trade Places",
+        quote: "",
+        cost: 2,
+        cooldown: 4,
+        moveType: "Physical",
+        effect: "Lets the ally out and takes in another one, or you. The 90% protection moves with them. The one it lets out keeps a shield of 20, +4 per Arcane step."
+      },
+      {
+        slot: "The Guardian",
+        level: 21,
+        type: "Active",
+        name: "Rattle the Cage",
+        quote: "",
+        cost: 3,
+        cooldown: 6,
+        moveType: "Physical",
+        effect: "No damage. Taunts every enemy for 1 turn. The Guardian takes 15% less damage until its next turn, +2% per Speed step. Shares the Knight's 3-turn taunt lock."
+      },
+      {
+        slot: "Death Dragon",
+        level: 21,
+        type: "Active",
+        name: "Death Dragon — basic attack",
+        quote: "",
+        cost: 0,
+        cooldown: 0,
+        moveType: "Physical",
+        damage: "24x2",
+        scaling: "ARC/75",
+        effect: "Needs the Death Synced evolution. The patch notes hide the names of its moves. It lasts 10 turns and has 10 times a skeleton's health.\n\nTwo hits on one enemy."
+      },
+      {
+        slot: "Death Dragon",
+        level: 21,
+        type: "Active",
+        name: "Death Dragon — 2 energy attack",
+        quote: "",
+        cost: 2,
+        cooldown: 3,
+        moveType: "Physical",
+        damage: 36,
+        scaling: "ARC/80",
+        effect: "Name hidden in the patch notes. Hits all enemies, +3% per Burning stack on the target, up to 45%."
+      },
+      {
+        slot: "Death Dragon",
+        level: 21,
+        type: "Active",
+        name: "Death Dragon — finisher",
+        quote: "",
+        cost: 3,
+        moveType: "Physical",
+        damage: 36,
+        scaling: "ARC/70",
+        effect: "Name hidden in the patch notes. Ends the summon. Hits all enemies, +4% per turn it has been out. Then up to 3 of the skeletons it was made from climb out at 30% health, +2% per Endurance step, if there is room."
       }
     ]
   },
@@ -1706,6 +1923,226 @@ const classMoves = {
     ]
   },
 
+  // ── BOW TREE (2026-12-23, winter update) ─────────────────────────────────
+  // Skill order inside Marksman was not published; the patch notes' order is used.
+  "Marksman": {
+    innatePassives: [],
+    learns: [
+      {
+        slot: "Base Move",
+        level: 5,
+        type: "Active",
+        name: "Shoot",
+        cost: 1,
+        moveType: "Physical",
+        category: "Attack",
+        damage: 5,
+        scaling: "ARC/75",
+        effect: "Single Target.\n\nDeadeye replaces your Strike with this shot, which scales with Arcane. The base damage is Strike's: the patch notes only give the new scaling."
+      },
+      {
+        slot: "Base Move",
+        level: 5,
+        type: "Active",
+        name: "Predation Follow-up",
+        cost: 0,
+        moveType: "Physical",
+        category: "Attack",
+        damage: 2.5,
+        scaling: "ARC/75",
+        effect: "The extra shot Predation adds to your Strike or Shoot every 4th turn. It is not cast on its own. Proc coefficient 1."
+      },
+      {
+        slot: "1st Learn",
+        level: 5,
+        type: "Passive",
+        name: "Deadeye",
+        quote: "",
+        effect: "Replaces your Strike with Shoot, which scales at ARC/75.\n\nGrants up to 15% Crit Chance depending on your health: the full 15% at 100% health, falling evenly to nothing at 50% health or below."
+      },
+      {
+        slot: "2nd Learn",
+        level: 5,
+        type: "Passive",
+        name: "Predation",
+        quote: "",
+        effect: "Every 4th turn your Strike or Shoot is empowered and fires a follow-up shot with 2.5 base damage. You keep it until you use it, but you can only hold one.\n\n• Counts as casting a skill, so it counts towards Essence Shot.\n• The follow-up can trigger on-Strike effects. Proc coefficient 1.\n• Moves with a Strike in them, such as Onslaught and Stinger, can trigger it too."
+      },
+      {
+        slot: "3rd Learn",
+        level: 5,
+        type: "Active",
+        name: "Essence Shot",
+        quote: "Manifest an arrow based on your recent use of essence and shoot it at the opponent.",
+        cost: 2,
+        cooldown: 5,
+        moveType: "Magic",
+        category: "Attack",
+        damage: 8,
+        scaling: "ARC/75",
+        effect: "Single Target | Ranged | Blockable and Dodgeable. QTE difficulty 1.4.\n\nApplies 2 Vulnerable. Takes the element of your last move, apart from Physical and Poison.\n\nDeals a bonus hit for each elemental skill you cast in the last 3 turns. Each bonus hit has the element of the move it came from, 2 base damage with ARC/75, a proc coefficient of 0.5 and applies 1 Weakened. The bonus hits are not in the damage shown."
+      },
+      {
+        slot: "4th Learn",
+        level: 5,
+        type: "Active",
+        name: "Subterfuge",
+        quote: "Throw a makeshift elemental bomb at the opponent, leaving them more open to critical hits.",
+        cost: 1,
+        cooldown: 6,
+        moveType: "Magic",
+        category: "Attack",
+        damage: 5,
+        scaling: "ARC/75",
+        duration: 3,
+        effect: "Single Target | Ranged | Blockable and Dodgeable. QTE difficulty 1.\n\nYour next attack on the target rolls for a critical hit twice and keeps the better result. AoE moves only trigger it when they are aimed at the enemy you hit with Subterfuge."
+      }
+    ]
+  },
+  "Peacekeeper (Or)": {
+    innatePassives: [],
+    learns: [
+      {
+        slot: "1st Learn",
+        level: 15,
+        type: "Active",
+        name: "Holy Seekers",
+        quote: "",
+        cost: 0,
+        moveType: "Holy",
+        category: "Attack",
+        damage: "1.5x5",
+        scaling: "ARC/60",
+        effect: "Passive. Each attack move you use creates a small Holy arrow above your head, up to 5. Any attack launches them.\n\nEach Seeker has 1 base damage and a proc coefficient of 0.5. With 5 or more they have 1.5 base damage each, which is the full volley shown here.\n\nYou can switch Seekers off and on as an extra action, as often as you like, to choose when they fire."
+      },
+      {
+        slot: "2nd Learn",
+        level: 17,
+        type: "Active",
+        name: "Holy-Blitz",
+        quote: "Pull your bow back and fire 5 arrows of light that all hit the same target.",
+        cost: 2,
+        cooldown: 5,
+        moveType: "Holy",
+        category: "Attack",
+        damage: "2.5x5",
+        scaling: "ARC/60",
+        effect: "Single Target | Ranged | Blockable, not Dodgeable. QTE difficulty 1.8. Proc coefficient 0.75.\n\nThe last hit applies 4 Blinded. Fires 3 more arrows if you have Predation ready."
+      },
+      {
+        slot: "3rd Learn",
+        level: 19,
+        type: "Active",
+        name: "Sun Sigil",
+        quote: "Place a Holy Sigil on an enemy that detonates when you hit them.",
+        cost: 2,
+        cooldown: 5,
+        moveType: "Holy",
+        category: "Attack",
+        damage: 10,
+        scaling: "ARC/60",
+        effect: "Single Target | Trap | Cannot be Blocked or Dodged. QTE difficulty 1.8. Proc coefficient 2.\n\nOnly the player who placed it can detonate it. Applies 4 Blinded, 3 Weakened and 1 Stunned, and gives you 2 Holy Seekers.\n\nThe move that sets it off gets +25% Crit Chance."
+      },
+      {
+        slot: "4th Learn",
+        level: 21,
+        type: "Passive",
+        name: "Blinding Light",
+        quote: "",
+        effect: "Your arrows have a 50% chance to apply 2 Blinded.\n\n• Each Blinded on an enemy makes you deal 2% more damage to it, up to 10 stacks.\n• Each Blinded also raises Holy Seekers' proc coefficient by 0.01, up to +0.1.\n• Predation also gives you 3 Holy Seekers."
+      },
+      {
+        slot: "5th Learn",
+        level: 23,
+        type: "Active",
+        name: "Heaven Piercer",
+        quote: "Pull back an oversized arrow as bright as the sun that flies at the target at light speed.",
+        cost: 3,
+        cooldown: 6,
+        moveType: "Holy",
+        category: "Attack",
+        damage: "12+6+6",
+        scaling: "ARC/60",
+        effect: "Bounce | Ranged | Blockable, not Dodgeable. QTE difficulty 2.\n\nBounces twice to nearby enemies for 50% of the first hit's damage. Against a single enemy all 3 hits land on it.\n\nCooldown becomes 4 if you have Predation ready."
+      }
+    ]
+  },
+  "Thaumaturge (N)": {
+    innatePassives: [],
+    learns: [
+      {
+        slot: "1st Learn",
+        level: 15,
+        type: "Passive",
+        name: "Incomprehensible",
+        quote: "",
+        effect: "Subterfuge becomes a field effect for 2 turns that helps your whole team. It ends early once two attacks have used it.\n\nStriking an enemy also creates 5 more Worship and gives the ally with the lowest health 10% DR."
+      },
+      {
+        slot: "2nd Learn",
+        level: 17,
+        type: "Active",
+        name: "Starsplitter",
+        quote: "Your arrows travel at a speed unknown to the eye, creating the mirage of a torn star.",
+        cost: 2,
+        cooldown: 5,
+        moveType: "Magic",
+        category: "Attack",
+        damage: "4x3",
+        scaling: "ARC/75",
+        effect: "Single Target | Ranged | Blockable, not Dodgeable. QTE difficulty 2. Proc coefficient 1.\n\nEach hit applies 1 Vulnerable.\n\nWith Belief: each hit creates 15 Worship and has a proc coefficient of 2."
+      },
+      {
+        slot: "3rd Learn",
+        level: 19,
+        type: "Active",
+        name: "Divination",
+        quote: "Your sights have torn through the veil of reality. The unknown assists you in predicting the future of your party.",
+        cost: 3,
+        cooldown: 6,
+        moveType: "Magic",
+        category: "Buff",
+        duration: 2,
+        effect: "Team-Wide. QTE difficulty 2.2.\n\nAn hourglass appears behind your party. After 2 turns your team gets a damage buff and Worship based on how little health it lost: 50% minus the average share of health lost per member. If 5 members lost 80% between them (16% each), the buff is 34%.\n\nBelief does not affect Divination."
+      },
+      {
+        slot: "4th Learn",
+        level: 21,
+        type: "Active",
+        name: "Bear Witness",
+        quote: "Stare at the target before shooting a thin, golden streak of light at them.",
+        cost: 3,
+        cooldown: 7,
+        moveType: "Holy",
+        category: "Attack",
+        damage: 15,
+        scaling: "ARC/75",
+        effect: "Single Target | Ranged | Cannot be Blocked or Dodged. QTE difficulty 2. Proc coefficient 1.\n\nApplies 3 Tremble.\n\nWith Belief: 2 more Tremble, 3 turns of Sundered and 3 more base damage."
+      },
+      {
+        slot: "5th Learn",
+        level: 23,
+        type: "Passive",
+        name: "Reverence",
+        quote: "",
+        effect: "You and your allies give you Worship based on the base damage of your attacks. Damage from summons counts for half.\n\nAt 20 / 40 / 60 / 80 / 100 Worship (it depends on how many players there are) it turns into Belief, which strengthens your skills.\n\n• Worship: you take 0.35% more damage per stack.\n• Belief: you take 15% less damage."
+      },
+      {
+        slot: "6th Learn",
+        level: 25,
+        type: "Active",
+        name: "Miracle",
+        quote: "Begin the drawing of a large sigil on the ground.",
+        cost: "4+X",
+        cooldown: 8,
+        moveType: "Holy",
+        category: "Buff",
+        duration: 4,
+        effect: "Field Effect. QTE difficulty 3.\n\nYou are Heavily Stunned for 1 turn and take 50% more damage for 4 turns. On your next turn the ritual completes and your whole team gains 1 energy and, for 4 turns, 10+5X% DR, damage, crit chance and crit damage, X being the extra energy you put in. You only get the energy and the DR yourself.\n\nWith Belief: 2 of the energy spent is refunded."
+      }
+    ]
+  },
+
   // ── SUB-CLASSES ───────────────────────────────────────────────────────────
   "Bard": {
     innatePassives: [],
@@ -1841,6 +2278,10 @@ const classMoves = {
         image: "https://trello.com/1/cards/696aa9dbc45d0880564497ff/attachments/697cd1f9cadd4faa217714a4/download/%D0%91%D0%B5%D0%B7%2B%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F31_20260130204448.png"
       }
     ]
+  },
+  // Winter update (2026-12-23): announced, but its skills are not published yet.
+  "Fisher": {
+    innatePassives: [],
+    learns: []
   }
 };
-

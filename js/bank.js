@@ -26,10 +26,21 @@
   let _bkPool = null;
 
   /* ── storage helpers (same pattern as the trackers) ─────────────────────── */
+  // Items the game renamed. Read-time only: a stored bank keeps working and is
+  // written back under the new name the next time it is saved.
+  const BK_RENAMED = { 'Lethal Blackjack': 'Natural 21', 'Unopened Present (unobtainable)': 'Unopened Present' };
+  function bkRenameItems(meta) {
+    meta.tabs.forEach(t => {
+      if (Array.isArray(t?.data?.items)) t.data.items.forEach(it => {
+        if (it && Object.hasOwn(BK_RENAMED, it.name)) it.name = BK_RENAMED[it.name];
+      });
+    });
+    return meta;
+  }
   function bkGetMeta() {
     try {
       const raw = JSON.parse(localStorage.getItem(BK_KEY));
-      if (raw && Array.isArray(raw.tabs)) return raw;
+      if (raw && Array.isArray(raw.tabs)) return bkRenameItems(raw);
       return { tabs: [{ id: 'bk1', name: 'Slot 1', data: {} }], activeTab: 'bk1' };
     } catch {
       return { tabs: [{ id: 'bk1', name: 'Slot 1', data: {} }], activeTab: 'bk1' };
@@ -220,6 +231,13 @@
     ['Timelocked Moon', 'Weapons', 1],
     ['Timelocked Epoch', 'Weapons', 1],
     ['Timelocked Monolith', 'Weapons', 1],
+    ['Snowchime Weapon', 'Weapons', 1],
+    ['Emberwrought Weapon', 'Weapons', 1],
+    ['Ashreaped Weapon', 'Weapons', 1],
+    ['Cinderscorn Weapon', 'Weapons', 1],
+    ['Wildcard Weapon', 'Weapons', 1],
+    ['Deathbloom Weapon', 'Weapons', 1],
+    ['Shadow Deathbloom Weapon', 'Weapons', 1],
     // ── Shields ──
     ['Targe', 'Shields', 1],
     ['Ferrus Towershield', 'Shields', 1],
@@ -300,7 +318,7 @@
     ['Snorb', 'Gear', 1],
     ['Elementary Resonance', 'Gear', 1],
     ['Frosty Topper', 'Gear', 1],
-    ['Lethal Blackjack', 'Gear', 1],
+    ['Natural 21', 'Gear', 1],
     ['Everbeating Drums', 'Gear', 1],
     ['Dread Fang', 'Gear', 1],
     ['Empty Blade', 'Gear', 1],
@@ -327,6 +345,50 @@
     ['Dark Diary', 'Gear', 1],
     ["Nameless King's Coffin", 'Gear', 1],
     ['Soul Collector', 'Gear', 1],
+    // Winter update gears
+    ['Everfrost Horn', 'Gear', 1],
+    ["Vela's Scarf", 'Gear', 1],
+    ["Rurik's Whistle", 'Gear', 1],
+    ['The Faceless', 'Gear', 1],
+    ['Lost Light', 'Gear', 1],
+    ['Snowspark Scarf', 'Gear', 1],
+    ['Elven Tidings', 'Gear', 1],
+    ["Santa's Machinegun", 'Gear', 1],
+    ['Snowflake Charm', 'Gear', 1],
+    ['Gingerbread Talisman', 'Gear', 1],
+    ['Sack of Gifts', 'Gear', 1],
+    ['Woven Mistletoe', 'Gear', 1],
+    ['Icicle Spine', 'Gear', 1],
+    ['Ulfhednar', 'Gear', 1],
+    ['Freeze Ring', 'Gear', 1],
+    ['Crystalized Moon', 'Gear', 1],
+    ['Frigid Stave', 'Gear', 1],
+    ['Alpha Claws', 'Gear', 1],
+    ['Mark of the Pack', 'Gear', 1],
+    ["Yeti's Paw", 'Gear', 1],
+    ['Static Frost', 'Gear', 1],
+    ['Blizzard in a Bottle', 'Gear', 1],
+    ['Frozen Remains', 'Gear', 1],
+    ['Revenant Glacier', 'Gear', 1],
+    ['Frosted Slush', 'Gear', 1],
+    ['Leaking Core', 'Gear', 1],
+    ['Poker Face', 'Gear', 1],
+    ['Double or Nothing', 'Gear', 1],
+    ['Snake Eyes', 'Gear', 1],
+    ['Loaded Die', 'Gear', 1],
+    ['Arcane Slots', 'Gear', 1],
+    ['Rekindled Coal', 'Gear', 1],
+    ['Embernest', 'Gear', 1],
+    ['Scorched Wreath', 'Gear', 1],
+    ['Pyre Bellows', 'Gear', 1],
+    ['Cinder Maw', 'Gear', 1],
+    ['Ashen Halo', 'Gear', 1],
+    ["Phoenix's Witness", 'Gear', 1],
+    ['Undying Charm', 'Gear', 1],
+    ['Everlasting Flame', 'Gear', 1],
+    ['Blazing Sycophant', 'Gear', 1],
+    ["Phoenix's Fury", 'Gear', 1],
+    ['Overscorch Rune', 'Gear', 1],
     // ── Armour ──
     ['Paladin Cuirass', 'Armour', 0],
     ['Adept Warrior', 'Armour', 0],
@@ -367,10 +429,16 @@
     ['Ivory', 'Enchants', 0],
     ['Storm (mod)', 'Enchants', 0],
     ['Frost Burn (mod)', 'Enchants', 0],
+    ['Ignition', 'Enchants', 0],
+    ['Jolly', 'Enchants', 0],
+    ['Fervor', 'Enchants', 0],
+    ['Ardour', 'Enchants', 0],
     // ── Marks ──
     ['Venia', 'Marks', 0],
     ['Astra', 'Marks', 0],
     ['Petent', 'Marks', 0],
+    ['Tempurus', 'Marks', 0],
+    ['Ferrea', 'Marks', 0],
     // ── Scrolls ──
     ['Lights Out', 'Scrolls', 0],
     ['Bulk Up', 'Scrolls', 0],
@@ -441,7 +509,7 @@
     ["Raphion's Blessing", 'Misc', 0],
     ['Forgotten Relic', 'Misc', 0],
     ['Warbing Whistle', 'Misc', 0],
-    ['Unopened Present (unobtainable)', 'Misc', 0],
+    ['Unopened Present', 'Misc', 0],
     ['Egg Basket', 'Misc', 0],
   ];
 

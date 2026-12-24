@@ -44,7 +44,7 @@
     ['Chocolate Egg',         'Gear',            'Drops from <button class="enc-desc-link" data-enc-nav="Gigapascha">Gigapascha</button>. Can also be obtained from an <button class="enc-desc-link" data-enc-nav="Egg Basket">Egg Basket</button>.\n\nA festive egg of mysterious origin. A rare seasonal collectible.'],
     ['Coagulated Finger Nail','Gear',            'Drops from <button class="enc-desc-link" data-enc-nav="Cursed Corpse">Cursed Corpse</button>.'],
     ['Crystal Sphere',        'Gear',            'Drops from <button class="enc-desc-link" data-enc-nav="Sand Elemental">Sand Elemental</button>.'],
-    ['Crystalized Star',      'Gear',            'Drops from <button class="enc-desc-link" data-enc-nav="Gon">Gon</button>, <button class="enc-desc-link" data-enc-nav="Thanasludd">Thanasludd</button>, and <button class="enc-desc-link" data-enc-nav="Star Slime">Star Slime</button>.\n\nGain a flat +10 Luck every successful crit for 2 turns. Stacks up to 5 times.'],
+    ['Crystalized Star',      'Gear',            'Drops from <button class="enc-desc-link" data-enc-nav="Gon">Gon</button>, <button class="enc-desc-link" data-enc-nav="Thanasludd">Thanasludd</button>, and <button class="enc-desc-link" data-enc-nav="Star Slime">Star Slime</button>.\n\nGain a flat +3 Luck every successful crit for 2 turns. The stacks have no cap.'],
     ['Cursed Brand',          'Gear',            'Drops from <button class="enc-desc-link" data-enc-nav="Cursed Corpse">Cursed Corpse</button> and <button class="enc-desc-link" data-enc-nav="Sentient Darkness">Sentient Darkness</button>.\n\nA brand marked with a curse. Grants power at the cost of the wearer\'s stability.'],
     ['Deathbeak Dagger',      'Gear',            ''],
     ['Delicate Purse',        'Gear',            'Grants 200 gold at the end of an encounter. Taking damage during the fight reduces the gold received.'],
@@ -74,7 +74,7 @@
     ['Imbuement Reliquary',   'Gear',            'Drops from <button class="enc-desc-link" data-enc-nav="Seraphon">Seraphon</button>.'],
     ['Imperial Headband',     'Gear',            'Drops from <button class="enc-desc-link" data-enc-nav="Lava Crab">Lava Crab</button>.'],
     ['Impure Crown',          'Gear',            ''],
-    ['Lethal Blackajck',      'Gear',            ''],
+    ['Natural 21', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Judge No.42">Judge No.42</button>. Called Lethal Blackjack before the Winter update.\n\nInnate: +7 Luck.\n\nMeditating adds up the base damage of the skills you used in the last 3 turns. How close you are to 21 changes your crits:\n\n• Exactly 21: +15% crit chance and 1.15x crit damage for 4 turns.\n• 1 away: +7.5% crit chance and 1.075x crit damage for 3 turns.\n• 2 away: +5% crit chance and 1.05x crit damage for 2 turns.\n• 3 or more away: lose 5% crit chance for each point you were off by, for 5 turns.'],
     ["Madseer's Codex",       'Gear',            ''],
     ['Magma Charm',           'Gear',            'Drops from <button class="enc-desc-link" data-enc-nav="Lava Crab">Lava Crab</button>.'],
     ['Molten Carapace',       'Gear',            'Drops from <button class="enc-desc-link" data-enc-nav="Lava Crab">Lava Crab</button>.'],
@@ -111,12 +111,12 @@
        unconditional bonus on every attack. Once per turn, while in a Corruption
        Form with enough Corrupt Power banked, that bonus can be spent up to a
        much larger one. Dropped by the Withered Grove enemies. */
-    ['Ages Pages',            'Gear',            'Drops from Withered Grove enemies.\n\nAlways grants +5 Crit Chance. Once per turn while in a Corruption Form, spending 50 Corrupt Power raises this to +35 Crit Chance for that attack.'],
-    ['Blooming Eye',          'Gear',            'Drops from Withered Grove enemies.\n\nAlways grants +5 True Flat Damage. Once per turn while in a Corruption Form, spending 100 Corrupt Power raises this to +35 True Flat Damage for that attack.'],
-    ['Crystalline Spike',     'Gear',            'Drops from Withered Grove enemies.\n\nAlways grants +1 Flat Damage. Once per turn while in a Corruption Form, spending 60 Corrupt Power raises this to +8 Flat Damage for that attack.'],
+    ['Ages Pages', 'Gear', 'Drops from Withered Grove enemies. Reworked in the Winter update.\n\nInnate: +4 Luck.\n\nA Page orbits you for every turn you do not attack and every hit that does not crit, up to 8. Each Page gives +4% Crit Chance. A crit uses up all your Pages.\n\nIn a Corruption Form: critting with more than 3 Pages gives 10 Corrupt Power and 2 Corrupt Energy.'],
+    ['Blooming Eye', 'Gear', 'Drops from Withered Grove enemies. Reworked in the Winter update.\n\nInnate: +5 Arcane.\n\nYour first hit on an enemy Marks it for 3 turns and ends its Invisibility. Your hits on Marked enemies pierce 15% of their defenses and resistances, and get a 10% damage boost if they are Sundered.\n\nIn a Corruption Form: they pierce 30%, and the Sundered boost grows by 0.05% for each Corrupt Power you have.'],
+    ['Crystalline Spike', 'Gear', 'Drops from Withered Grove enemies. Reworked in the Winter update.\n\nInnate: +4 Strength.\n\nYour hits put a Crystal on the target, and it grows by 1 each turn. Each Crystal makes the target take 2% more damage from you, up to 10%.\n\nAt 5 Crystals they shatter for 5% of the damage you dealt since the first one, or 10% if the fifth Crystal grows between hits.\n\nIn a Corruption Form: your hits add 2.'],
     ['Shadow Gauntlets',      'Gear',            'Drops from Withered Grove enemies.\n\nAlways grants +1% Lifesteal. Once per turn while in a Corruption Form, spending 45 Corrupt Power raises this to +25% Lifesteal for that attack.'],
-    ['Infected Skin',         'Gear',            'Drops from Withered Grove enemies.\n\nAlways grants +10 DR. Once per turn while in a Corruption Form, spending 50 Corrupt Power raises this to +165 DR for that attack.'],
-    ['Lucky Horns',           'Gear',            'Drops from Withered Grove enemies.\n\nAlways grants +5% Damage. Once per turn while in a Corruption Form, spending 50 Corrupt Power raises this to +45% Damage for that attack.'],
+    ['Infected Skin', 'Gear', 'Drops from Withered Grove enemies. Reworked in the Winter update.\n\nInnate: +2 Strength, +2 Endurance.\n\n20% of the damage you take is held back and dealt to you over your next 2 turns.\n\nIn a Corruption Form: 35% is held back, and that part gets up to 3x your Damage Resist, growing with your Corrupt Energy. Whatever is left when the fight ends is gone.'],
+    ['Lucky Horns', 'Gear', 'Drops from Withered Grove enemies. Reworked in the Winter update.\n\nInnate: +4 Speed.\n\nYour hits have a 10% chance to deal 40% more damage as true damage. The chance goes up to 20% at 100 Corrupt Energy.\n\nIn a Corruption Form: the chance is always 40%. Each one costs 5 Corrupt Energy and 10 Corrupt Power, taking health for what you cannot pay, and your Corrupt Energy drains 15% faster.'],
     /* Withered Grove gears. The changelog's stat table lists these without a
        source; the game dev confirmed the area. Effects are still undocumented. */
     ['Dread Fang',            'Gear',            'Drops from Withered Grove enemies.'],
@@ -139,6 +139,51 @@
     ["Nameless King's Coffin", 'Gear',           'Drops from the <button class="enc-desc-link" data-enc-nav="Shade of Rex">Shade Bosses</button>. Rare item: rolls T0-T3.\n\nInnate: +1 Strength, +1 Arcane, +2 Endurance.\n\nUnique Tier challenges:\nU0: Survive 10 encounters (escaping counts).\nU1: Take 300 damage in a boss fight.\nU2: Max tier, no challenge.'],
     ['Soul Collector',        'Gear',            'Drops from the <button class="enc-desc-link" data-enc-nav="Shade of Rex">Shade Bosses</button>. Rare item: rolls T0-T3.\n\nInnate: +3 Arcane.\n\nUnique Tier challenges:\nU0: Spend 20 energy.\nU1: Kill 13 Corrupted enemies.\nU2: Max tier, no challenge.'],
     ['Coiled Cobwebs',        'Gear',            'Halloween event gear.\n\nUsing moves below 3 energy applies 1 or 2 stacks of Crippled onto yourself based off of the energy cost. Reaching 5 stacks of Crippled this way locks all your moves for 1 turn, then sets all your moves that cost 3+ energy to 3 energy cost until they are used for the first time.'],
+
+    /* Winter update gears (2026-12): the patch notes' effects; stats are in the builder. */
+    ['Everfrost Horn', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Unopened Present">Unopened Presents</button> and Frostbound Sacks.\n\nInnate: +5 Arcane.\n\nAt the start of your turn, every enemy gets 2 Cold and 2 Vulnerable.'],
+    ['Vela\'s Scarf', 'Gear', 'Obtained from: the reward for finding 5 Snowman Heads.\n\nInnate: +4 Endurance.\n\nAt the start of your turn it wraps around your ally with the lowest HP, summons included. When one of you is healed, the other gets a third of it.'],
+    ['Rurik\'s Whistle', 'Gear', 'Obtained from: the reward for finding 15 Snowman Heads.\n\nInnate: +3 Arcane.\n\nUsing a move on an ally takes 1 turn off the cooldown of the next move they cast.'],
+    ['The Faceless', 'Gear', 'Obtained from: the reward for finding 15 Snowman Heads.\n\nInnate: +5 Endurance.\n\nAn enemy that hits you can\'t target you on its next turn. If it has nobody else to target, it deals 10% less damage to you that turn instead.\n\nMoves that hit your whole team always deal 10% less to you.'],
+    ['Lost Light', 'Gear', 'Obtained from: the reward for the 50% goal from Lost Lights.\n\nInnate: +2 Arcane.\n\nAt the start of your turn, removes 1 stack of every bad status from the ally with the most and keeps them, up to 10. Each stack it holds gives you +1.5% healing and Holy damage. It loses 2 on a turn with nothing to take.'],
+    ['Snowspark Scarf', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Unopened Present">Unopened Presents</button> and Frostbound Sacks.\n\nInnate: +2 Arcane, +2 Luck.\n\nAll your Ice and Fire moves count as both elements for buffs, passives and damage type.\n\nMoves that aren\'t Ice or Fire get a -15% damage penalty.'],
+    ['Elven Tidings', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Unopened Present">Unopened Presents</button> and Frostbound Sacks.\n\nInnate: +2 Luck, +2 Speed.\n\nGain +7.5% outgoing and incoming healing and +0.25 regen every turn that you don\'t take damage. Taking damage in a turn removes 3 of these stacks. Capped at 10 stacks.'],
+    ['Santa\'s Machinegun', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Unopened Present">Unopened Presents</button> and Frostbound Sacks.\n\nInnate: +3 Strength, +3 Endurance.\n\nEvery energy you gain grants one Snowball, up to 25. Attacking while at max energy launches every Snowball from the cannon on your back. Each has a proc coefficient of 0.05. Applies 3 Cold for every 5 Snowballs.'],
+    ['Snowflake Charm', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Unopened Present">Unopened Presents</button> and Frostbound Sacks.\n\nInnate: +2 Arcane, +2 Speed.\n\nGain a stacking 5% damage boost on each turn you apply Cold, capped at 30%. Not applying Cold on a turn removes 10% of that boost.'],
+    ['Gingerbread Talisman', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Unopened Present">Unopened Presents</button> and Frostbound Sacks.\n\nInnate: +5 Endurance.\n\nWhenever you gain Shield HP, gain 20% more. Whenever you lose all your Shield HP, gain 1 energy.'],
+    ['Sack of Gifts', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Unopened Present">Unopened Presents</button> and Frostbound Sacks.\n\nInnate: +2 Speed, +2 Luck.\n\nEvery turn you have a 30% chance to throw out a gift, doubled if you were hit the previous turn.\n\nThe gift depends on your alignment:\n• Orderly: 5% self heal\n• Neutral: +3 Energised\n• Chaotic: +10% proc coefficient for 2 turns'],
+    ['Woven Mistletoe', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Unopened Present">Unopened Presents</button> and Frostbound Sacks.\n\nInnate: +3 Endurance, +1 Arcane.\n\nEvery turn, a random teammate is marked with Mistletoe. Healing or buffing that player gives you +25% outgoing and incoming healing for 3 turns.'],
+    ['Icicle Spine', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Unopened Present">Unopened Presents</button> and Frostbound Sacks.\n\nInnate: +2 Endurance, +1 Luck.\n\nLanding multi-hit moves builds up Icicles on your back equal to the number of hits, up to 25.\n\nLanding a single-hit move breaks them into your attack: each one costs 0.75% HP and adds a 1.5% damage boost.\n\nUsing over 10 Icicles gives the attack a 25% chance to apply that many stacks of Cold.'],
+    ['Ulfhednar', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Unopened Present">Unopened Presents</button> and Frostbound Sacks.\n\nInnate: +2 Strength, +2 Endurance.\n\nOnce per round, the first bad status an enemy gives you goes back to them instead, with the same stacks.'],
+    ['Freeze Ring', 'Gear', 'Obtained from: Frostrents (15%).\n\nInnate: +3 Arcane.\n\nMeditating makes your next attack Ice and gives it a 10% damage boost. If the attack was already Ice, it refunds 1 energy instead.\n\nAll Ice moves have a 10% chance of applying Freezing.'],
+    ['Crystalized Moon', 'Gear', 'Obtained from: Mucrofrosts (15%).\n\nInnate: +2 Endurance, +1 Strength.\n\nGuarding an attack that would otherwise do 10% of your max HP grants you 7.5% DR for 4 turns.'],
+    ['Frigid Stave', 'Gear', 'Obtained from: Mucrofrosts (10%).\n\nInnate: +2 Arcane, +2 Strength.\n\nDealing damage to yourself applies 3 stacks of Freezing to yourself. Gain a 10% damage boost per stack of Freezing you applied to yourself, up to 50%.'],
+    ['Alpha Claws', 'Gear', 'Obtained from: Dreadwolves (10%).\n\nInnate: +2 Strength, +1 Luck.\n\nApplying Weakened has a 33% chance to turn it into the status the target has the most of. If this happens, the stacks of Weakened are given to you instead.'],
+    ['Mark of the Pack', 'Gear', 'Obtained from: Dreadwolves (7.5%).\n\nInnate: +2 Strength, +2 Endurance.\n\nApplying Bleed gives the rest of your allies (not you) +3% damage and +3% crit chance against that target for 3 turns, up to 5 stacks.\n\nFor each player in your team wearing this, you included, gain a 2% damage and DR boost.'],
+    ['Yeti\'s Paw', 'Gear', 'Obtained from: Frostrents (7.5%).\n\nInnate: +2 Strength, +2 Arcane.\n\nThe duration of your field effects goes up by half of the energy you gained in the 2 turns before using them.\n\nEnergy you gain through extra energy chance is doubled.'],
+    ['Static Frost', 'Gear', 'Obtained from: Mucrofrosts (10%).\n\nInnate: +3 Luck, +1 Arcane.\n\nOvercritting an enemy stops the statuses on it from decaying for 1 turn. 5 turn cooldown.'],
+    ['Blizzard in a Bottle', 'Gear', 'Obtained from: Rime Golems (15%).\n\nInnate: +2 Speed, +2 Arcane.\n\nWhen applying Cold, you have a 15% chance to also apply 2 stacks of Freezing.'],
+    ['Frozen Remains', 'Gear', 'Obtained from: Dreadwolves (10%).\n\nInnate: +1 Arcane, +3 Endurance.\n\nWhenever a summon dies, its killer gets 2 Freezing and 4 Cold.\n\nSummons have a 10% chance to apply 3 Cold. If this crits, it becomes 2 Freezing instead.'],
+    ['Revenant Glacier', 'Gear', 'Obtained from: Frostrents (15%).\n\nInnate: +2 Strength, +2 Endurance.\n\nGain lifesteal based on the number of Freezing stacks on your target.\n\nNote: the patch notes do not say how much.'],
+    ['Frosted Slush', 'Gear', 'Obtained from: Mucrofrosts (10%).\n\nInnate: +2 Endurance, +3 Speed.\n\nStart the fight with a -25% speed boost. Whenever you gain a speed boost, it is doubled until you reach a speed boost of 50%.'],
+    ['Leaking Core', 'Gear', 'Obtained from: Mucrofrosts (10%).\n\nInnate: +2 Endurance, +2 Arcane.\n\nOn every second turn, your attack applies 1 Glassfrost.'],
+    ['Poker Face', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Judge No.42">Judge No.42</button>.\n\nInnate: +7 Luck.\n\nYou can no longer see the energy and health of allies or enemies.\n\nUsing a move with the same energy cost as your target\'s next move refunds the energy, applies 15 Fated and gives you a +10% proc coefficient buff for 4 turns.'],
+    ['Double or Nothing', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Judge No.42">Judge No.42</button>.\n\nInnate: +7 Luck.\n\nGrants a Bonus Action you can only use on the first turn of the battle: a 50/50 roll for either double drops or none.\n\nAfterwards, gain a 50% chance to apply 7 Fated and a 50% chance to remove 5 Fated.'],
+    ['Snake Eyes', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Judge No.42">Judge No.42</button>.\n\nInnate: +7 Luck.\n\nUsing two 1-energy moves in a row gives your next attack an 11% damage boost, +11% crit chance and +11% proc coefficient.'],
+    ['Loaded Die', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Judge No.42">Judge No.42</button>.\n\nInnate: +4 Luck.\n\nA die over your head shows this turn\'s face, and a smaller one shows the next. Faces 1 to 6 change your damage by -10%, 0%, +5%, +10%, +20% and +30%. Your Fated lands on the same face.'],
+    ['Arcane Slots', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Judge No.42">Judge No.42</button>.\n\nInnate: +7 Luck.\n\nAll your moves\' elements are randomised every turn.\n\nUsing the same element 3 turns in a row makes all your moves that element for 4 turns, gives them a 25% damage boost and makes them apply Fated equal to twice their base damage. 7 turn cooldown.'],
+    ['Rekindled Coal', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="The Phoenix">the Phoenix</button> and the Scorchforge.\n\nInnate: +2 Arcane, +2 Endurance.\n\nWhenever you would apply Cinderflame, apply 3 Burning instead. Every other Burning you apply gets 50% more stacks.'],
+    ['Embernest', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="The Phoenix">the Phoenix</button> and the Scorchforge.\n\nInnate: +2 Arcane, +2 Endurance.\n\nAt the start of your turn, heal 0.25% of your max HP for each Burning and Cinderflame on your enemies, up to 5%. At full HP, the heal goes to your ally with the lowest HP instead.'],
+    ['Scorched Wreath', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="The Phoenix">the Phoenix</button> and the Scorchforge.\n\nInnate: +2 Arcane, +2 Luck.\n\nUsing any elemental move except Fire primes you for 2 turns. Your next Fire move uses it up for a 30% damage boost. One move can\'t do both.'],
+    ['Pyre Bellows', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="The Phoenix">the Phoenix</button> and the Scorchforge.\n\nInnate: +2 Arcane, +2 Strength.\n\nMeditating while an enemy has 25 or more Burning makes your next attack Fire and gives it a 30% damage boost.'],
+    ['Cinder Maw', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="The Phoenix">the Phoenix</button> and the Scorchforge.\n\nInnate: +2 Strength, +2 Speed.\n\nMoves that cost 3 or more energy eat up to 20 Burning from the target and get a 1.5% damage boost for each one eaten, up to +30%.'],
+    ['Ashen Halo', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="The Phoenix">the Phoenix</button> and the Scorchforge.\n\nInnate: +4 Luck.\n\n+2% crit chance for each Cinderflame on the target, up to +20%.'],
+    ['Phoenix\'s Witness', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="The Phoenix">the Phoenix</button> and the Scorchforge.\n\nInnate: +2 Luck, +2 Arcane.\n\nEvery different move your team uses adds 1 Verse, up to 10. Each Verse gives the whole team a 1% damage boost.'],
+    ['Undying Charm', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="The Phoenix">the Phoenix</button> and the Scorchforge.\n\nInnate: +4 Endurance.\n\nYour tail has 4 flames. A hit for 15% or more of your max HP puts one out, and half of that hit comes back as healing over your next 2 turns. One flame relights every 5 turns.'],
+    ['Everlasting Flame', 'Gear', 'Obtained from: <button class="enc-desc-link" data-enc-nav="The Phoenix">the Phoenix</button> and the Scorchforge.\n\nInnate: +4 Arcane.\n\nThe first enemy you burn always has at least 10 Burning until it dies. Then the flame moves to the next enemy you burn.'],
+    ['Blazing Sycophant', 'Gear', 'Obtained from: combining a Blazing Perforator with an Ember Heart at the Scorchforge.\n\nInnate: +5 Endurance.\n\nEach turn that fire damage over time hurts you gives a 10% damage boost for 3 turns, up to +30%.\n\nIt hurts you 1.5x as much instead of healing you, and 2x more on top of that for 4 turns after you guard.'],
+    ['Phoenix\'s Fury', 'Gear', 'Obtained from: combining Yar\'thul\'s Wrath with an Ember Heart at the Scorchforge.\n\nInnate: +2 Strength, +2 Speed.\n\nStart the fight with 2 Overheat. Every 4 turns, gain 1 if you have more than 3 energy, or lose 1 if you don\'t, up to 10.'],
+    ['Overscorch Rune', 'Gear', 'Obtained from: combining a Frostburned Rune with an Ember Heart at the Scorchforge.\n\nInnate: +4 Arcane.\n\nYour Fire and Ice hits have a 30% chance to apply 2 Burning. Applying Burning has a 50% chance to turn all Cold on the target into twice as much Burning.'],
 
     /* ── WEAPONS ──────────────────────────────────────────────────────── */
     ['Blacksteel Axe',        'Weapon',          ''],
@@ -213,7 +258,7 @@
 
     /* ── UNIQUE WEAPONS ───────────────────────────────────────────────── */
     /* Weapons here have unique attributes that may only have a passive for their own. */
-    ['Vastic Glaive',         'Weapon',          'Obtained from: Tor\'run\'s final request (Quest).\n\nStarts with 4 empty Shard Slots.'],
+    ['Vastic Glaive', 'Weapon', 'Obtained from: Tor\'run\'s final request (Quest).\n\nStarts with 4 empty Shard Slots.\n\nIts effect depends on the stat it is given. After the Winter update:\n• Strength and Arcane: a bomb with 7 base damage and STR/75 scaling, now raised by your damage buffs. The Arcane one can kill.\n• Endurance: a heal that counts your outgoing and incoming healing, capped at 20% HP, with a 5 turn cooldown.\n• Luck: +30% crit chance for 4 turns, up to 3 stacks.\n• Speed: +25 to every stat except Speed for 3 turns.'],
     ['Star-Seeing Hammer',    'Weapon',          'Obtained from: <button class="enc-desc-link" data-enc-nav="Arkhaia">Arkhaia</button> and <button class="enc-desc-link" data-enc-nav="Handaconda">Handaconda</button>.\n\nStarts with 4 empty Shard Slots.\n\nAllows the use of Hammer locked skills. Has no damage buff.\n\nDoes nothing.'],
 
     /* ── SHIELDS ─────────────────────────────────────────────────────── */
@@ -255,6 +300,15 @@
     ['Timelocked Moon',       'Weapon',          'Axe.'],
     ['Timelocked Epoch',      'Weapon',          'Hammer.'],
     ['Timelocked Monolith',   'Weapon',          'Greatsword.'],
+    /* Winter update sets. The patch notes describe each set, not the single weapons
+       in it, so there is one row per set, named as in the builder's weapon list. */
+    ['Snowchime Weapon', 'Weapon', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Unopened Present">Unopened Presents</button> and Frostbound Sacks.\n\nYour hits have a 15% chance to apply 2 stacks of Freezing. At 10 Freezing, 10 stacks are used up and the enemy\'s next move costing 2 or more energy is locked for 3 turns.'],
+    ['Emberwrought Weapon', 'Weapon', 'Obtained from: combining any Dragon weapon with an Ember Heart at the Scorchforge.\n\nGrants a 25% damage buff if the attack applies any Burn, or 35% if it applies Ghostflame.\n\nAlso has a 10% chance to apply 2 stacks of Burn.'],
+    ['Ashreaped Weapon', 'Weapon', 'Obtained from: <button class="enc-desc-link" data-enc-nav="The Phoenix">the Phoenix</button> and the Scorchforge.\n\nYour hits have a 15% chance to apply 2 stacks of Cinderflame.\n\nWhile the target has Cinderflame, you have a chance to land a bonus hit for 33% of the attack\'s damage. The chance is half of the Burning stacks on the enemy, up to 25%.'],
+    ['Cinderscorn Weapon', 'Weapon', 'Obtained from: the Dark Phoenix or the Scorchforge.\n\nYour hits build up Lesser Kindling on the enemy based on your base damage. Crits add 30% more of it.\n\nGrants a 20% damage buff.'],
+    ['Wildcard Weapon', 'Weapon', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Judge No.42">Judge No.42</button>.\n\nApplies Fated depending on the energy you have right before paying for a damage move:\n\n• 0: 10 to the target, 3 to you\n• 1: 8 to the target, 3 to you\n• 2: 8 to the target, 2 to you\n• 3: 10 to the target, 1 to you\n• 4: 15 to the target, 2 to you\n• 5: 18 to the target, and a 10% damage or DR boost\n• 6: 25 to the target, and a 10% damage and DR boost for 3 turns\n\nEvery energy used beyond this point applies 5 more.'],
+    ['Deathbloom Weapon', 'Weapon', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Overseer of the Withered Grove">the Overseer of the Withered Grove</button>.\n\nEach move plants a Seed in its target. Each Seed gives you a +5% damage buff.\n\nAt 5 Seeds, or when the target dies, they bloom: your party heals 2% max HP per Seed, or 4% if the target died. Extra healing becomes Shield HP, up to 20% of max HP.\n\nGives you Seed Throw, which throws a Seed at an enemy.\n\nIn a Corruption Form: also spends up to 100 Corrupt Power for up to a +20% damage buff for 3 turns, and gives 5 Corrupt Energy per turn for 5 turns.'],
+    ['Shadow Deathbloom Weapon', 'Weapon', 'Obtained from: <button class="enc-desc-link" data-enc-nav="Overseer of the Withered Grove">the Overseer of the Withered Grove</button> under sky conditions.\n\nEach move plants a Seed in you, up to 5. Each one gives a +4% damage buff but drinks 1% of your current HP per turn.\n\nWhen you drop below 30% health they bloom: each Seed heals you for 4% max HP and deals 3 base Dark damage, split between all enemies.\n\nGives you Seed Throw, which throws a Seed at an enemy.\n\nIn a Corruption Form: also spends up to 100 Corrupt Power for up to a +20% damage buff for 3 turns, and gives 5 Corrupt Energy per turn for 5 turns.\n\nA thrown Seed counts as your own and does not drink your HP.'],
 
     /* ── ARTIFACTS ────────────────────────────────────────────────────── */
     ['Celestial Emblem',      'Artifact',        ''],
@@ -278,7 +332,7 @@
     ['Resplendent Essence',   'Lesser Artifact', ''],
     ['Skyward Totem',         'Lesser Artifact', ''],
     ['Soul Dust',             'Lesser Artifact', ''],
-    ['Void Key',              'Lesser Artifact', 'Drops from Corrupted bosses (1/30).\n\nGrants access to the <button class="enc-desc-link" data-enc-nav="Metrom\'s Vessel">Metrom\'s Vessel</button> raid. Offered to Aretim/Metrom in the Meditation Church, it starts the current <button class="enc-desc-link" data-enc-nav="Shade of Rex">Shade Boss</button> fight.'],
+    ['Void Key',              'Lesser Artifact', 'Drops from Corrupted bosses (1/10).\n\nGrants access to the <button class="enc-desc-link" data-enc-nav="Metrom\'s Vessel">Metrom\'s Vessel</button> raid. Offered to Aretim/Metrom in the Meditation Church, it starts the current <button class="enc-desc-link" data-enc-nav="Shade of Rex">Shade Boss</button> fight.'],
     ['Ancestral Lineage Shard', 'Lesser Artifact', 'Forcefully guarantees a 1% race — you cannot roll a non-1% race from it. Extremely rare drop from bosses.'],
     ['Darkened Totem',        'Lesser Artifact', 'Summons Shadow and Corrupt Shadow bosses: stronger versions with more HP, more damage and better loot.\n\nCrafted by Aderyn in the meditation area from 3 Skyward Totems.'],
     ['Starpoint Charm',       'Lesser Artifact', 'Drops from shadow bosses. Turn in to the Lieutenant after Quest 4 for the <button class="enc-desc-link" data-enc-nav="Polaris">Polaris</button> enchant.\n\nTurning it in alongside a Moonlit Charm grants <button class="enc-desc-link" data-enc-nav="Skyblaze">Skyblaze</button> instead.'],
@@ -322,6 +376,10 @@
     ['Ghoststeel',            'Enchant',         '15% chance to steal energy on proc. Successful steals grant a +5% damage buff and +12% resistance bypass, up to 5 stacks.'],
     ['Wraith',                'Enchant',         'Hits apply 1 stack of Haunted (2 if the attack is above 15 base damage). Haunted makes the target deal 1% less damage and take 3% more damage per stack, up to 5 stacks, and decays normally.'],
     ['Spooked',               'Enchant',         'At the start of your turn, either gain 1 energy and heal 5% of max HP, or lose 1 energy and lose 5% of max HP. The chance of the good outcome increases by 5% per energy you hold.'],
+    ['Ignition', 'Enchant', 'Attacks have a 15% chance to apply 5 Burning to the enemy and to you.\n\nIncreases damage by 20% against enemies with Burning or Ghostflame.\n\nObtained by combining the Inferno enchant with an Ember Heart at the Scorchforge.'],
+    ['Jolly', 'Enchant', 'When you overheal an ally, half of the extra goes to your ally with the lowest HP. If that heals them for more than 10% of their max HP, you get +33% outgoing healing for 4 turns.\n\nObtained from Unopened Presents and Frostbound Sacks.'],
+    ['Fervor', 'Enchant', 'Attacks have a 15% chance to apply 2 Burning. Applying Burning heals you for half the stacks, up to 15 HP a turn.\n\nObtained from <button class="enc-desc-link" data-enc-nav="The Phoenix">the Phoenix</button> or the Scorchforge.'],
+    ['Ardour', 'Enchant', 'Attacks have a 20% chance to apply 2 Burning. Any Burning you apply has a 15% chance to become Cinderflame.\n\nObtained from the Dark Phoenix or the Scorchforge.'],
 
     /* ── BASE CLASSES ─────────────────────────────────────────────────── */
     ['Thief',          'Base Class',  'A nimble fighter specializing in quick strikes, bleeding, and gold acquisition. Cost: 200g.\n\nEvolves into: <button class="enc-desc-link" data-enc-nav="Ranger (Or)">Ranger (Or)</button>, <button class="enc-desc-link" data-enc-nav="Rogue (N)">Rogue (N)</button>, <button class="enc-desc-link" data-enc-nav="Assassin (Ch)">Assassin (Ch)</button>\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Boots, The Thief">Boots, The Thief</button>'],
@@ -331,17 +389,18 @@
     ['Slayer',         'Base Class',  'An aggressive fighter built for high single-target damage output. Cost: 200g.\n\nEvolves into: <button class="enc-desc-link" data-enc-nav="Saint (Or)">Saint (Or)</button>, <button class="enc-desc-link" data-enc-nav="Lancer (N)">Lancer (N)</button>, <button class="enc-desc-link" data-enc-nav="Impaler (Ch)">Impaler (Ch)</button>\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Tivek, The Slayer">Tivek, The Slayer</button>'],
     ['Marauder',       'Base Class',  'A heavy-hitting brawler that overpowers enemies with raw force. Skill costs: 125g each.\n\nEvolves into: <button class="enc-desc-link" data-enc-nav="Lionheart (N)">Lionheart (N)</button>, <button class="enc-desc-link" data-enc-nav="Apostate (Ch)">Apostate (Ch)</button>\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Geron, the Marauder">Geron, the Marauder</button>'],
     ['Sentry',         'Base Class',  'A defensive support class focused on protection and battlefield control. Cost: 500g.\n\nEvolves into: <button class="enc-desc-link" data-enc-nav="Citadel (Or)">Citadel (Or)</button>, <button class="enc-desc-link" data-enc-nav="Arbiter (N)">Arbiter (N)</button>\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Lagolt, the Sentry">Lagolt, the Sentry</button>'],
+    ['Marksman', 'Base Class', 'The bow class: ranged attacks that hit harder the healthier you are.\n\nEvolves into: <button class="enc-desc-link" data-enc-nav="Peacekeeper (Or)">Peacekeeper (Or)</button>, <button class="enc-desc-link" data-enc-nav="Thaumaturge (N)">Thaumaturge (N)</button>'],
 
     /* ── SUPER CLASSES ────────────────────────────────────────────────── */
     ['Ranger (Or)',       'Super Class', '<button class="enc-desc-link" data-enc-nav="Thief">Thief (Base Class)</button> → Orthodox path. Cost: 2,000g.\n\nA mobile crit-and-speed-focused fighter with nature magic. Gains stacking damage buffs (up to +150%) and an outgoing healing buff on every dodge or crit. Strike scales with Arcane.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Orkin, Lifebound Archer">Orkin, Lifebound Archer</button>'],
     ['Rogue (N)',         'Super Class', '<button class="enc-desc-link" data-enc-nav="Thief">Thief (Base Class)</button> → Neutral path. Cost: 3,750g.\n\nA stealth and burst-damage specialist that excels at bleed stacking and high single-hit damage.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Aberon, Rogue Hunter">Aberon, Rogue Hunter</button>'],
     ['Assassin (Ch)',     'Super Class', '<button class="enc-desc-link" data-enc-nav="Thief">Thief (Base Class)</button> → Chaotic path. Cost: 2,000g.\n\nA high-damage finisher focused on critical bursts and eliminating targets before they can react.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Inette, Shadow Cloak">Inette, Shadow Cloak</button>'],
     ['Paladin (Or)',      'Super Class', '<button class="enc-desc-link" data-enc-nav="Warrior">Warrior</button> → Orthodox path. Cost: 2,400g.\n\nA holy warrior combining frontline tanking with healing and divine protection.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Dernon, Paladin Warrior">Dernon, Paladin Warrior</button>'],
-    ['Blade Dancer (N)',  'Super Class', '<button class="enc-desc-link" data-enc-nav="Warrior">Warrior</button> → Neutral path. Cost: 3,750g.\n\nA speed-based swordsman with flowing combo attacks and high mobility.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Leoran, Adept Warrior">Leoran, Adept Warrior</button>'],
+    ['Blade Dancer (N)',  'Super Class', '<button class="enc-desc-link" data-enc-nav="Warrior">Warrior</button> → Neutral path. Cost: 3,750g.\n\nA speed-based swordsman with flowing combo attacks and high mobility. Its main hand and off hand enchants both work at once, at full effect.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Leoran, Adept Warrior">Leoran, Adept Warrior</button>'],
     ['Berserker (Ch)',    'Super Class', '<button class="enc-desc-link" data-enc-nav="Warrior">Warrior</button> → Chaotic path. Cost: 2,000g.\n\nA rage-fueled fighter that deals massive damage at the cost of defense.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Kayrein, Raging Warrior">Kayrein, Raging Warrior</button>'],
     ['Elementalist (Or)','Super Class', '<button class="enc-desc-link" data-enc-nav="Wizard">Wizard</button> → Orthodox path. Cost: 2,000g.\n\nA master of all elements wielding powerful area-of-effect attacks and multi-element combinations.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Landrum, Arcane Trainer">Landrum, Arcane Trainer</button>'],
     ['Hexer (N)',         'Super Class', '<button class="enc-desc-link" data-enc-nav="Wizard">Wizard</button> → Neutral path. Cost: 3,750g.\n\nA debuffer and status effect specialist who weakens enemies and turns their strengths against them.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Ophelia, Magister Apprentice">Ophelia, Magister Apprentice</button>'],
-    ['Necromancer (Ch)', 'Super Class', '<button class="enc-desc-link" data-enc-nav="Wizard">Wizard</button> → Chaotic path. Cost: 2,000g.\n\nCommands undead minions and drains the life force of enemies to sustain itself.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Ulys, Corrupt Caster">Ulys, Corrupt Caster</button>'],
+    ['Necromancer (Ch)', 'Super Class', '<button class="enc-desc-link" data-enc-nav="Wizard">Wizard</button> → Chaotic path. Cost: 2,000g.\n\nGathers Umbral Spheres from the fallen and spends them to raise and command skeletons. Reworked in the Winter update.\n\nIts skeletons are unlocked by four quests from Ulys, and its <button class="enc-desc-link" data-enc-nav="Books of Command">Books of Command</button> change how they fight.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Ulys, Corrupt Caster">Ulys, Corrupt Caster</button>'],
     ['Monk (Or)',         'Super Class', '<button class="enc-desc-link" data-enc-nav="Martial Artist">Martial Artist</button> → Orthodox path. Cost: 2,400g.\n\nA balanced fighter using focus, precision, and inner power to overcome enemies.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Luther, Traveling Pasmark">Luther, Traveling Pasmark</button>'],
     ['Brawler (N)',       'Super Class', '<button class="enc-desc-link" data-enc-nav="Martial Artist">Martial Artist</button> → Neutral path. Cost: 3,750g.\n\nA pure melee powerhouse with crushing combos and unrelenting close-range pressure.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Gren, Wandering Practitioner">Gren, Wandering Practitioner</button>'],
     ['Darkwraith (Ch)',   'Super Class', '<button class="enc-desc-link" data-enc-nav="Martial Artist">Martial Artist</button> → Chaotic path. Cost: 2,000g.\n\nA corrupted fighter channeling dark energy to deliver devastating blows and powerful debuffs.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Momma Darkbeast, Mother of Dark">Momma Darkbeast, Mother of Dark</button>'],
@@ -352,6 +411,9 @@
     ['Apostate (Ch)',     'Super Class', '<button class="enc-desc-link" data-enc-nav="Marauder">Marauder</button> → Chaotic path. Cost: 3,125g (625g per skill).\n\nA cursed axe wielder that builds Resonance every turn and, at 6 or more, transforms into Paroxysm, turning it into Bloodied lifesteal for the whole team.'],
     ['Citadel (Or)',      'Super Class', '<button class="enc-desc-link" data-enc-nav="Sentry">Sentry</button> → Orthodox path. Cost: 2,000g.\n\nA near-impenetrable fortress tank with extreme damage reduction and team protection.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Nevithas, Fortified Seer">Nevithas, Fortified Seer</button>'],
     ['Arbiter (N)',       'Super Class', '<button class="enc-desc-link" data-enc-nav="Sentry">Sentry</button> → Neutral path. Cost: 6,250g.\n\nA judge-like fighter that controls the battlefield and punishes enemies who break the rules.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Kether, Deathmantle">Kether, Deathmantle</button>'],
+    ['Peacekeeper (Or)', 'Super Class', '<button class="enc-desc-link" data-enc-nav="Marksman">Marksman</button> → Orderly path. Level 15. Cost: 3,125g (625g per skill).\n\nA Holy attacker that builds up Holy Seekers, arrows of light that fire along with its attacks, and leaves its targets Blinded.'],
+    ['Thaumaturge (N)', 'Super Class', '<button class="enc-desc-link" data-enc-nav="Marksman">Marksman</button> → Neutral path. Level 15. Cost: 3,750g.\n\nA support that marks enemies with Tremble, gathers Worship from its allies and turns it into Belief, which strengthens its skills.'],
+    ['Swordmancer', 'Super Class', 'A secret super class open to every base class, added in the Winter update. Its moves and how to get it are not published.\n\nWhat is known comes from the <button class="enc-desc-link" data-enc-nav="Ferrea">Ferrea</button> mark, whose moves do more for a Swordmancer.'],
 
     /* ── SUB CLASSES ──────────────────────────────────────────────────── */
     ['Bard',        'Sub Class', 'A support sub-class that uses music and song to buff allies and inflict debuffs on enemies. Cost: 1,200g.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Cantia, The Bard">Cantia, The Bard</button>'],
@@ -359,6 +421,7 @@
     ['Alchemist',   'Sub Class', 'Total cost: 800g + Small Healing Potion, Ferrus Skin Potion, Invisibility Potion\n\nSkill costs: 200g + 1 potion (First 3 skills) / 200g (4th skill)\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Selia, The Alchemist">Selia, The Alchemist</button>'],
     ['Blacksmith',  'Sub Class', 'Total cost: 3,000g + 10 Crafted Armor\n\nSkill costs: 500g (First skill) / 1,000g + 5 Crafted Armor (Second skill) / 1,500g + 5 Crafted Armor (Third skill)\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Adelma, the Blacksmith">Adelma, the Blacksmith</button>'],
     ['Miner',       'Sub Class', 'Total cost: 1,000g + 45 Ores\n\nSkill costs: 250g (First skill) / 250g + 20 Ferrus Ore (Second skill) / 500g + 10 Ferrus Ore and 15 Aestic Ore (Third skill)\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Vanio, the Miner">Vanio, the Miner</button>'],
+    ['Fisher', 'Sub Class', 'A sub class added in the Winter update. Its skills, trainer and cost are not in the patch notes.'],
 
     /* ── RACES ────────────────────────────────────────────────────────── */
     ['Estella (24%)',    'Race', 'Common race (24% chance). An endurance-focused race that gains defensive power at low HP.\n\nInnate: While below 40% max HP, gain a permanent 10% defense buff and a 50% healing buff for two turns after triggering.'],
@@ -374,6 +437,8 @@
     ['Vydeer (1%)',      'Race', 'Legendary race (1% chance). A sensory race immune to Blind, gaining 1.5% crit per turn (cap 15%). Gains 1 Sense when dodging (once per turn); if hit while above 4 Sense, it spends 4 Sense to autododge the attack. Soul Reversal spends all Sense for a party-wide damage and autododge buff of 10% per Sense.'],
     ['Boreas (1%)',      'Race', 'Legendary race (1% chance). A frost race that stacks ice power: its Physical and Magic moves become Ice, and each Ice affinity move grants 1 stack (+10% dmg, +4% DR per stack, up to +50% dmg and 20% DR). Non-Ice moves remove 1 stack. Attacks have ~25% chance to apply 2 Cold.'],
     ['Fulgora (1%)',     'Race', 'Legendary race (1% chance). A star race whose Star Core takes an element: moves of that element deal 15% more damage, ignore some of the target\'s resistance and grant Polar Stars (max 5), while other elements hit it 10% harder. Stella\'s Brand spends the stars on a Star Field that bursts on all enemies or heals you; Essence Evocation gives up the core for an effect based on its element.'],
+    ['Cresdan (3%)', 'Race', 'Rare race (3% chance). A moonlit warrior: every energy spent gives 1 Mooncharm (up to 15), each worth +2% proc coefficient and +2% Bleed and Poison stacks. Spends Mooncharm to call a Moonwolf or become a werewolf. Base stats: STR 2, ARC 1, END 1, LCK 1, SPD 3.'],
+    ['Flurie (3%)', 'Race', 'Rare race (3% chance). A nature-bound protector: Strike and Shoot apply 2 Poisoned, Magic Missile applies 2 Weakened, and moves costing 1 or more energy deal 10% bonus Nature damage. Base stats: STR 1, ARC 3, END 1, LCK 2, SPD 1.'],
     ['Lentum (Obtainable)',      'Race', 'How to obtain:\n\nNote: Always have Gelat Band equipped and do it all in the same server.\n\n1. Equip Gelat Band and speak with King Slime Statue to get quest.\n2. Find 4 Slime Statues, speak with them and return to King Slime Statue.\n3. Give him 100 Slime Chunks. (Should get "my fallen subjects" dialogue)\n4. Kill King Slime and return to statue to obtain Lentum.'],
     ['Amorus (Obtainable)',      'Race', 'How to obtain:\n\n1. Have 35+ level and speak with Thanasius in <button class="enc-desc-link" data-enc-nav="Amoran Chasm">Amoran Chasm</button>.\n2. Offer him the following: Phoenix Tear, Lineage Shard, Memory Fragment, Soul Dust, Narthana\'s Sigil, Dark Sigil, Reality Watch, Stellian Core, Shifting Hourglass, Chaos Orb, Metrom\'s Amulet, Void Key.\n3. Speak with him again to obtain Amorus.'],
     ['Sheea (Obtainable)',       'Race', 'How to obtain:\n\n1. Speak with Sky Man, give him Mushroom Cap, Sand Core and Rot Core, then speak with him again and teleport.\n2. Join the Church of Raphion and progress it to Rank 20.\n3. Return to the Church and speak with Mael to start the Seraphon fight.\n4. Win the fight and speak with Mael to obtain Sheea.'],
@@ -382,6 +447,7 @@
     ['Arborivia (3%)',   'Race', 'Rare race (3% chance). A tree race built around sustain: landing attacks stacks Vine Guard for DR and flat regen, which also feeds a growing chance at bonus energy each turn.\n\nVisuals: different horns based on your soul colour. Variants give different wood types.\n\nAdded in the last week of the update and untested beyond appearance and actives — expect changes to its stats and design.'],
     ['Calvariae (3%)',   'Race', 'Rare race (3% chance). A bone race that trades health for value: Broken Bones returns HP after taking a heavy hit, Frail Body splits big hits across two turns, and both of its actives cost you your own health.\n\nVisuals: different skulls based on your soul colour, which is also your eye colour. Variants give different skin tones.\n\nAdded in the last week of the update and untested beyond appearance and actives — expect changes to its stats and design.'],
     ['Pumpulp (Obtainable)',     'Race', 'Halloween race - a support-DPS hybrid of flames and roots. Obtained by drinking a Hallow\'s Brew from the event shop. Base stats: STR 1, ARC 4, END 4, LCK 1, SPD 2.\n\nInnate: Harvest Wind (Wind Reflect on any class) and Flaming Touch (15% chance to apply 2 Burning on hit). Gourd Roll (Lv15) and Root Lantern (Lv35) switch between Nature and Fire each time you meditate; Burning Care (Lv25) turns the Burning on enemies into outgoing healing (cap 25%); Nature\'s Grace (Lv30) heals your party 3% HP whenever you use a Nature move.'],
+    ['Cyendal (Obtainable)', 'Race', 'A race of fire and rebirth: it knows Fireball on any class, spreads Burning with every status it applies, and can come back from a killing hit. Base stats: STR 3, ARC 3, END 3, LCK 1, SPD 1.\n\nHow to obtain: not in the patch notes.'],
 
     /* ── BOSSES (ordered by progression) ─────────────────────────────── */
     ["Yar'Thul, The Blazing Dragon", 'Boss', 'The boss of <button class="enc-desc-link" data-enc-nav="Mount Thul">Mount Thul</button>. This enemy can block attacks.'],
@@ -400,6 +466,12 @@
     ['Shade of Loras',               'Boss', "One of the five Shade Bosses, shadows of the 5 Great Heroes: the Shade of Loras Damino Aldrich.\n\nFought by offering a <button class=\"enc-desc-link\" data-enc-nav=\"Void Key\">Void Key</button> to Aretim/Metrom in the Meditation Church. Only one Shade can be fought at a time; they rotate every two weeks. HP rises with party size. This enemy can block and dodge attacks."],
     ['Shade of Kartha',              'Boss', "One of the five Shade Bosses, shadows of the 5 Great Heroes: the Shade of Karthikeya Akhos Moonlicht.\n\nFought by offering a <button class=\"enc-desc-link\" data-enc-nav=\"Void Key\">Void Key</button> to Aretim/Metrom in the Meditation Church. Only one Shade can be fought at a time; they rotate every two weeks. HP rises with party size. This enemy can block and dodge attacks."],
 
+    /* Winter update bosses. HP and resistances are not published yet. */
+    ['The Phoenix', 'Boss', 'Trapped in its Den. There is a darker version of it, the Dark Phoenix. Between them they give the Ashreaped and Cinderscorn weapons, the Fervor and Ardour enchants and the Phoenix gears, which can also be made at the Scorchforge.\n\nHP and resistances: not known yet.'],
+    ['Judge No.42', 'Boss', 'Puts you on trial and tests your worth. Gives gears that build around Luck and Fated: Natural 21, Poker Face, Double or Nothing, Snake Eyes, Loaded Die and Arcane Slots, and the Wildcard weapons.\n\nIn a Primus world, Leikith no longer revives you and the verdict is always guilty.\n\nHP and resistances: not known yet.'],
+    ['Overseer of the Withered Grove', 'Boss', 'Rules the Withered Grove with cursed fists. The boss of the reworked Withered Grove. Gives the Deathbloom weapons.\n\nHP and resistances: not known yet.'],
+    ['Ascended Boryana', 'Boss', 'Inthranos of Frost, filled with unchanneled frost.\n\nHP and resistances: not known yet.'],
+
     /* ── COVENANTS ───────────────────────────────────────────────────── */
     ['Blades of the World', 'Covenant', 'A gold-focused covenant offering increased guild rewards, a combat active, Mulligan on death, and 2 accessories.\n\nProgression: Donate gold for 1 point, or complete quests on the Blades questboard for 3 points each. Questboard access requires Rank 3.\n\nRank costs: R1: 250G · R3: 750G · R5: ~2,125G / ~5 requests · R10: ~8,125G / ~29 requests (+2 SP) · R13: ~13,375G / ~49 requests · R15: ~17,500G / ~65 requests · R20: ~38,625G / ~116 requests (+3 SP)'],
     ['Way of Life',         'Covenant', 'A healing covenant offering increased outgoing healing, a heal active, and 2 accessories.\n\nProgression: Donate Mossy Runes — Rank 1 costs 1 rune, all others cost 5 runes each. Runes drop from guild requests and brewing potions (1–4 per reward). Cannot be traded.\n\nRank costs: R1: 1 Rune · R5: 25 Runes · R7: 35 Runes · R10: 50 Runes (+2 SP) · R13: 65 Runes · R15: 75 Runes · R20: 100 Runes (+3 SP)'],
@@ -410,6 +482,8 @@
     ['Petent', 'Mark', 'A cross-wipe progression system earned by completing specific in-game requirements. Advancing a tier requires placing a Void Key in your Soul Vault and wiping. Grants permanent abilities that persist through all future wipes.'],
     ['Venia',  'Mark', 'A cross-wipe progression system centered around artifact sacrifice and the Midas enchant. Advancing a tier requires wiping while holding the Midas enchant and 50k gold. Grants artifact trading and gold-generating abilities.'],
     ['Astra',  'Mark', 'A cross-wipe progression system centered around the Celestial Emblem. Requires crafting the emblem, defeating specific enemies, and wiping with it equipped. Grants a star-based ability system that powers support and healing moves.'],
+    ['Tempurus', 'Mark', 'Mark of Time and Cycles, added in the Winter update. Records what you do in a fight as Temporal Anchors, then spends them to stop time, undo damage or survive a killing hit. How to earn it is not in the patch notes.'],
+    ['Ferrea', 'Mark', 'Mark of Balance and Blades, added in the Winter update. Grows stronger with every Blade on the field and lets your team strike together. How to earn it is not in the patch notes.'],
 
     /* ── TRAINERS ────────────────────────────────────────────────────── */
     ['Cantia, The Bard',        'Trainer', '"...Hm? What do you need, I\'m a bit.. busy right now."\n\nTeaches: <button class="enc-desc-link" data-enc-nav="Bard">Bard</button>'],
@@ -499,7 +573,9 @@
     ["Raphion's Blessing",         'Misc', 'Drops from <button class="enc-desc-link" data-enc-nav="Seraphon">Seraphon</button>.\n\nWhen used, the item is consumed and you are granted a <button class="enc-desc-link" data-enc-nav="Blessed">Blessed</button> enchant. A confirmation screen appears before use.'],
     ['Forgotten Relic',            'Misc', 'Obtainable from the Desert Hunt quest.\n\nGrants access to the <button class="enc-desc-link" data-enc-nav="Handaconda">Handaconda</button> raid and is also used to obtain the Gynx race.'],
     ['Warbing Whistle',            'Misc', 'Drops from <button class="enc-desc-link" data-enc-nav="Ptoruco">Ptoruco</button>.\n\nWhen used, the user enters a stance and after a few seconds spawns the mini-boss Pterathanaian.'],
-    ['Unopened Present (unobtainable)', 'Misc', 'Can only be obtained during Winter Solstice. Grants 1 random item.\n\nCannot be traded.\n\nCommon (51%): Gold, Random Scroll\n\nRare (39%): Random Arcanium Shard, Random Potion\n\nEpic (7%): Event Accessory, Crystallized Joy, 2 Unopened Presents, Snorb, Elementary Resonance\n\nLegendary (3%): Random Lost Scroll, Random Lesser Artifact (excluding Void Keys and Echo Shards), Random Icerind Weapon, Echo Shard, Frosty Topper'],
+    ['Unopened Present', 'Misc', 'Can only be obtained during Winter Solstice. Grants 1 random item.\n\nCannot be traded.\n\nCommon (51%): Gold, Random Scroll\n\nRare (39%): Random Arcanium Shard, Random Potion\n\nEpic (7%): Event Accessory, Crystallized Joy, 2 Unopened Presents, Snorb, Elementary Resonance\n\nLegendary (3%): Random Lost Scroll, Random Lesser Artifact (excluding Void Keys and Echo Shards), Random Icerind Weapon, Echo Shard, Frosty Topper'],
+    ['World Tear', 'Misc', 'Starts the <button class="enc-desc-link" data-enc-nav="Primus">Primus</button> world event, which reverts the world to its primal age.\n\nGranted by the Paranoxian Fragment at the end of the Lost Time in Shattered Glass questline, for one artifact from each of four pools.'],
+    ['Mount Whistles', 'Misc', 'Items that call a mount to ride.\n\nAdded in the Winter update: Darkbeast Whistle, Dreadwolf Whistle, Skeleton Whistle, Sand Golem Whistle and King Slime Whistle.'],
     ['Egg Basket',                 'Misc', 'Can only be obtained during Easter. Grants 1 random item from the list below.\n\nCannot be traded.\n\nPossible drops: Rabbit Pelt, Egg Shelmet, <button class="enc-desc-link" data-enc-nav="Rabbit\'s Foot">Rabbit\'s Foot</button>, Chocolate Egg, Gleaming Carrot, Ivory Weapons'],
 
     /* ── ARMOUR ──────────────────────────────────────────────────────── */
@@ -573,6 +649,7 @@
     ['Caldera Town',          'Locations', 'A humble town nestled into the forest.'],
     ['The Crossing',          'Locations', 'The crossroads between all regions in the world.'],
     ['Icerift Approach',      'Locations', 'The grand entrance to the frozen wasteland.'],
+    ['Tundra Outskirts', 'Locations', 'The frigid wastes past the gates of the Tundra, opened in the Winter update. Home to Frostrents, Mucrofrosts, Dreadwolves and Rime Golems.'],
     ['Waving Sands',          'Locations', 'The blazing sun bears down upon a barren land.'],
     ['Old Ruins',             'Locations', 'An abandoned town of the past, terrorized by the beast of the volcano.'],
     ['Sanctuary of Blades',   'Locations', 'A hidden village, home to the elusive Blades of the World.'],
@@ -640,21 +717,30 @@
     ['Cursed Corpse Cleansing',           'Quest', 'NOTE: This quest is not required for Petent.\n\nYou interact with a cursed corpse named Jyphar, who tasks you with a multi-step process to obtain an enchantment.\n\nStep 1: Kill 10 cursed corpses. Only your kills count — kills by party members do not.\n\nStep 2: Start and finish a fight while having the Cursed status effect active. The fight must end by killing the enemies; PvP does not count.\n\nStep 3: Run into a Cess Anomaly in Cessgrounds and "die" to it.\n\nTip: The easiest way to become Cursed is to get hit by a Venom Shroom using Toxic Burst while having at least 1 Poison stack, which applies 2 stacks of Cursed.'],
     ['Lifesong Quest',                    'Quest', 'NOTE: This quest is not required for Petent.\n\nThe NPC named Narthana, who manifests as a large tree in the Deeproot Depths, asks if you are interested in a piece of her power. The goal is to heal other players for a total of 5000 HP.\n\nHealing yourself or healing outside of combat does not count. Overhealing and healing summons do count.'],
     ["Tor'run's final request",           'Quest', "The NPC named Tor'run tasks you with taking a flower from Cessgrounds to a graveyard near the right of the entrance to the Volcano — the grave of their close friend. Returning to Tor'run afterward rewards you with the Vastic Glaive."],
+    ['The Old Blade (Warrior)', 'Quest', 'NOTE: only for <button class="enc-desc-link" data-enc-nav="Necromancer (Ch)">Necromancers</button>. Level 20.\n\nTeaches Call Skeleton to raise the Skeletal Warrior.\n\nLet your skeletons land the killing blow on 6 Night Raiders, which only come out at night. Against the sixth your own attacks do nothing, though healing and support still work: your skeletons have to win it.'],
+    ['The Last Watch (Knight)', 'Quest', 'NOTE: only for <button class="enc-desc-link" data-enc-nav="Necromancer (Ch)">Necromancers</button>. Level 25.\n\nTeaches Call Skeleton to raise the Skeletal Knight.\n\n1. Ask Dernon for advice on protecting people.\n2. Beat 4 Duneguards, which only come out at night. The guard\'s soul speaks after the last one.\n3. Let your skeletons take 400 damage in Waving Sands, added up over as many fights as needed.'],
+    ['The Way Out (Archer)', 'Quest', 'NOTE: only for <button class="enc-desc-link" data-enc-nav="Necromancer (Ch)">Necromancers</button>. Level 30.\n\nTeaches Call Skeleton to raise the Skeletal Archer.\n\n1. Ask Orkin about arrows.\n2. Collect the 5 arrows Orkin shot around Westwood, then go back to Orkin.\n3. Beat the Cursed Corpse in Deeproot with a bow on its back.'],
+    ['The Unfinished Spell (Mage)', 'Quest', 'NOTE: only for <button class="enc-desc-link" data-enc-nav="Necromancer (Ch)">Necromancers</button>. Level 35.\n\nTeaches Call Skeleton to raise the Skeletal Mage.\n\nWin fights on Mount Thul while holding Umbral Spheres. The whole Spheres you have left go into the magic circle, which needs 15; every 5 lights another ring. At 15 you see a soul, speak to it and harness its power.'],
 
     ['Mysterious Merchant', 'Event', 'Sells a variety of items. Spawns every in-game hour at xx:00 and stays for 10 minutes. Has 3 possible spawn locations in Caldera.'],
     ['Corrupted Skies',     'Event', '"The sky is clouded with dark energies..." Occurs at a chance when the server changes to day or when Skyward Totem is used. All non-Forest mobs gain 50% more HP and a 20% Damage Buff.'],
     ['Astral Night',        'Event', 'Triggers at a chance when the server turns to night. Spawns a meteorite and allows for encounters with Star Slime.'],
     ['Winter Solstice',     'Event', 'Limited event that occurred during Winter 2024/2025. Slimes were replaced with winter variants. Players earned Crystallized Joy exchangeable for Icerind Weapons, Frosted, and more.'],
+    ['Winter Solstice 2026', 'Event', 'The Winter Solstice of the Winter update. Gather Crystallised Joy, play the minigames, find Snowman Heads and work towards a server-wide goal.'],
+    ['Primus', 'Event', '"The sky turns to bronze, and the world begins to come apart..." The hardest difficulty layer in the game, above both Shadow and Corrupt. Started with a World Tear.'],
     ['Easter',              'Event', 'Limited event that occurred during 2026. Introduced five new Bunny enemies that dropped Easter Eggs, exchangeable for the Ivory enchantment or Egg Basket.'],
 
     ['Soul Tree',                       'Mechanic', 'The Soul Tree is a persistent upgrade tree purchased with Soul Points. Nodes can be purchased in any order.\n\nPATH OF DESTRUCTION (Leftmost Branch)\n\nDenature: DoT Damage +2% per rank\nCosts: I:25  II:50  III:75  IV:100  V:125\n\nCritical Point: Base crit damage +2% per rank\nCosts: I:50  II:100  III:150  IV:200  V:250\n\nStrike First, No Mercy: First attack +5% damage per rank, expires after 2 turns\nCosts: I:100  II:200  III:300  IV:400  V:500\n\nComeback: Gain +1 energy per turn when at or below 25% HP\nCost: I:1000\n\nEnergy-Back Guarantee: Killing an enemy grants 1 energy\nCost: I:750\n\nLil Bit of Crit: Base crit chance +1% per rank\nCosts: I:50  II:100  III:150  IV:200  V:250\n\nCombat Focus: After meditating, damage +2% per rank for 2 turns (one turn effectively)\nCosts: I:50  II:100  III:150  IV:200  V:250\n\nRun That Back: Failing a minigame or having your attack dodged reduces the skill\'s cooldown by 1 turn\nCost: I:500\n\nPATH OF EMPOWERMENT (Middle Branch)\n\nEnduring Vessel: Base HP +2 per rank\nCosts: I:20  II:40  III:60  IV:80  V:100\n\nCalm Mind: Meditate damage vulnerability -5% per rank\nCosts: I:50  II:100  III:150\n\nBattle Renewal: Post-combat healing +2.5% per rank\nCosts: I:20  II:40  III:60  IV:80\n\nMending: Heal +0.5 HP at start of turn per rank (does not scale with outgoing healing)\nCosts: I:20  II:40  III:60  IV:80  V:100\n\nSwiftfoot: Allows dodging while guarding (if dodgeable)\nCost: I:1000\n\nImpervious: Start the fight with 1 Resist\nCost: I:750\n\nChug Chug Chug: Grants an additional potion slot per category per rank\nCosts: I:100  II:200  III:300\n\nLight Work, No Reaction: Minigame easier by 0.05 per rank\nCosts: I:50  II:100  III:150  IV:200  V:250\n\nPATH OF SUNDRY (Rightmost Branch)\n\nEssence Eater: Essence gain +10% per rank\nCosts: I:25  II:50  III:75  IV:100  V:125\n\nEven Further Beyond: Essence cap +1 per rank\nCosts: I:25  II:50  III:75  IV:100  V:125\n\nOverprepared Adventurer: Grants starting gear per rank\nI:25 + Small Healing Potion ×3, Matorr\'s Encyclopedia  |  II:100 + Pickaxe  |  III:200 + Minor Energy Elixir ×5  |  IV:300 + Explorer Blueprint  |  V:400 + Daze, Self Cure\n\nFriends in High Places: Illustris portal starts open (portal to Church of Raphion)\nCost: I:100\n\nShifting Origins: Choose respawn location from attuned spots\nCost: I:100\n\nPath Maker: Fast Travel spots carry over on death\nCost: I:250\n\nUninteresting Loan: Starting Gold +200 per rank\nCosts: I:25  II:50  III:75  IV:100  V:125\n\nEscape Artist: Escape chance +2% per rank (base is 20% without speed)\nCosts: I:25  II:50  III:75  IV:100  V:125\n\nExpert Harvester: 25% chance for double harvest (stacks with Way of Life\'s Gatherer)\nCost: I:500\n\nRaphion\'s Resume: Covenant/Class level requirement -1 per rank (applies to Super, Base, and Sub classes)\nCosts: I:50  II:100  III:150  IV:200  V:250\n\nSoul Vault: Unlocks the Soul Vault at the bank, carry 1 item through a wipe\nCost: I:500'],
     ['Triumphs \u2191',                  'Mechanic', 'Triumphs are objectives completed to earn Soul Points. Enabling Trials multiplies the Soul Points received.\n\nNote: Soul Points are only awarded after wiping and respawning as a new character. Wiping via Lineage Shard does not grant Soul Points.\n\nREPEATABLE TRIUMPHS\nBase Class — 15 Soul Points\nObtained a unique enchant — 30 Soul Points\n? (unknown)\n\nFIRST-TIME TRIUMPHS\nFirst Base Class — 20 Soul Points\nFirst Super Class — 50 Soul Points\nFirst Mid Rank Covenant — 50 Soul Points\nFirst Boss Completed — 50 Soul Points\nFirst Artifact Equipped — 75 Soul Points\nFirst Max Rank Covenant — 75 Soul Points'],
     ['Move Scaling',                    'Mechanic', 'Nearly every damage-dealing active in Arcane Lineage scales off stats. The formula is:\n\nBaseDMG × (1 + (stat / scaling))\n\nBaseDMG = base damage of the attack\nStat = the caster\'s relevant stat value\nScaling = a per-move number that controls stat influence\n\nExample: 200 STR, using Strike (BaseDMG: 5, scaling: STR/75)\n5 × (1 + (200/75)) ≈ 18.33 damage\n\nIf you have DMG multipliers, apply them at the end.\n\nDUAL/MULTI SCALING\nBaseDMG × (1 + (stat1/scaling1 + stat2/scaling2))\n\nExample: 100 STR and 100 ARC, using Lifeless Skull (BaseDMG: 13, both /80)\n13 × (1 + (100/80 + 100/80)) = 13 × (1 + 2.5) = 45.5 damage\n\nThis pattern continues for moves that scale with more than 2 stats.'],
     ['Alignment',                       'Mechanic', 'Alignment (also known as Reputation) is required to obtain Super Classes.\n\nOrderly Classes require Orderly alignment\nNeutral Classes require Any alignment\nChaotic Classes require Chaotic alignment\n\nAlignment can be obtained from Alignment Potions and Alignment Quests.\n\nAlignment Potions:\nHeartsoothing Remedy — Orderly Alignment\nHeartbreaking Elixir — Chaotic Alignment\n\nTip: Drink 8–9 potions BEFORE doing 2 quests for maximum efficiency when obtaining your class.'],
-    ['Status Effects',                  'Mechanic', 'Poison: Takes damage equal to stacks at start of turn, then 20% of the stacks are removed. Lethal.\n\nBleed: Takes 3% max HP as DoT when acting or blocking a hit.\n\nBurn: Takes 0.7% max HP DoT per stack at turn start, increasing with stacks. Capped at 20 stacks.\n\nGhostflame: Takes 3.85% max HP as DoT at turn start.\n\nVulnerable: Intakes 20% more damage.\n\nHexed: Incoming attacks deal double damage, removing one stack per hit.\n\nBlinded: Increased QTE difficulty for dodging and class minigames.\n\nWeakened: Deals 20% less damage.\n\nCursed: Halves incoming and outgoing healing.\n\nStun: Unable to dodge or block; next turn skipped. Taking hits removes ONE stack.\n\nHeavy Stun: Unable to dodge or block; next turn skipped.\n\nCrippled: Unable to block or dodge; disables Guarding/Escape for players.\n\nCold: Using a skill makes its cooldown 50% longer.\n\nSundered: Incoming attacks ignore resistances.\n\nFractured: Intakes 35%+ Physical/Magic damage.\n\nTaunted: Will attack the player who applied it.\n\nResist: Immune to any status effect until one is received. Cannot resist Heavy Stun or Inferno.\n\nInvisibility: Immune to damage and targeting; increases escape chance. Status effects still deal damage. Enemies skip their turn if the whole party is invisible. Next attack deals 20% more damage.\n\nOverheat: +8% damage and +7.5% speed per stack. Capped at 10 stacks.\n\nBloodlust: From the Berserker passive of the same name. +5% damage per stack, or +10% per stack while in Rage (toggled with Rage Empower). Heals you while below half health. Gained by attacking or being attacked; lost every turn unless you are in Rage.\n\nEnergized: 10X% chance to gain additional Energy (X = stacks).\n\nThorns: Reflects damage (needs testing).\n\nInferno: Lose HP per turn based on stacks; decreases outgoing and incoming healing per stack. Consumed by Blaze Core, Magma Beam, and Armageddon. Bypasses Resist.\n\nPlague: Each stack decreases damage and defense by an increasing amount per stack.\n\nPurified: Any healing is redirected to Seraphon. Lifesteal (excluding Parasitic Leech) and passive regen are unaffected.\n\nSee DoT Info for detailed damage breakdowns.'],
+    ['Status Effects',                  'Mechanic', 'Poison: Takes damage equal to stacks at start of turn, then 20% of the stacks are removed. Lethal.\n\nBleed: Takes 3% max HP as DoT when acting or blocking a hit.\n\nBurn: Takes 0.7% max HP DoT per stack at turn start, increasing with stacks. Capped at 20 stacks.\n\nGhostflame: Takes 3.85% max HP as DoT at turn start.\n\nVulnerable: Intakes 20% more damage.\n\nHexed: Incoming attacks deal double damage, removing one stack per hit.\n\nBlinded: Increased QTE difficulty for dodging and class minigames.\n\nWeakened: Deals 20% less damage.\n\nCursed: Halves incoming and outgoing healing.\n\nStun: Unable to dodge or block; next turn skipped. Taking hits removes ONE stack.\n\nHeavy Stun: Unable to dodge or block; next turn skipped.\n\nCrippled: Unable to block or dodge; disables Guarding/Escape for players.\n\nCold: Using a skill makes its cooldown 50% longer.\n\nSundered: Incoming attacks ignore resistances.\n\nFractured: Intakes 35%+ Physical/Magic damage.\n\nTaunted: Will attack the player who applied it.\n\nResist: Immune to any status effect until one is received. Cannot resist Heavy Stun or Inferno.\n\nInvisibility: Immune to damage and targeting; increases escape chance. Status effects still deal damage. Enemies skip their turn if the whole party is invisible. Next attack deals 20% more damage.\n\nOverheat: +8% damage and +7.5% speed per stack. Capped at 10 stacks.\n\nBloodlust: From the Berserker passive of the same name. +5% damage per stack, or +10% per stack while in Rage (toggled with Rage Empower). Heals you while below half health. Gained by attacking or being attacked; lost every turn unless you are in Rage.\n\nEnergized: 10X% chance to gain additional Energy (X = stacks).\n\nThorns: Reflects damage (needs testing).\n\nInferno: Lose HP per turn based on stacks; decreases outgoing and incoming healing per stack. Consumed by Blaze Core, Magma Beam, and Armageddon. Bypasses Resist.\n\nPlague: Each stack decreases damage and defense by an increasing amount per stack.\n\nPurified: Any healing is redirected to Seraphon. Lifesteal (excluding Parasitic Leech) and passive regen are unaffected.\n\nSee DoT Info for detailed damage breakdowns.\n\nFreezing: Each stack makes the target\'s move cooldowns 5% longer, up to 12 stacks. All stacks go if none is applied for a turn.\n\nCinderflame: Takes 1.74% max HP as DoT at turn start. Each hit on the target has a 10% chance to apply 7 Burn, affected by proc coefficient.\n\nLesser Kindling: At 100 stacks they are all removed, deal 20% max HP as DoT (2% on bosses) and apply 7 Cinderflame.\n\nFated: Each turn, a chance to roll a die that grows with the stacks: a boss\'s chance equals its stacks, a player\'s is a tenth of them. Over 100 stacks can roll twice; the cap is 250.\n1 (6 in 24): 50 true damage.\n2 (5 in 24): lose 1 energy, 10% less damage for 2 turns.\n3 (4 in 24): 5 stacks of 4 random statuses.\n4 (3 in 24): 15 Poison and 3 Sundered.\n5 (2 in 24): % true damage (amount not published yet).\n6 (1 in 24): % true damage (amount not published yet) and 3 Hexed.\nPlayers take a tenth of the flat true damage and ten times the % true damage.\n\nGlassfrost: Each stack stores the damage of the hit that applied it. At 6 stacks it shatters for 50% of that. On a boss, the shatter cannot take more than 10% of its current HP.\n\nMooncharm: Cresdan only. Each one you hold gives +2% proc coefficient, and +2% to the Bleed and Poison stacks you apply. Up to 15.\n\nMoonscar: Applied by a Cresdan, up to 5. Each one makes Bleed deal 10% more to that enemy, no matter who applied the Bleed.\n\nTremble: Applied by a Thaumaturge. An attack whose first hit has 10 or more base damage uses 1 stack and gives the attacker +20% crit chance and +10% damage for 3 turns. A smaller first hit makes an arrow of light strike the target (5 base damage, ARC/75, 0.75 proc coefficient), applying 3 Weakened and 15% Defense Down. One stack per player per turn.\n\nWorship: Held by a Thaumaturge. Takes 0.35% more damage per stack.\n\nBelief: Held by a Thaumaturge. 15% damage reduction, and strengthens its skills.'],
     ['Mastery',                         'Mechanic', 'Mastery is the upgrade tree for your Super Class. Access via "I\'d like to learn more about myself." in Trainer dialogue.\n\nMastery Points: Earned by killing Bosses and Mobs (Bosses give more). Max 35 Mastery Points. Get progressively harder to earn the more you have.\n\nBreakthrough Points: Earned by consuming an Echo Shard. Maximum advisable: 3–4 breakthroughs.\n\nOn wipe: Last mastery point count is saved, along with 3 original breakthroughs.\n\nTree Structure (Left / Middle / Right):\n0-0-0 = Start (no Breakthrough points)\n1-1-1 = Passives (first Breakthrough per path)\n2-2-2 = Proficiencies (second Breakthrough per path)\n\nNote: Paths 2-2-0 and 0-2-2 are exceptions — the 1-0-0 and 0-0-1 nodes are skipped respectively to have enough mastery points for the rest.'],
+    ['Class Evolutions', 'Mechanic', 'A second set of upgrades for every super class, added in the Winter update: three evolutions and a final one.'],
+    ['Corrupt Cards', 'Mechanic', 'Cards dropped by Primus bosses: Farsight, Truesight, DarkFlare, Wellspring and Souldrive.'],
+    ['Books of Command', 'Mechanic', 'Books for Necromancers that give commands for their summons: Enlightenment, Captaineer, Weaponry, Flamas, Imprecaccion, Gelidition and Sonneteer.'],
     ['Day/Night Cycle',                 'Mechanic', 'The game swaps between day and night every 13 minutes. All servers share the same cycle unless broken by a Totem.\n\nPlayers receive early alerts before transitions.\n\nNight: Spawns special enemies; chance to trigger Astral Night.\nDay: Chance to trigger Corrupted Skies.\n\nIf a Totem is used during Night (no active Astral Night), it forces Day and triggers Corrupted Skies. If Astral Night is active, the Totem has no effect.'],
-    ['Untradable Items',                'Mechanic', 'Untradable items cannot be traded in any way.\n\nList of Untradable Items:\nUnopened Present (unobtainable)\nRadiance Elixir\nCelestial Emblem\nAstral Shards\nMossy Rune'],
+    ['Untradable Items',                'Mechanic', 'Untradable items cannot be traded in any way.\n\nList of Untradable Items:\nUnopened Present\nRadiance Elixir\nCelestial Emblem\nAstral Shards\nMossy Rune'],
     ['DoT Info',                        'Mechanic', 'BLEED\nDeals flat 3% of Max HP when the afflicted unit: uses a move, Guards, Meditates, or Escapes. Also triggers on blocking a hit. Not affected by modifiers.\n\nPOISON\nDeals damage equal to total stacks before turn start, then removes 20% of the stacks. Does not scale with DoT modifiers. Lethal.\n\nBURN\nDeals 0.7% Max HP on turn start, increasing by 0.2% per stack. Caps at 20 stacks. Based on stacks before the turn begins.\n\nGHOSTFLAME\nDeals 3.85% Max HP at base each turn. +0.35% per unique status on the target. Calculated before statuses decay.\n\nEXTRA INFO\nSummons do not inherit your DoT modifiers.\n\nIf multiple entities apply the same effect with different DoT modifiers, the value is set by the first source and stays until the effect is removed.\n\nGhostflame damage increases from new statuses (e.g. Blinded) scale with the modifier of whoever applies those statuses, regardless of who originally applied Ghostflame.\n\nDark Sigil and Spore Root have a NULL DoT value — their Weaken/Vulnerable/Poison will not increase Ghostflame damage. Chaos Orb and Enchants share your DoT value.\n\nMetrom\'s Vessel shares the same DoT resist as other bosses; wings do not change this.\n\nPoison resistance and fire resistance do not affect Burn/Poison damage respectively.'],
     ['Outgoing and Incoming Healing',   'Mechanic', 'Every player starts with 100% outgoing and 100% incoming healing. All in-combat healing buffs are ADDITIVE and affect both.\n\nExample: 150% outgoing + a 50% buff = 200% (not 225%).\n\nPassive regeneration scales with outgoing healing. Way of Life simply doubles the final regen result. A buff that heals over multiple turns does NOT scale with outgoing or incoming healing — it is a flat amount.\n\nLifesteal is not affected by outgoing or incoming healing, except for Parasitic Leech (considered a heal).\n\nWhen using a healing move on another player: caster\'s outgoing healing × receiver\'s incoming healing, plus any additional stat scaling (e.g. Arcane/Strength for Saint moves).'],
     ['Damage Reduction',                'Mechanic', 'Damage reduction (DR) from every source adds up as points, and the total decides how much damage you take.\n\nPositive DR: damage taken is multiplied by 100 / (100 + DR), so it never reaches zero. Damage reduced = DR / (100 + DR). 50 DR takes 67% damage, 100 DR takes half, 300 DR takes a quarter.\n\nNegative DR: damage taken is multiplied by 2 − 100 / (100 − DR), between 1× and 2×. Damage increased = 1 − 100 / (100 − DR). −50 DR takes 1.33× damage, −100 DR takes 1.5×.\n\nBlocking adds an extra 10% of your Strength as DR.'],
@@ -746,13 +832,14 @@
     { label: 'Ivory',       prefix: 'Ivory ',         desc: 'Obtained from: Egg Basket.\n\nStarts with 4 empty Shard Slots.' },
     { label: 'Jade',        prefix: 'Jade ',          desc: 'Obtained from: Mysterious Merchant (Event).\n\nStarts with 5 empty Shard Slots.' },
     { label: 'Blightrock',  prefix: 'Blightrock/wood ', desc: 'Obtained from: <button class="enc-desc-link" data-enc-nav="Thorian">Thorian, The Rotten</button>.\n\nStarts with 3 empty Shard Slots.' },
-    { label: 'Icerind',     prefix: 'Icerind ',       desc: 'Obtained from: Unopened Present (currently unobtainable).\n\nStarts with 3 empty Shard Slots.' },
+    { label: 'Icerind',     prefix: 'Icerind ',       desc: 'Obtained from: Unopened Present.\n\nStarts with 3 empty Shard Slots.' },
     { label: 'Darkblood',   prefix: 'Darkblood ',     desc: 'Obtained from: <button class="enc-desc-link" data-enc-nav="Metrom\'s Vessel">Metrom\'s Vessel</button>.\n\nStarts with 2 empty Shard Slots.' },
     { label: 'Sandstone',   prefix: 'Sandstone ',     desc: 'Obtained from: <button class="enc-desc-link" data-enc-nav="Handaconda">Handaconda</button>.\n\nStarts with 3 empty Shard Slots.' },
     { label: 'Primordial',  prefix: 'Primordial ',    desc: 'Obtained from: <button class="enc-desc-link" data-enc-nav="Handaconda">Handaconda</button>.\n\nStarts with 4 empty Shard Slots.' },
     { label: 'Candy',       names: new Set(['Candy Corn Sword', 'Pop Greatsword', 'Smarties Spear', 'Lollistaff', 'Jolly Dagger', 'Choco Axe', 'Rock Candy Hammer', 'Caramel Fists', 'Thoreo']) },
     { label: 'Ghostgrave',  prefix: 'Ghostgrave ' },
     { label: 'Timelocked',  prefix: 'Timelocked ',    desc: 'Obtained from: the <button class="enc-desc-link" data-enc-nav="Shade of Rex">Shade Bosses</button>.\n\nStarts with 5 empty Shard Slots. No innate stat increase; unrollable. The glow follows your Soul Color, and the weapon looks more elaborate at each Unique Tier.\n\nUnique Tiers unlock the effects by completing challenges:\nU0: Kill 50 enemies.\nU1: Kill 3 Bosses.\nU2: Kill 1 Shade Boss while <button class="enc-desc-link" data-enc-nav="Corrupted Skies">Corrupted Skies</button> is active.\nU3: Max tier, no challenge.' },
+    { label: 'Winter Update Sets', names: new Set(['Snowchime Weapon', 'Emberwrought Weapon', 'Ashreaped Weapon', 'Cinderscorn Weapon', 'Wildcard Weapon', 'Deathbloom Weapon', 'Shadow Deathbloom Weapon']), desc: 'Seven sets added in the Winter update. Each covers any weapon type.' },
     { label: 'Unique',      names: new Set(['Vastic Glaive', 'Star-Seeing Hammer']) },
     { label: 'Shields',     names: new Set(['Ferrus Towershield', 'Ivory Shield', 'Icerind Shield', 'Sandstone Shield', 'Primordial Shield', 'Dragonflame Shield', 'Slimy Buckler', 'Targe', 'Thoreo', 'Ghostgrave Shield']) },
   ];
@@ -773,7 +860,7 @@
   ];
 
   const MISC_GROUPS = [
-    { label: 'Event Items', names: new Set(['Unopened Present (unobtainable)', 'Egg Basket']) },
+    { label: 'Event Items', names: new Set(['Unopened Present', 'Egg Basket']) },
   ];
 
   const POTION_GROUPS = [
@@ -793,7 +880,7 @@
 
   const GEAR_GROUPS = [
     { label: 'Easter Gears',          desc: 'Can only be obtained during Easter Events.',          names: new Set(['Rabbit Pelt', 'Egg Shelmet', 'Chocolate Egg', 'Party Egg', 'Gleaming Carrot', "Rabbit's Foot"]) },
-    { label: 'Winter Solstice Gears', desc: 'Can only be obtained during Winter Solstice Events.', names: new Set(['Snorb', 'Elementary Resonance', 'Frosty Topper']) },
+    { label: 'Winter Solstice Gears', desc: 'Can only be obtained during Winter Solstice Events.', names: new Set(['Snorb', 'Elementary Resonance', 'Frosty Topper', 'Everfrost Horn', "Vela's Scarf", "Rurik's Whistle", 'The Faceless', 'Lost Light', 'Snowspark Scarf', 'Elven Tidings', "Santa's Machinegun", 'Snowflake Charm', 'Gingerbread Talisman', 'Sack of Gifts', 'Woven Mistletoe', 'Icicle Spine', 'Ulfhednar']) },
     { label: 'Forest Gears',          names: new Set(['7 Leafed Everthisel', 'Shattered Clockhand', 'The Biggest Pebble', 'Arbusta Tear', 'Parasitic Leech', 'Spore Root', 'Forest Charm', 'Elemental Infuser', 'Crystalized Star', "Pathfinder's Mark", 'Gilded Pouch']) },
     { label: 'Desert Gears',          names: new Set(['Crystal Sphere', 'Dust Storm', 'Golem Rune Core', 'Spiked Steel Ball', 'Stone Brand', 'Ramizcan Idol', 'Band Of Crushing Force', 'Grain Of Balance', "Madseer's Codex", 'Impure Crown', 'The Last Straw', 'Imbued Chains', 'Delicate Purse', 'Desert Escutcheon']) },
     { label: 'Deeproot Gears',        names: new Set(['Cursed Brand', "Narthana's Leaf", 'Wicked Crown', 'Sanguine Fang', 'Coagulated Finger Nail', 'Shard of Blight', "Traveler's Lamp", 'Expedite Anklet', 'Phantom Ooze']) },
@@ -802,7 +889,10 @@
     { label: 'Withered Grove', desc: 'Drops from Withered Grove enemies.', names: new Set(['Ages Pages', 'Blooming Eye', 'Crystalline Spike', 'Dread Fang', 'Empty Blade', 'Faded Heirloom', 'Infected Skin', 'Lucky Horns', 'Ring of Heroism', 'Shadow Gauntlets']) },
     { label: 'Halloween Gears',       desc: 'Can only be obtained during Halloween Events.', names: new Set(['Witch Broom', 'Witch Cap', 'Stained Mask', 'Haunted Cloth', 'Spider Hairclip', 'Pumpkin Guts', 'Ectoplasmic Gel', 'Tooth and Nail', 'Coiled Cobwebs']) },
     { label: 'Shade Gears',           desc: 'Drops from the Shade Bosses. Each gear unlocks its effects by Unique Tier (U0-U2) as you complete its challenges, and looks more elaborate at each tier.', names: new Set(['Broken Compass', 'Dark Diary', "Nameless King's Coffin", 'Soul Collector']) },
-    { label: 'N/A',                   names: new Set(['Lethal Blackajck', 'Everbeating Drum']) },
+    { label: 'Tundra Outskirts Gears', desc: 'Drops from the enemies of the Tundra Outskirts.', names: new Set(['Freeze Ring', 'Crystalized Moon', 'Frigid Stave', 'Alpha Claws', 'Mark of the Pack', "Yeti's Paw", 'Static Frost', 'Blizzard in a Bottle', 'Frozen Remains', 'Revenant Glacier', 'Frosted Slush', 'Leaking Core']) },
+    { label: 'Judge No.42 Gears',     desc: 'Drops from Judge No.42. Most of them build around Luck and the Fated status.', names: new Set(['Natural 21', 'Poker Face', 'Double or Nothing', 'Snake Eyes', 'Loaded Die', 'Arcane Slots']) },
+    { label: 'Phoenix Gears',         desc: 'From the Phoenix, or made at the Scorchforge with an Ember Heart.', names: new Set(['Rekindled Coal', 'Embernest', 'Scorched Wreath', 'Pyre Bellows', 'Cinder Maw', 'Ashen Halo', "Phoenix's Witness", 'Undying Charm', 'Everlasting Flame', 'Blazing Sycophant', "Phoenix's Fury", 'Overscorch Rune']) },
+    { label: 'N/A',                   names: new Set(['Everbeating Drum']) },
   ];
 
   const TRIAL_GROUPS = [
@@ -816,8 +906,8 @@
   ];
 
   const EVENT_GROUPS = [
-    { label: 'Basic Events',   sectionHeader: true, names: new Set(['Mysterious Merchant', 'Corrupted Skies', 'Astral Night']) },
-    { label: 'Limited Events', sectionHeader: true, names: new Set(['Winter Solstice', 'Easter']) },
+    { label: 'Basic Events',   sectionHeader: true, names: new Set(['Mysterious Merchant', 'Corrupted Skies', 'Astral Night', 'Primus']) },
+    { label: 'Limited Events', sectionHeader: true, names: new Set(['Winter Solstice', 'Winter Solstice 2026', 'Easter']) },
   ];
 
   const EVENT_DATA = {
@@ -865,7 +955,7 @@
       ],
       stock: [
         { category: 'Crystallized Joy Exchange', items: [
-          { text: 'Unopened Present (unobtainable)', link: true },
+          { text: 'Unopened Present', link: true },
           { text: 'Icerind Cestus',      link: true },
           { text: 'Icerind Dagger',      link: true },
           { text: 'Icerind Greatsword',  link: true },
@@ -878,6 +968,40 @@
         ]},
       ],
       notes: ['Frosted is obtainable during Winter Solstice 2023(2024) & 2025.'],
+    },
+    'Winter Solstice 2026': {
+      timing: 'Began with the Winter update in December 2026.',
+      effects: [
+        'Activities: the Snowball Show, Balloon Shooting, Ice Fishing and Winter Racing.',
+        'Snowman Heads to collect for rewards, daily tasks and a server-wide goal.',
+        'An Event Shop and Event Ranks, paid for with Crystallised Joy.',
+        'Unopened Presents and Frostbound Sacks give the event gears, the Jolly enchant and Snowchime weapons.',
+        'Ribbons can be used to craft the event gears and Snowchime weapons if the drops never come.',
+      ],
+    },
+    'Primus': {
+      trigger: 'Offer one artifact from each of the four pools below to the Paranoxian Fragment, at the end of the Lost Time in Shattered Glass questline. It gives you a World Tear, which starts the event.',
+      effects: [
+        'Mobs gain 4.5x HP and 1.5x damage.',
+        'Players take 25% more true damage from all attacks.',
+        'Cursed negates 95% of healing.',
+      ],
+      stock: [
+        { category: 'Pool 1', items: [{ text: 'Shifting Hourglass', link: true }, { text: 'Narthana\'s Sigil', link: true }, { text: 'Reality Watch', link: true }] },
+        { category: 'Pool 2', items: [{ text: 'Stellian Core', link: true }, { text: 'Metrom\'s Amulet', link: true }, { text: 'Dark Sigil', link: true }] },
+        { category: 'Pool 3', items: [{ text: 'Arkhaia\'s Visage', link: true }, { text: 'Heaven\'s Authority', link: true }] },
+        { category: 'Pool 4', items: [{ text: 'Paranoxian Crux', link: true }, { text: 'Chaos Orb', link: true }, { text: 'Ancient Insignia', link: true }] },
+      ],
+      notes: [
+        'Primus bosses drop Corrupt Cards.',
+        'Yar\'Thul: starts with 30,000 HP, deals 5% more damage per Inferno stack, and its attacks have more base damage.',
+        'Thorian: applies twice the Plague stacks, and 5 stacks kill a player at once. Its QTE is much harder and scales much faster.',
+        'Seraphon: Calling Light always summons 2 Sheea Elementalists.',
+        'Arkhaia: uses Phlegethon right after every Cocytus, and the other way around.',
+        'Handaconda: applies 2 turns of Soulless in paper, 1 turn of Stun in rock or 2 turns of Fractured in scissors, and gains twice the Thousand Screams buffs.',
+        'Duraelis: when all of his Hollow Soul Wisps or Soul Weapons are killed, he casts Feigo at once and is then stunned. With enough NRG he casts it again on his next turn. Wisps and Weapons have a 50% chance to apply Soulflame.',
+        'Judge No.42: Leikith no longer revives you, and the verdict is always guilty.',
+      ],
     },
     'Easter': {
       timing: 'Occurred during 2026.',
@@ -911,8 +1035,8 @@
   };
 
   const MECHANIC_GROUPS = [
-    { label: 'Important',       sectionHeader: true, names: new Set(['Soul Tree', 'Triumphs \u2191', 'Move Scaling', 'Alignment', 'Status Effects', 'Mastery']) },
-    { label: 'Additional Info', sectionHeader: true, names: new Set(['Day/Night Cycle', 'Untradable Items', 'DoT Info', 'Outgoing and Incoming Healing', 'Damage Reduction', 'Diminishing Returns/Fatigues', 'Titles']) },
+    { label: 'Important',       sectionHeader: true, names: new Set(['Soul Tree', 'Triumphs \u2191', 'Move Scaling', 'Alignment', 'Status Effects', 'Mastery', 'Class Evolutions']) },
+    { label: 'Additional Info', sectionHeader: true, names: new Set(['Day/Night Cycle', 'Untradable Items', 'DoT Info', 'Outgoing and Incoming Healing', 'Damage Reduction', 'Diminishing Returns/Fatigues', 'Titles', 'Corrupt Cards', 'Books of Command']) },
   ];
 
   const MECHANIC_DATA = {
@@ -1025,6 +1149,16 @@
         { name: 'Inferno',      desc: 'Lose HP per turn based on stacks; decreases outgoing and incoming healing per stack. Consumed by Blaze Core, Magma Beam, and Armageddon. Bypasses Resist.' },
         { name: 'Plague',       desc: 'Each stack decreases damage and defense by an increasing amount per stack.' },
         { name: 'Subspace',     desc: 'Each stack gives the target\'s skills that cost less than 2 energy a 2.5% chance to fail, capped at 15% (7 stacks). Applied by Timelocked weapons.' },
+        { name: 'Freezing', desc: 'Each stack makes the target\'s move cooldowns 5% longer, up to 12 stacks. All stacks go if none is applied for a turn.' },
+        { name: 'Cinderflame', desc: 'Takes 1.74% max HP as DoT at turn start. Each hit on the target has a 10% chance to apply 7 Burn, affected by proc coefficient.' },
+        { name: 'Lesser Kindling', desc: 'At 100 stacks they are all removed, deal 20% max HP as DoT (2% on bosses) and apply 7 Cinderflame.' },
+        { name: 'Fated', desc: 'Each turn, a chance to roll a die that grows with the stacks: a boss\'s chance equals its stacks, a player\'s is a tenth of them. Over 100 stacks can roll twice; the cap is 250.\n1 (6 in 24): 50 true damage.\n2 (5 in 24): lose 1 energy, 10% less damage for 2 turns.\n3 (4 in 24): 5 stacks of 4 random statuses.\n4 (3 in 24): 15 Poison and 3 Sundered.\n5 (2 in 24): % true damage (amount not published yet).\n6 (1 in 24): % true damage (amount not published yet) and 3 Hexed.\nPlayers take a tenth of the flat true damage and ten times the % true damage.' },
+        { name: 'Glassfrost', desc: 'Each stack stores the damage of the hit that applied it. At 6 stacks it shatters for 50% of that. On a boss, the shatter cannot take more than 10% of its current HP.' },
+        { name: 'Mooncharm', desc: 'Cresdan only. Each one you hold gives +2% proc coefficient, and +2% to the Bleed and Poison stacks you apply. Up to 15.' },
+        { name: 'Moonscar', desc: 'Applied by a Cresdan, up to 5. Each one makes Bleed deal 10% more to that enemy, no matter who applied the Bleed.' },
+        { name: 'Tremble', desc: 'Applied by a Thaumaturge. An attack whose first hit has 10 or more base damage uses 1 stack and gives the attacker +20% crit chance and +10% damage for 3 turns. A smaller first hit makes an arrow of light strike the target (5 base damage, ARC/75, 0.75 proc coefficient), applying 3 Weakened and 15% Defense Down. One stack per player per turn.' },
+        { name: 'Worship', desc: 'Held by a Thaumaturge. Takes 0.35% more damage per stack.' },
+        { name: 'Belief', desc: 'Held by a Thaumaturge. 15% damage reduction, and strengthens its skills.' },
         { name: 'Purified',     desc:'Any healing is redirected to Seraphon. Lifesteal (excluding Parasitic Leech) and passive regen are unaffected.' },
       ],
     },
@@ -1036,6 +1170,34 @@
         { label: 'Tree Structure',      text: '0-0-0 = Start (no Breakthrough points)\n1-1-1 = Passives (1st Breakthrough per path)\n2-2-2 = Proficiencies (2nd Breakthrough per path)\n\nPaths 2-2-0 and 0-2-2 are exceptions \u2014 certain nodes are skipped to have enough mastery points for the rest.' },
       ],
     },
+    'Class Evolutions': {
+      note: 'Every super class has three evolutions tied to a stat or a playstyle, and a final fourth one.',
+      sections: [],   // filled below: the tools read this table as plain data
+      tip: 'Open a super class in this encyclopedia to read what its evolutions do.',
+    },
+    'Corrupt Cards': {
+      note: 'Dropped by Primus bosses. Talk to Aretim and answer "I\'d like to see my Corrupt Cards" to view yours. The numbers go from tier 1 upwards, and the developers say the balance is not final.',
+      sections: [
+        { label: 'Farsight', text: 'Quick time events are easier: 20% / 30% / 40%.' },
+        { label: 'Truesight', text: 'Chance to ignore Blinded: 10% / 20% / 30%.\nBlinded lasts 25% / 50% / 75% shorter, and hurts your quick time events 15% / 25% / 35% less.' },
+        { label: 'DarkFlare', text: 'Fire damage: +10% / +18% / +26% / +34% / +42%.\nYour Burning deals 10% / 20% / 30% / 40% / 50% more.' },
+        { label: 'Wellspring', text: 'Healing given and received: +15% / +25% / +35% / +45% / +55%.\nYou lose 10% / 8.5% / 7% / 5.5% / 4% of your max health.' },
+        { label: 'Souldrive', text: 'Corrupt Energy each turn: +25% / +35% / +45%.' },
+      ],
+    },
+    'Books of Command': {
+      note: 'Equippable books only Necromancers can use. Each gives up to 3 commands that change how your summons work.',
+      sections: [
+        { label: 'Rules', text: 'Commands are Bonus Actions unless they say otherwise. Calling a skeleton and giving a Command share the one Bonus Action you get each turn. Free actions can be used as often as you can afford.\nSummon rank: most summons are 1, Dark Skeletons are 2, the Guardian is 3.' },
+        { label: 'Enlightenment — healing', text: 'Seraphon, 1 in 10.\n• Sacrificial Creation (1 NRG): sacrifice a summon to heal a target for 15 / 25 / 35% of the summon\'s max HP, by its rank.\n• Empower (1 NRG): sacrifice half of a summon\'s max HP to give a target +10 / 17.5 / 25% damage for 3 turns.\n• Transfusion (1 NRG): give some of your HP to heal a summon by 5 / 25 / 40%.' },
+        { label: 'Captaineer — turns', text: 'Mob drop.\n• Act (1 NRG): a summon acts again.\n• Bolster (2 NRG): a summon takes 30% of a target\'s damage for 3 turns. Damage the summon takes is raised by 25%, and any overkill goes back to the target.\n• Reprieve (0 NRG): stun up to 4 summons for +1 NRG per 2 (at least 2).' },
+        { label: 'Weaponry — proc coefficient', text: 'Mob drop.\n• Enchantment (2 NRG): your summons can apply your enchant for 3 turns.\n• Armament (1 NRG): an ally gets +30% proc coefficient for 3 turns.\n• Endowment (2 or more NRG): an ally applies your enchant on hit for 3 turns, with 0.25 proc coefficient for every 2 NRG.' },
+        { label: 'Flamas — burn', text: 'Yar\'Thul, 1 in 10.\n• Soul Burn (1 NRG): your summons inflict Burning equal to their damage / 12.5 for 3 turns.\n• Inflame (2 NRG): a summon burns to death over 3 turns and cannot act. Meanwhile your allies apply Burning on hit at 0.20 proc coefficient. If it burns all the way down, it deals its max HP as Fire damage to all enemies, +2.5% per Burning on them (50% at 20).\n• Extinguish (free action): removes all but 1 stack of one type of burning. Burning and Ghostflame cost 1 NRG, Inferno 2, Soulflame 3.' },
+        { label: 'Imprecaccion — curses', text: 'Thorian, 1 in 10.\n• Bonded Life (2 NRG): for 3 turns, 50% of the damage your summon receives also goes to the target, at 200%.\n• Hammer and Nail (3 NRG): detonate a summon onto a target, which gets the summon\'s debuffs and takes its max HP plus its missing HP as damage.\n• Straw Doll (1 NRG, free action): move a target\'s debuffs to a summon.' },
+        { label: 'Gelidition — defense', text: 'Chests in the Tundra Outskirts, 1 in 5.\n• Entomb (0 NRG): for 3 turns a summon draws 150% more aggro and takes 20% less damage, but cannot act.\n• Glaciate (0 NRG): sacrifice up to 3 summons to shield your allies for 33% of their combined health.\n• Cryofracture (1 NRG): remove any Cold and 1 Glassfrost from allies. Your summons gain 3 Cold each and inflict 1 Glassfrost on hit for 3 turns.' },
+        { label: 'Sonneteer — stories', text: 'A level 50 quest from the Necromancer trainer. Its summons start at 50% health and damage, +25% per rank up to rank 3, and learn their next move with each rank.\n• Creation (0 NRG, free action): bring a summon from the Simulacrum at rank 0, up to 2.\n• Destiny (1 NRG): rank one of them up.\n• Reviviction (3 NRG): bring back one that died this fight, at its rank.' },
+      ],
+    },
     'Day/Night Cycle': {
       sections: [
         { label: 'Cycle Duration', text: 'Swaps every 13 minutes. All servers share the same cycle unless broken by a Totem. Players receive early alerts before transitions.' },
@@ -1045,7 +1207,7 @@
       ],
     },
     'Untradable Items': {
-      list: ['Unopened Present (unobtainable)', 'Radiance Elixir', 'Celestial Emblem', 'Astral Shards', 'Mossy Rune'],
+      list: ['Unopened Present', 'Radiance Elixir', 'Celestial Emblem', 'Astral Shards', 'Mossy Rune'],
     },
     'DoT Info': {
       dotTypes: [
@@ -1106,7 +1268,11 @@
     },
   };
 
+  MECHANIC_DATA['Class Evolutions'].sections = Object.entries(window.CLASS_EVOLUTIONS || {})
+    .map(([cls, list]) => ({ label: cls, text: list.map(v => v.name).join(' \u00b7 ') }));
+
   const QUEST_GROUPS = [
+    { label: 'Necromancer Quests', sectionHeader: true, names: new Set(['The Old Blade (Warrior)', 'The Last Watch (Knight)', 'The Way Out (Archer)', 'The Unfinished Spell (Mage)']) },
     { label: 'Caldera Quests',  sectionHeader: true, names: new Set(['Starter Quest (Daze)', 'Potion Help (Orderly/Chaotic)', 'Guild Request Help', 'Delivery Quest (Orderly)', 'Midas Quest']) },
     { label: 'Crossing Quests', sectionHeader: true, names: new Set(['Spare Gold?', 'Sky Man Quest (Church Unlock)']) },
     { label: 'Desert Quests',   sectionHeader: true, names: new Set(['Looking For Help (Orderly/Chaotic)', 'Desert Hunt', 'Bone Man Quest']) },
@@ -1114,6 +1280,38 @@
   ];
 
   const QUEST_DATA = {
+    'The Old Blade (Warrior)': {
+      npc: 'Ulys', location: 'Waving Sands, at night', petent: false,
+      desc: 'Teaches Call Skeleton to raise the Skeletal Warrior.\n\nLet your skeletons land the killing blow on 6 Night Raiders, which only come out at night. Against the sixth your own attacks do nothing, though healing and support still work: your skeletons have to win it.',
+      outcomes: [
+        { label: 'Complete the Quest', rewards: [{ text: 'Call Skeleton can raise the Skeletal Warrior' }] },
+      ],
+      notes: ['Only for Necromancers, from level 20. Ulys gives the four quests one after another.'],
+    },
+    'The Last Watch (Knight)': {
+      npc: 'Ulys', location: 'Dernon, then Waving Sands at night', petent: false,
+      desc: 'Teaches Call Skeleton to raise the Skeletal Knight.\n\n1. Ask Dernon for advice on protecting people.\n2. Beat 4 Duneguards, which only come out at night. The guard\'s soul speaks after the last one.\n3. Let your skeletons take 400 damage in Waving Sands, added up over as many fights as needed.',
+      outcomes: [
+        { label: 'Complete the Quest', rewards: [{ text: 'Call Skeleton can raise the Skeletal Knight' }] },
+      ],
+      notes: ['Only for Necromancers, from level 25. Ulys gives the four quests one after another.'],
+    },
+    'The Way Out (Archer)': {
+      npc: 'Ulys', location: 'Orkin and Westwood, then Deeproot Canopy', petent: false,
+      desc: 'Teaches Call Skeleton to raise the Skeletal Archer.\n\n1. Ask Orkin about arrows.\n2. Collect the 5 arrows Orkin shot around Westwood, then go back to Orkin.\n3. Beat the Cursed Corpse in Deeproot with a bow on its back.',
+      outcomes: [
+        { label: 'Complete the Quest', rewards: [{ text: 'Call Skeleton can raise the Skeletal Archer' }] },
+      ],
+      notes: ['Only for Necromancers, from level 30. Ulys gives the four quests one after another.'],
+    },
+    'The Unfinished Spell (Mage)': {
+      npc: 'Ulys', location: 'Mount Thul', petent: false,
+      desc: 'Teaches Call Skeleton to raise the Skeletal Mage.\n\nWin fights on Mount Thul while holding Umbral Spheres. The whole Spheres you have left go into the magic circle, which needs 15; every 5 lights another ring. At 15 you see a soul, speak to it and harness its power.',
+      outcomes: [
+        { label: 'Complete the Quest', rewards: [{ text: 'Call Skeleton can raise the Skeletal Mage' }] },
+      ],
+      notes: ['Only for Necromancers, from level 35. Ulys gives the four quests one after another.'],
+    },
     'Starter Quest (Daze)': {
       npc: 'Yorn', location: 'Center of Caldera', petent: true,
       desc: 'Yorn welcomes new Lightmarkeds to Caldera. Under level 4, he tasks you with killing 3 Slimes. At level 4 or higher, you may also purchase the skill directly for 250g.',
@@ -1293,6 +1491,44 @@
   // isolation, so entries cannot reference shared constants (the five Shade
   // bosses repeat their drop table and first two passives for that reason).
   const BOSS_MOVE_DATA = {
+    /* Winter update bosses: only their loot is known so far. */
+    'Judge No.42': {
+      passives: [],
+      learns: [],
+      loot: {
+        categories: [
+          { label: 'Gears', items: ['Natural 21', 'Poker Face', 'Double or Nothing', 'Snake Eyes', 'Loaded Die', 'Arcane Slots'] },
+          { label: 'Weapons', items: ['Wildcard Weapon'] },
+        ],
+      },
+    },
+    'The Phoenix': {
+      passives: [],
+      learns: [],
+      loot: {
+        categories: [
+          { label: 'Gears', items: ['Rekindled Coal', 'Embernest', 'Scorched Wreath', 'Pyre Bellows', 'Cinder Maw', 'Ashen Halo', "Phoenix's Witness", 'Undying Charm', 'Everlasting Flame', 'Blazing Sycophant', "Phoenix's Fury", 'Overscorch Rune'] },
+          { label: 'Weapons', items: ['Ashreaped Weapon', 'Cinderscorn Weapon'] },
+          { label: 'Enchants', items: ['Fervor', 'Ardour'] },
+        ],
+        notes: [
+          'The Cinderscorn weapons and Ardour come from the Dark Phoenix.',
+          "Blazing Sycophant, Phoenix's Fury and Overscorch Rune are made at the Scorchforge from an older gear and an Ember Heart.",
+        ],
+      },
+    },
+    'Overseer of the Withered Grove': {
+      passives: [],
+      learns: [],
+      loot: {
+        categories: [
+          { label: 'Weapons', items: ['Deathbloom Weapon', 'Shadow Deathbloom Weapon'] },
+        ],
+        notes: [
+          'The Shadow Deathbloom weapons only drop under sky conditions.',
+        ],
+      },
+    },
     "Yar'Thul, The Blazing Dragon": {
       passives: [
         { name: 'Can Block',           description: 'This enemy can block attacks.' },
@@ -2549,12 +2785,12 @@
         { name: 'Step 4 — Soul Vault Wipe', description: 'Place a Void Key inside your Soul Vault, then wipe by any means. If all previous steps were completed correctly, your Petent tier will increase.' },
       ],
       learns: [
-        { name: 'Tier 1 — Rima',         type: 'Passive',
-          effect: 'Grants the item "Rima". Hold it out and say a location name to open a portal — you and your party can travel through it.\n\nLocations unlocked per trial:\n• Zombie Mushroom Trial → <button class="enc-desc-link" data-enc-nav="Caldera Town">Caldera</button>\n• Sand Golem Trial → <button class="enc-desc-link" data-enc-nav="Old Ruins">Ruins</button>, <button class="enc-desc-link" data-enc-nav="Sanctuary of Blades">Blades</button>, <button class="enc-desc-link" data-enc-nav="Mount Thul">Volcano</button>\n• Cursed Corpse Trial → <button class="enc-desc-link" data-enc-nav="Deeproot Canopy">Deeproot</button>, <button class="enc-desc-link" data-enc-nav="Westwood Heart">Westwood</button>, <button class="enc-desc-link" data-enc-nav="Cessgrounds">Cessgrounds</button>' },
-        { name: 'Tier 3 — Conisura',      type: 'Active', cost: 3, cooldown: 10, moveType: 'Magic', damage: 7, scaling: 'STR/ARC',
-          effect: 'Opens a rift on an enemy, sucking out all status effects currently applied to them, then exploding for damage.\n\nBase damage: 7. Increases by 3 per unique status absorbed, or 6 if the status was Hexed. All negative statuses on the target are removed on use.' },
-        { name: 'Tier 5 — Dominioneer',   type: 'Passive',
-          effect: 'Decreases all environmental damage slightly. (Currently bugged and non-functional.)\n\nInnate abilities:\n• You can now fight void trials at any time.\n• After completing a void trial, its linked locations are permanently unlocked on that character and persist through all future wipes.' },
+        { name: 'Tier 1 — Rima', type: 'Passive',
+          effect: 'Grants the item "Rima". Hold it out and say a location name to open a portal — you and your party can travel through it.\n\nLocations unlocked per trial:\n• Zombie Mushroom Trial → <button class="enc-desc-link" data-enc-nav="Caldera Town">Caldera</button>\n• Sand Golem Trial → <button class="enc-desc-link" data-enc-nav="Old Ruins">Ruins</button>, <button class="enc-desc-link" data-enc-nav="Sanctuary of Blades">Blades</button>, <button class="enc-desc-link" data-enc-nav="Mount Thul">Volcano</button>\n• Cursed Corpse Trial → <button class="enc-desc-link" data-enc-nav="Deeproot Canopy">Deeproot</button>, <button class="enc-desc-link" data-enc-nav="Westwood Heart">Westwood</button>, <button class="enc-desc-link" data-enc-nav="Cessgrounds">Cessgrounds</button>\n\nIt also gives a passive buff that depends on where you are:\n• The Crossing, Icerift Approach: Mulligan against a killing hit\n• Waving Sands, Handaconda: 5% chance to dodge attacks\n• Mount Thul, Yar\'Thul: 10% DR against Fire moves, lava immunity\n• Deeproot, Metrom\'s Vessel: 15% more drops\n• Cessgrounds, Thorian: Cursed is 10% weaker, 20% less cess anomaly damage\n• Deeproot Depths: falling into the void takes you back to the start, less void damage\n• Withered Grove: 20% more corruption gain\n• Tundra Outskirts: Cold builds up half as fast' },
+        { name: 'Tier 2 — Conisura', type: 'Active', cost: 3, cooldown: 10, moveType: 'Magic', damage: 5, scaling: 'STR/75 + ARC/75',
+          effect: 'Opens a rift on an enemy that swallows half of every negative status on them, then explodes.\n\nBase damage: 5, plus 4 per different effect, up to 10 of them. Hexed counts for double.' },
+        { name: 'Tier 3 — Dominioneer', type: 'Passive',
+          effect: 'Conisura stores the debuffs it swallows. After using it, a menu lets you turn them into a buff of your choice:\n\n• 10-24 debuffs: tier 1\n• 25-49 debuffs: tier 2\n• 50 or more: tier 3\n\nBuffs (tier 1 / 2 / 3):\n• +10 / 20 / 30% damage\n• +10 / 20 / 30% DR\n• +10 / 20 / 30% speed\n• +10 / 20 / 30% crit chance\n• 1 / 2 / 3 energy\n\nIt also opens every Rima location at once, and they stay through a wipe.' },
       ],
     },
     'Venia': {
@@ -2566,12 +2802,12 @@
         { name: 'Step 5 — Wipe',                 description: 'Wipe while still holding the Midas enchant and 50k gold on you. If all previous steps were completed correctly, your Venia tier will increase.' },
       ],
       learns: [
-        { name: 'Tier 1 — Muto',    type: 'Passive',
-          effect: 'Grants the item "Muto". Use it to sell artifacts for Primal Essence and purchase others. Primal Essence persists on your slot through wipes. Buy/sell ratio is roughly 1:3.5.\n\nPrices:\n• Memory Fragment / Soul Dust — 10 sell | 35 buy\n• Resplendent Essence / Dark Sigil — 100 sell | 350 buy\n• Shifting Hourglass — 100 sell | 245 buy\n• Reality Watch / Narthana\'s Sigil — 80 sell | 280 buy\n• Metrom\'s Amulet — 180 sell | 630 buy\n• Skyward Totem — ??? sell | 1,025 buy' },
-        { name: 'Tier 3 — Permuth', type: 'Active', cost: 2, cooldown: 10, moveType: 'Magic', duration: 2,
-          effect: 'Consumes 5% of your current HP and grants a random stat buff of 40% for 2 turns. ~50% chance to buff your highest invested stat, ~50% chance to buff another stat. Buffs to Endurance result in a defense buff instead. Fails if you don\'t have enough HP.\n\nNote: Stats shown in brackets are not included in stat buff calculations.' },
-        { name: 'Tier 5 — Venian',  type: 'Passive',
-          effect: 'After finishing a fight, you receive gold equal to 5× your current level. Your level is the only factor affecting the gold received.' },
+        { name: 'Tier 1 — Muto', type: 'Passive',
+          effect: 'Opens a shop of rare items: selling gives Primal Essence, buying costs it. It now covers every pseudo artifact, boss artifact and boss weapon (no event weapons).\n\nEvery item starts locked. Selling one copy of it in the Muto shop on the slot with Venia unlocks it for good.\n\nItems sell for a share of their buy price by tier. For an item that rolls T2-T5: T2 10%, T3 15%, T4 20%, T5 25%, T6 50%, unidentified 20%.' },
+        { name: 'Tier 2 — Permuth', type: 'Active', duration: 3,
+          effect: 'A Bonus Action: it does not end your turn. Pick one, each lasting 3 turns:\n\n• 500 gold: +40% to a random stat, leaning towards the ones you invested in (5 turn cooldown)\n• 2,000 gold: +30% to a stat of your choice (8 turn cooldown)\n• 1,250 gold: +15% to all your stats (10 turn cooldown)' },
+        { name: 'Tier 3 — Venian', type: 'Passive',
+          effect: 'You get more gold at the end of a fight than before the Winter update.\n\nVenian Coffer: stores up to 50,000 gold for Permuth, used before your own gold. It survives death and wipes, but cannot be taken back out.' },
       ],
     },
     'Astra': {
@@ -2584,11 +2820,41 @@
       ],
       learns: [
         { name: 'Tier 1 — Starborn', type: 'Passive',
-          effect: 'Whenever you land a critical hit or apply a status effect, you spawn a miniature star. You can hold up to 8 stars at once. Stars are consumed by abilities gained at later tiers.' },
-        { name: 'Tier 3 — Edo',      type: 'Active', cost: 1, cooldown: 8, moveType: 'Magic', duration: 5,
-          effect: 'Requires at least 5 stars active. Consumes 5+ stars to grant everyone on your team a random positive effect.\n\nPossible effects: cleanse, heal, speed boost, defense buff, or increased enchant proc chance.' },
-        { name: 'Tier 5 — Utor',     type: 'Active', cost: 1, cooldown: 7, moveType: 'Magic',
-          effect: 'Consumes 2–4 of your stars to restore HP and energy.\n\n• 2 stars → 5% max HP restored\n• 3 stars → 10% max HP restored\n• 4 stars → 15% max HP restored + 2 energy\n\nAffected by both Incoming and Outgoing heal stats.' },
+          effect: 'Critting or applying debuffs gives you stars, up to 8. Your other Astra moves spend them. Your stars now show in the UI next to Corrupt Energy.' },
+        { name: 'Tier 2 — Edo', type: 'Active',
+          effect: 'Spends stars on a buff for you and all your allies. Only one can be active at a time:\n\n• 2 stars: +10% speed for 3 turns (3 turn cooldown)\n• 3 stars: +15% DR for 3 turns (6 turn cooldown)\n• 5 stars: +10% flat enchant proc chance for 3 turns (6 turn cooldown)\n• 6 stars: cleanses basic debuffs (6 turn cooldown)\n• 8 stars: 20% heal for the team (8 turn cooldown)' },
+        { name: 'Tier 3 — Utor', type: 'Active', cooldown: 6,
+          effect: 'Spends all your stars on one effect for yourself. The more stars, the stronger it is: tier 1 from 1, tier 2 from 4, tier 3 at 8.\n\n• Heal: 10 / 20 / 30% HP\n• Energy: 2 / 3 / 4\n• Both: 5% HP and 1 energy / 10% HP and 1 energy / 15% HP and 2 energy' },
+      ],
+    },
+    'Tempurus': {
+      innatePassives: [],
+      learns: [
+        { name: 'Tier 1 — World Chronos', type: 'Passive',
+          effect: 'Paradoxical Plication: dodging, a perfect QTE, taking or dealing damage, or doing an action records its time in a Temporal Anchor. You hold up to 6, each for 12 turns. Tiers 2 and 3 spend them. If you would die, 3 can be sealed for good to save you, or they serve as an execution threshold, up to 7.5% on bosses and 35% on enemies.\n\nSpace Time Space: creates a World Time key and opens the World Time Space for everyone within 100 studs. It heals you to full, starts your next combat at max energy and prevents encounters while it is held. You can meditate in it.' },
+        { name: 'Tier 2 — Retrograde', type: 'Active', cooldown: 16, damage: 6, scaling: 'ARC/80 + SPD/80',
+          effect: 'Needs at least 3 Temporal Anchors. Stops the combat for 2 turns (3-4 Anchors) or 3 turns (5-6 Anchors). Meanwhile you can cleanse negative statuses, return your HP to what it was at the start of the fight, gain max energy, or damage all enemies.\n\nBase damage: 6, plus 3 per Anchor.' },
+        { name: 'Tier 3 — Speaker of Eras', type: 'Passive',
+          effect: 'In the first 10 turns of a fight you deal between -5% and +15% bonus true damage. In the next 10 turns, rewards are doubled. After 30 turns you regenerate +1 energy, and your energy cap shifts between -1 and +2. Then it starts over. It runs 5 times as fast in the World Time Space.' },
+        { name: 'Tier 3 — Soul Time and Shatter', type: 'Active',
+          effect: 'Needs 6 Anchors. Your cooldowns go down by 2 for 3 turns, then up by 2 for 3 turns. If you choose not to use a skill meanwhile, you create a body double with half your Anchors, half your skills at random and half your max energy. It fights as a summon with your stats, gears and health, and what it has left comes back to you.\n\nSpeaker of Eras does not work until this is off cooldown again.' },
+      ],
+    },
+    'Ferrea': {
+      innatePassives: [],
+      learns: [
+        { name: 'Tier 1 — Blade Lineage', type: 'Passive',
+          effect: '+2.5% damage and outgoing healing for each Blade on the field; dual wielding counts as two. It gets 25% less effective for every 10 Blades, down to 25%. At tier 3 your allies share it.' },
+        { name: 'Tier 1 — Soulformed Steel', type: 'Active', cost: 0, cooldown: 15, duration: 3,
+          effect: 'Switch to another Blade from your inventory for 3 turns, using its effects, stats and shards.' },
+        { name: 'Tier 2 — Unison Raid', type: 'Active', cost: 2, cooldown: 12,
+          effect: 'A Bonus Action. You and your Blade-wielding allies Strike the target up to 5 times in total, you first if the count is uneven. Each one counts as a normal Strike.\n\nA Swordmancer gets 1 energy back and strikes with Aria, hitting everyone up to 5 times, and calls Broken Blades to the field: 3 plus the number of enemies.' },
+        { name: 'Tier 2 — Master of Shards', type: 'Passive',
+          effect: 'Add or remove weapon shards anywhere, for free. At tier 3 you can merge weaker shards into stronger ones.' },
+        { name: 'Tier 3 — Eonic Perspicacity', type: 'Active', cost: 2, cooldown: 10,
+          effect: 'On yourself: 10% of your highest stat is added to your 3 lowest stats. On an ally: they gain 10% of their highest stat, and 5% of the median of yours. The target also gets your Blade Lineage bonus, or a 50% boost to it if that is you.\n\nA Swordmancer adds 5% of the highest stat to all 5 stats, heals the ally for the stats given, and calls 5 Broken Blades to the field.' },
+        { name: 'Tier 3 — Expert Learning', type: 'Passive',
+          effect: 'Teleport to your super class trainer at any time.' },
       ],
     },
   };
@@ -3048,7 +3314,6 @@
     'Everbeating Drum':      'Everbeating Drums',
     'Grain of Balance':      'Grain Of Balance',
     'Band Of Crushing Force':'Band of Crushing Force',
-    'Lethal Blackajck':      'Lethal Blackjack',
     "Pathfinder's Mark":     'Pathfinder Mark',
     'Ramzicon Idol':         'Ramizcan Idol',
     'Shattered Clockhand':   'Shattered Clock Hand',
@@ -5192,6 +5457,24 @@
     const extrasEl = document.getElementById('enc-class-extras');
     if (extrasEl) {
       extrasEl.innerHTML = '';
+      if (type === 'Super Class') {
+        // Reference text from js/data-evolutions.js.
+        const addCards = (title, list) => {
+          if (!list?.length) return;
+          const label = document.createElement('div');
+          label.className = 'enc-moves-label';
+          label.textContent = title;
+          extrasEl.appendChild(label);
+          list.forEach(v => {
+            const row = document.createElement('div');
+            row.className = 'enc-passive-row';
+            row.innerHTML = `<span class="enc-passive-name">${v.name}</span><span class="enc-passive-desc">${v.desc.replace(/\n/g, '<br>')}</span>`;
+            extrasEl.appendChild(row);
+          });
+        };
+        addCards('Masteries', window.CLASS_MASTERY_NOTES?.[name]);
+        addCards('Evolutions', window.CLASS_EVOLUTIONS?.[name]);
+      }
       if (name === 'Venia') {
         const btn = document.createElement('button');
         btn.className = 'vt-open-btn';

@@ -85,9 +85,9 @@
   // Only superclasses are selectable
   const ALL_CLASSES = [
     '─ Order ─',
-    'Ranger (Or)', 'Paladin (Or)', 'Elementalist (Or)', 'Monk (Or)', 'Saint (Or)', 'Citadel (Or)',
+    'Ranger (Or)', 'Paladin (Or)', 'Elementalist (Or)', 'Monk (Or)', 'Saint (Or)', 'Citadel (Or)', 'Peacekeeper (Or)',
     '─ Neutral ─',
-    'Rogue (N)', 'Blade Dancer (N)', 'Hexer (N)', 'Brawler (N)', 'Lancer (N)', 'Arbiter (N)', 'Lionheart (N)',
+    'Rogue (N)', 'Blade Dancer (N)', 'Hexer (N)', 'Brawler (N)', 'Lancer (N)', 'Arbiter (N)', 'Lionheart (N)', 'Thaumaturge (N)',
     '─ Chaotic ─',
     'Assassin (Ch)', 'Berserker (Ch)', 'Necromancer (Ch)', 'Darkwraith (Ch)', 'Impaler (Ch)', 'Apostate (Ch)'
   ];

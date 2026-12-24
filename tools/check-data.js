@@ -209,45 +209,42 @@ for (const c of keys(cls.classMoves)) {
   if (!encSet.has(norm(c))) note('class-no-encyclopedia', { class: norm(c) });
 }
 
-// 6. Share-link bit-width headroom.
+// 6. Share-link field headroom.
 //
-// _packState writes each item index at a width derived from its list's length
-// (`_wb(list.length)`). Growing a list past a power of two therefore widens the
-// field and shifts every field after it — silently invalidating every share
-// link ever generated. Nothing else in the codebase notices; users just find
-// their saved links decode to the wrong build.
-//
-// So: fail while there is still room to plan, not after the boundary is crossed.
-function wb(n) { let b = 1; while ((1 << b) <= n) b++; return b; }
+// _packState writes each item's index in a fixed number of bits, SHARE_BITS in
+// js/builder.js (format 2). A list that outgrows its field would write a number
+// that does not fit, and the link would decode to the wrong build with nothing
+// failing. Widening a field breaks every link made so far, so a list that gets
+// close needs a new format version, not a bigger number.
+const SHARE_BITS = extractLiteral(read('js/builder.js'), 'SHARE_BITS') || {};
 
 const ENCODED_LISTS = {
-  races:      keys(builder.races).length,
-  marks:      keys(builder.markItems).length,
-  enchants:   keys(builder.enchantItems).length,
-  artifacts:  keys(builder.artifactItems).length,
-  shards:     keys(builder.shardItems).length,
-  armour:     keys(builder.armourItems).length,
-  gears:      (() => {
+  race:   keys(builder.races).length,
+  mark:   keys(builder.markItems).length,
+  ench:   keys(builder.enchantItems).length,
+  art:    keys(builder.artifactItems).length,
+  shard:  keys(builder.shardItems).length,
+  arm:    keys(builder.armourItems).length,
+  gear:   (() => {
     const gs = extractLiteral(read('js/builder.js'), 'gearSeries');
     return (gs && !gs.__error && !gs.__missing)
       ? Object.values(gs).flat().length : 0;
   })(),
 };
-// Warn once a list is within this many entries of widening its field.
+// Warn once a list is within this many entries of filling its field.
 const WIDTH_MARGIN = 8;
 
 for (const [label, count] of Object.entries(ENCODED_LISTS)) {
   if (!count) continue;
-  // wi() writes idx+1, so the largest value written is `count`.
-  const bits = wb(count);
-  const nextBoundary = 1 << bits;          // count must stay below this
-  const room = nextBoundary - count;
+  const bits = SHARE_BITS[label];
+  // The index is written plus one (0 = nothing), so `count` is the largest value.
+  const room = bits ? (1 << bits) - 1 - count : -1;
   if (room <= WIDTH_MARGIN) {
     note('bit-width-headroom', {
       item: label,
-      source: count + ' entries, ' + bits + ' bits',
-      why: 'only ' + room + ' more before the field widens to ' + (bits + 1) +
-           ' bits and every existing share link breaks',
+      source: count + ' entries, ' + (bits || 'no') + ' bits',
+      why: bits ? 'only ' + room + ' more fit before share links need a new format version'
+                : 'no SHARE_BITS entry found for this list',
     });
   }
 }
@@ -286,7 +283,7 @@ const titles = {
   'class-no-encyclopedia':'Class has moves but no encyclopedia entry',
   'same-text-two-types': 'Same name filed under two types with identical text (likely one entity duplicated)',
   'dead-alias':          'Alias map key matches no encyclopedia entry',
-  'bit-width-headroom':  'Share-link field is close to widening — adding more will break every existing link',
+  'bit-width-headroom':  'Share-link field is nearly full — plan a new link format before adding many more',
 };
 
 console.log('\n' + problems.length + ' issue(s):');
