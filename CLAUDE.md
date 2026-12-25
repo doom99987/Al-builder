@@ -268,14 +268,21 @@ which also reach the Luck row and crit chance).
   `getActiveDmgTerms` / `getStatusMultiplier` / the crit readouts read it. Add a
   new "+X% per stack" item there, not as a new layer. `skip: true` says the
   item's own text must not become an automatic row.
-- **Text only**: class evolutions and the bow supers' masteries
-  (`js/data-evolutions.js`; the tree layout was not published, so those masteries
-  are not in `masteryClassData`), Swordmancer, Fisher, the Usury form, Corrupt
+- **Text only**: class evolutions and Thaumaturge's masteries
+  (`js/data-evolutions.js`; its tree layout is not known, so they are not in
+  `masteryClassData`), what an arrow does by itself, Swordmancer, Fisher, the Usury form, Corrupt
   Cards, Books of Command, Primus, and the new bosses' numbers.
 - The seven weapon sets are one entry each ("Snowchime Weapon", type "Any type"):
   the notes never name the single weapons.
 - `GEAR_RENAMES` (builder) and `BK_RENAMED` (bank) carry renamed items in saved
   data: Lethal Blackjack is now Natural 21.
+- **Arrows** are an `offhandSeries` of their own, after Shields. A new off-hand item
+  (a shield too) goes in a new series after them: links store positions.
+- `masteryMove` (`js/builder.js`) is where a Peacekeeper mastery changes a move's
+  hits; the move list and the working both read it.
+- Marksman and Peacekeeper numbers follow the in-game cards (helpers' Trello,
+  2026-12-25) where they differ from the patch notes: Shoot 7 base, +10% damage
+  with bows, Blinding Light 1% a stack, Holy Seekers ARC/75.
 - Blooming Eye's defence pierce is not calculated: the calculator models no enemy
   defence.
 

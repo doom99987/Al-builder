@@ -1213,7 +1213,11 @@ const counterState = {};   // row name -> counter value; missing = the row's sta
 const _ownMove  = m => !isSummonAttack(m);
 const _moveCost = m => parseInt(m.cost, 10) || 0;
 const _isMove   = name => m => m.name === name;
+// One hit per target. Heaven Piercer's other hits are bounces off that one hit,
+// so what a single-hit move gets reaches all of them (reported from play).
+const _singleHit = m => m.name === "Heaven Piercer" || !/[x+]/i.test(String(m.damage));
 const _seedPowerRow = name => ({ name: `${name}: Corrupt Power`, dmg: n => n / 5, min: 25, max: 100, step: 25, start: 100, count: "Corrupt Power spent (in a form)" });
+const HEAVEN_CHARGES = "Heaven Piercer: charges";
 const COUNTER_ROWS = {
   // Winter event gears
   "Lost Light":        [{ dmg: n => 1.5 * n, outHeal: n => 1.5 * n, types: ["Holy"], max: 10, start: 10, count: "statuses held", note: "Holy" }],
@@ -1221,7 +1225,7 @@ const COUNTER_ROWS = {
   "Elven Tidings":     [{ heal: n => 7.5 * n, max: 10, start: 10, count: "turns unhurt" }],
   "Snowflake Charm":   [{ dmg: n => 5 * n, max: 6, start: 6, count: "turns applying Cold" }],
   "Woven Mistletoe":   [{ heal: 25 }],
-  "Icicle Spine":      [{ dmg: n => 1.5 * n, max: 25, start: 25, count: "Icicles used", applies: m => _ownMove(m) && !/[x+]/i.test(String(m.damage)), note: "single-hit moves" }],
+  "Icicle Spine":      [{ dmg: n => 1.5 * n, max: 25, start: 25, count: "Icicles used", applies: m => _ownMove(m) && _singleHit(m), note: "single-hit moves" }],
   // Tundra Outskirts gears
   "Freeze Ring":       [{ dmg: 10, note: "attack after meditating" }],
   "Frigid Stave":      [{ dmg: n => 10 * n, max: 5, start: 5, count: "Freezing on you" }],
@@ -1245,6 +1249,7 @@ const COUNTER_ROWS = {
   "Lucky Horns":       [{ proc: 40 }],
   // Weapon sets
   "Emberwrought":      [{ dmg: [25, 35], max: 2, count: "1 = applies Burn, 2 = Ghostflame" }],
+  "Ashreaped":         [{ proc: 33 }],
   "Cinderscorn":       [{ dmg: 20 }],
   "Wildcard":          [{ dmg: 10, note: "used at 5+ energy" }],
   "Deathbloom":        [{ dmg: n => 5 * n, max: 5, start: 5, count: "Seeds" }, _seedPowerRow("Deathbloom")],
@@ -1259,8 +1264,11 @@ const COUNTER_ROWS = {
   // the whole bonus losing 25% at 10, 20 and 30 Blades.
   "Blade Lineage":     [{ dmg: n => bladeLineagePct(n), outHeal: n => bladeLineagePct(n), max: 40, start: 5, count: "Blades on the field" }],
   // Classes
+  // Its crit chance follows your HP and is always counted (deadeyeCritPct).
+  "Deadeye":           [{ dmg: 10, applies: _ownMove, note: "with a bow" }],
   "Predation":         [{ skip: true }],
-  "Blinding Light":    [{ dmg: n => 2 * n, max: 10, start: 10, count: "Blinded on the target" }],
+  "Heaven Piercer Proficiency": [{ name: HEAVEN_CHARGES, dmg: n => 10 * n, max: 3, start: 3, count: "charges, each adds a bounce", applies: _isMove("Heaven Piercer"), note: "Heaven Piercer" }],
+  "Blinding Light":    [{ dmg: n => n, max: 10, start: 10, count: "Blinded on the target" }],
   "Sun Sigil":         [{ crit: 25, note: "the hit that detonates it" }],
   "Divination":        [{ dmg: n => n, min: 0, max: 50, step: 5, start: 30, count: "damage %: 50 minus the % HP your team lost" }],
   "Bear Witness":      [{ name: "Tremble", dmg: 10, crit: 20, note: "after a 10+ base damage hit" }],
@@ -1278,6 +1286,7 @@ const COUNTER_ROWS = {
   "Final Goodbye":     [{ skip: true }],
   "Raise Dead Proficiency": [{ skip: true }],
   // Races
+  "Burning Fury":      [{ dmg: 15, note: "while you have Burning, Ghostflame or Inferno" }],
   "Carnivore":         [{ dmg: 10, applies: m => _ownMove(m) && _moveCost(m) >= 1, note: "moves costing 1+" }],
   "Overwinter":        [{ skip: true }],
   "Black Garden Blood":[{ name: "True Poison", target: 5 }],
@@ -1359,6 +1368,21 @@ function deadeyeCritPct() {
   try {
     return classPicker.value === "Marksman" ? 15 * Math.max(0, (playerHpPct - 50) / 50) : 0;
   } catch (e) { return 0; }
+}
+
+// Peacekeeper's masteries that change a move's hits: a fuller Seeker volley
+// (cap 8), 3 base a Holy-Blitz arrow, and one more 6-damage bounce for each
+// Heaven Piercer charge while its row is on. Every other move comes back as is.
+function masteryMove(m) {
+  if (superPicker.value !== "Peacekeeper (Or)") return m;
+  let damage = m.damage;
+  if (m.name === "Holy Seekers" && masteryState["lm1"]) damage = "1.5x8";
+  if (m.name === "Holy-Blitz" && masteryState["lm2"]) damage = "3x5";
+  if (m.name === "Heaven Piercer") {
+    const row = dmgBonusPassives.find(p => p.row && p.row.name === HEAVEN_CHARGES && dmgBonusActive[p.key]);
+    damage = "12" + "+6".repeat(2 + (row ? counterValue(row.row) : 0));
+  }
+  return damage === m.damage ? m : { ...m, damage };
 }
 
 // Flat stats that come and go in a fight: Crystalized Star's Luck a crit, and
@@ -3702,6 +3726,31 @@ const offhandSeries = {
     "Thoreo":             { type: "Shield" },
     "Ghostgrave Shield":  { type: "Shield" },
   },
+  // Winter update (2026-12-25): for the bow classes. A new off-hand item goes in a
+  // series after this one: share links index weapons by position.
+  "Arrows": {
+    "Ferrus Arrow":             { type: "Arrow" },
+    "Blacksteel Arrow":         { type: "Arrow" },
+    "Corealloy Arrow":          { type: "Arrow" },
+    "Dragonbone Arrow":         { type: "Arrow" },
+    "Blightwood Arrow":         { type: "Arrow" },
+    "Sun Arrow":                { type: "Arrow" },
+    "Darkblood Arrow":          { type: "Arrow" },
+    "Sandstone Arrow":          { type: "Arrow" },
+    "Primordial Arrow":         { type: "Arrow" },
+    "Icerind Arrow":            { type: "Arrow" },
+    "Ivory Arrow":              { type: "Arrow" },
+    "Candykiller Arrow":        { type: "Arrow" },
+    "Ghostgrave Arrow":         { type: "Arrow" },
+    "Timelocked Arrow":         { type: "Arrow" },
+    "Wildcard Arrow":           { type: "Arrow" },
+    "Deathbloom Arrow":         { type: "Arrow" },
+    "Snowchime Arrow":          { type: "Arrow" },
+    "Ashreaped Arrow":          { type: "Arrow" },
+    "Cinderscorn Arrow":        { type: "Arrow" },
+    "Emberwrought Arrow":       { type: "Arrow" },
+    "Shadow Deathbloom Arrow":  { type: "Arrow" },
+  },
 };
 
 // --- Shared weapon passives ---
@@ -3734,6 +3783,7 @@ const cinderscornWepPassive = mkPassive("Cinderscorn", "Allows the use of weapon
 const wildcardWepPassive = mkPassive("Wildcard", "Allows the use of weapon locked skills in respect to their weapon type.\n\nApplies Fated depending on the energy you have right before paying for a damage move:\n\n• 0: 10 to the target, 3 to you\n• 1: 8 to the target, 3 to you\n• 2: 8 to the target, 2 to you\n• 3: 10 to the target, 1 to you\n• 4: 15 to the target, 2 to you\n• 5: 18 to the target, and a 10% damage or DR boost\n• 6: 25 to the target, and a 10% damage and DR boost for 3 turns\n\nEvery energy used beyond this point applies 5 more.");
 const deathbloomWepPassive = mkPassive("Deathbloom", "Allows the use of weapon locked skills in respect to their weapon type.\n\nEach move plants a Seed in its target. Each Seed gives you a +5% damage buff.\n\nAt 5 Seeds, or when the target dies, they bloom: your party heals 2% max HP per Seed, or 4% if the target died. Extra healing becomes Shield HP, up to 20% of max HP.\n\nGives you Seed Throw, which throws a Seed at an enemy.\n\nIn a Corruption Form: also spends up to 100 Corrupt Power for up to a +20% damage buff for 3 turns, and gives 5 Corrupt Energy per turn for 5 turns.");
 const shadowDeathbloomWepPassive = mkPassive("Shadow Deathbloom", "Allows the use of weapon locked skills in respect to their weapon type.\n\nEach move plants a Seed in you, up to 5. Each one gives a +4% damage buff but drinks 1% of your current HP per turn.\n\nWhen you drop below 30% health they bloom: each Seed heals you for 4% max HP and deals 3 base Dark damage, split between all enemies.\n\nGives you Seed Throw, which throws a Seed at an enemy.\n\nIn a Corruption Form: also spends up to 100 Corrupt Power for up to a +20% damage buff for 3 turns, and gives 5 Corrupt Energy per turn for 5 turns.\n\nA thrown Seed counts as your own and does not drink your HP.");
+const arrowPassive = mkPassive("Arrow", "Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge.\n\nWhat an arrow does by itself is not known yet, so it changes no numbers here.");
 const ivoryWepPassive      = mkPassive("Ivory",     "Allows the use of weapon locked skills in respect to their weapon type.\n\nIncreases your luck stat by X amount.\n\nCritical attacks have a ~15% chance to grant you 1 energy and heal you by 5% of your max hp. (can only happen twice in one turn)");
 
 function w(passive) { return { learns: passive ? [passive] : [] }; }
@@ -3866,6 +3916,28 @@ const weaponMoves = {
   "Wildcard Weapon":         w(wildcardWepPassive),
   "Deathbloom Weapon":       w(deathbloomWepPassive),
   "Shadow Deathbloom Weapon":w(shadowDeathbloomWepPassive),
+  // Arrows: what one does by itself is not published, so none computes anything.
+  "Ferrus Arrow":             w(arrowPassive),
+  "Blacksteel Arrow":         w(arrowPassive),
+  "Corealloy Arrow":          w(arrowPassive),
+  "Dragonbone Arrow":         w(arrowPassive),
+  "Blightwood Arrow":         w(arrowPassive),
+  "Sun Arrow":                w(arrowPassive),
+  "Darkblood Arrow":          w(arrowPassive),
+  "Sandstone Arrow":          w(arrowPassive),
+  "Primordial Arrow":         w(arrowPassive),
+  "Icerind Arrow":            w(arrowPassive),
+  "Ivory Arrow":              w(arrowPassive),
+  "Candykiller Arrow":        w(arrowPassive),
+  "Ghostgrave Arrow":         w(arrowPassive),
+  "Timelocked Arrow":         w(arrowPassive),
+  "Wildcard Arrow":           w(arrowPassive),
+  "Deathbloom Arrow":         w(arrowPassive),
+  "Snowchime Arrow":          w(arrowPassive),
+  "Ashreaped Arrow":          w(arrowPassive),
+  "Cinderscorn Arrow":        w(arrowPassive),
+  "Emberwrought Arrow":       w(arrowPassive),
+  "Shadow Deathbloom Arrow":  w(arrowPassive),
   // Halloween shields: the set passive (Damage Reduction not known yet)
   "Thoreo":                w(candyWepPassive),
   "Ghostgrave Shield":     w(ghostgraveWepPassive),
@@ -4974,7 +5046,8 @@ const CLASS_GOLD_COST = {
   "Rogue (N)": 3750, "Hexer (N)": 3750, "Lancer (N)": 3750,
   "Blade Dancer (N)": 3750, "Brawler (N)": 3750,
   "Lionheart (N)": 6250, "Arbiter (N)": 6250,
-  // Winter update: 625 a skill. Marksman's and Fisher's prices are not published.
+  // Winter update: 625 a skill, Marksman 125. Fisher's price is not published.
+  "Marksman": 500,
   "Peacekeeper (Or)": 3125, "Thaumaturge (N)": 3750,
   "Assassin (Ch)": 2000, "Berserker (Ch)": 2000, "Necromancer (Ch)": 2000,
   "Darkwraith (Ch)": 2000, "Impaler (Ch)": 2400, "Apostate (Ch)": 3125,
@@ -5788,7 +5861,7 @@ function toggleDmgDetail(rowEl, idx, forceOpen = false) {
   if (!detail || !detail.classList.contains("dc-detail")) return;
   if (!forceOpen && detail.style.display !== "none") { detail.style.display = "none"; rowEl.classList.remove("dc-row-open"); return; }
 
-  const m = dmgCalcMoveList[idx];
+  const m = masteryMove(dmgCalcMoveList[idx]);
   const scalings = parseScaling(m.scaling);
 
   // Withered Grove §12, per hit:
@@ -7795,6 +7868,8 @@ function setPlayerHp(val) {
   // Update the Bloody Berserker bonus display live
   const bersEl = document.querySelector(".dc-bonus-row[data-bloody-bers] .dc-bonus-pct");
   if (bersEl) bersEl.textContent = `+${100 - playerHpPct}%`;
+  const eyeEl = document.getElementById("dc-deadeye-crit");
+  if (eyeEl) eyeEl.textContent = `+${+deadeyeCritPct().toFixed(1)}%`;
   updatePecents(); recalcOpenDetails();
 }
 
@@ -8012,6 +8087,9 @@ function renderDmgBonusSection() {
     if (isStellianCore) {
       const _scHpOk = playerHpPct >= 95;
       html += `<div class="dc-rage-slider-row" style="font-size:11px;color:#aaa;padding:2px 0 4px 24px;">Also grants <span style="color:${_scHpOk ? '#e0c97a' : '#666'}">+15% Crit chance</span> ${_scHpOk ? '(active — HP ≥ 95%)' : `(inactive — HP ${playerHpPct}% < 95%)`}</div>`;
+    }
+    if (p.name === "Deadeye") {
+      html += `<div class="dc-rage-slider-row" style="font-size:11px;color:#aaa;padding:2px 0 4px 24px;"><span>Also grants <span id="dc-deadeye-crit" style="color:#e0c97a">+${+deadeyeCritPct().toFixed(1)}%</span> Crit chance at your HP (always counted; full at 100% HP, nothing at 50%). Move the HP slider above to change it.</span></div>`;
     }
     if (isCoagNail) {
       html += `<div class="dc-energy-section" style="margin:4px 0 6px 0">
@@ -9125,7 +9203,7 @@ function renderDmgCalc() {
       m.category !== "Buff" &&
       m.damage !== undefined &&
       /^\d/.test(String(m.damage))
-    )),
+    )).map(masteryMove),
     ..._sheeaExtraMoves.filter(m => m.damage !== undefined && /^\d/.test(String(m.damage)))
   ];
 
@@ -9905,6 +9983,49 @@ const masteryClassData = {
     }
   },
   // Apostate (Ch), 2026-12-03: Speed start, Luck left, Endurance middle, Strength right.
+  // From a player's report and the in-game cards (2026-12-25).
+  "Peacekeeper (Or)": {
+    branches: { red: "Speed", green: "Luck", blue: "Arcane" },
+    branchStats: { shared: "end", red: "spd", green: "lck", blue: "arc" },
+    branchMultipliers: { blue: 1.15 },
+    nodes: {
+      s1:  { name: "Endurance Node" },
+      s2:  { name: "Endurance Node" },
+      s3:  { name: "Endurance Node" },
+      s4:  { name: "Endurance Node" },
+      l1:  { name: "Speed Node" },
+      l2:  { name: "Speed Node" },
+      l3:  { name: "Speed Node" },
+      l4:  { name: "Speed Node" },
+      l5:  { name: "Speed Node" },
+      l6:  { name: "Speed Node" },
+      l7:  { name: "Speed Node" },
+      l8:  { name: "Speed Node" },
+      l9:  { name: "Speed Node" },
+      lm1: { name: "Seekers+++", desc: "Your Holy Seeker cap goes up to 8. Attacks have a 50% chance per NRG they cost to give an extra Seeker." },
+      lm2: { name: "Holy-Blitz Proficiency", desc: "Each hit of Holy-Blitz gives 1 Holy Seeker. Its base damage per arrow goes up to 3." },
+      c1:  { name: "Luck Node" },
+      c2a: { name: "Luck Node" },
+      c2b: { name: "Luck Node" },
+      c3a: { name: "Luck Node" },
+      c4:  { name: "Luck Node" },
+      c5a: { name: "Luck Node" },
+      c5b: { name: "Luck Node" },
+      cm1: { name: "Resourceful Seekers", desc: "When you fire Seekers, you have a 33.3% chance per Seeker fired to get one back." },
+      cm2: { name: "Sun Sigil Proficiency", desc: "If Sun Sigil is detonated while you have 4 or more Holy Seekers, a new Sigil is placed on the target right away. It can go off from your next turn." },
+      r1:  { name: "Arcane Node" },
+      r2:  { name: "Arcane Node" },
+      r3:  { name: "Arcane Node" },
+      r4:  { name: "Arcane Node" },
+      r5:  { name: "Arcane Node" },
+      r6:  { name: "Arcane Node" },
+      r7:  { name: "Arcane Node" },
+      r8:  { name: "Arcane Node" },
+      r9:  { name: "Arcane Node" },
+      rm1: { name: "P-Seekers", desc: "The base proc coefficient of Holy Seekers goes from 0.5 to 0.75." },
+      rm2: { name: "Heaven Piercer Proficiency", desc: "Heaven Piercer no longer fires on use. Charge it up to 3 times: +10% damage and +1 bounce per charge. The first charge comes from casting it, the next two from Meditating. It fires at max charge, or early if you recast it." },
+    }
+  },
   "Apostate (Ch)": {
     branches: { red: "Luck", green: "Endurance", blue: "Strength" },
     branchStats: { shared: "spd", red: "lck", green: "end", blue: "str" },
@@ -10098,15 +10219,16 @@ function renderMasteryInfoSection() {
   }).join("");
 }
 
-// The chosen super's evolutions (js/data-evolutions.js), and the masteries of the
-// two bow supers, whose tree layout is not published. Reference text only.
+// The chosen super's evolutions (js/data-evolutions.js), and Thaumaturge's
+// masteries, whose tree layout is not known. Reference text only.
 function renderEvolutionSection() {
   const section = document.getElementById("evolution-info-section");
   const content = document.getElementById("evolution-info-content");
   if (!section || !content) return;
   const sup = superPicker?.value || "";
   const evos = window.CLASS_EVOLUTIONS?.[sup] || [];
-  const masteries = window.CLASS_MASTERY_NOTES?.[sup] || [];
+  // Only a super with no tree to pick them from needs its masteries listed here.
+  const masteries = masteryClassData[sup] ? [] : window.CLASS_MASTERY_NOTES?.[sup] || [];
   if (!evos.length && !masteries.length) { section.style.display = "none"; return; }
   const cards = list => list.map(e => `<div class="mastery-passive-card">
       <div class="mastery-passive-name">${e.name}</div>

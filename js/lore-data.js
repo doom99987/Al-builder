@@ -280,7 +280,7 @@
           weapons.push({ type, e: makeEntry('weapon', set, 0, [name, name + 's']) });
           return;
         }
-        const alts = series === 'Unique' || series === 'Shields' ? [] : [series + ' ' + type];
+        const alts = series === 'Unique' || series === 'Shields' || series === 'Arrows' ? [] : [series + ' ' + type];
         if (series === 'Dragon') alts.push('Dragon Bone ' + type, 'Dragonbone ' + type);
         if (series === 'Blight') alts.push('Blightrock ' + type);
         const fame = series === 'Ferrus' ? 0.8 : /Dragon|Blight|Sun|Primordial/.test(series) ? 0.5
@@ -288,7 +288,7 @@
         weapons.push({ type, e: makeEntry('weapon', name, fame, alts) });
       });
     }));
-    const PLURAL = { Gauntlets: 'a set of gauntlets or cestus', Axe: 'an axe', Staff: 'a staff', Shield: 'a shield' };
+    const PLURAL = { Gauntlets: 'a set of gauntlets or cestus', Axe: 'an axe', Staff: 'a staff', Shield: 'a shield', Arrow: 'an arrow' };
     add('weapon-winter', 'weapons', 'Name a weapon set added in the Winter update',
         weapons.filter(w => w.type === 'Any type').map(w => w.e));
     Array.from(new Set(weapons.map(w => w.type))).filter(t => t !== 'Any type').forEach(t => {

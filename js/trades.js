@@ -371,6 +371,14 @@
       'Icerind Shield', 'Sandstone Shield', 'Primordial Shield', 'Ivory Shield',
       'Thoreo', 'Ghostgrave Shield',
     ]},
+    { group: 'Arrows', items: [
+      'Ferrus Arrow', 'Blacksteel Arrow', 'Corealloy Arrow', 'Dragonbone Arrow',
+      'Blightwood Arrow', 'Sun Arrow', 'Darkblood Arrow', 'Sandstone Arrow',
+      'Primordial Arrow', 'Icerind Arrow', 'Ivory Arrow', 'Candykiller Arrow',
+      'Ghostgrave Arrow', 'Timelocked Arrow', 'Wildcard Arrow', 'Deathbloom Arrow',
+      'Snowchime Arrow', 'Ashreaped Arrow', 'Cinderscorn Arrow', 'Emberwrought Arrow',
+      'Shadow Deathbloom Arrow',
+    ]},
     { group: 'Gear — Boss Drops', items: [
       'Gelat Band', 'Tear Blood Crystal', "Ptera's Heart", 'DeathBeak Dagger',
       'Blazing Perforator', "Yar'thul's Wrath", 'Frostburned Rune', 'Vow of Ruin',

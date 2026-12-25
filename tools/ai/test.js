@@ -8325,6 +8325,49 @@ describe('winter update', () => {
     eq([5, 10, 20, 40].map(blades).join(), '12.5,18.75,25,25', 'Blade Lineage');
   });
 
+  it('the reports of 2026-12-25: Ashreaped, Deadeye, Burning Fury and Heaven Piercer have rows that reach the hit', () => {
+    const near = patchSite.near;
+    const moves = c => new Function(read('js/data-class-moves.js') + '\nreturn classMoves;')()[c].learns;
+    const move = (c, n) => moves(c).find(m => m.name === n);
+    const HP = move('Peacekeeper (Or)', 'Heaven Piercer'), blitz = move('Peacekeeper (Or)', 'Holy-Blitz'), shoot = move('Marksman', 'Shoot');
+    const on = names => { const s = additiveSite();
+      s('__rows(' + JSON.stringify(names) + '.flatMap(n => COUNTER_ROWS[n]).map((row, i) => ({ key: "c" + i, name: row.name, row })))'); return s; };
+    const mult = (s, m) => s('getDmgMulti')(m, m.moveType, 0).mult;
+    near(on(['Ashreaped'])('getStatusMultiplier')('Physical').mult, 1.33, "Ashreaped's bonus hit");
+    near(mult(on(['Deadeye']), shoot), 1.1, 'Deadeye with a bow');
+    near(mult(on(['Burning Fury']), shoot), 1.15, 'Burning Fury');
+    near(mult(on(['Icicle Spine']), HP), 1.375, 'Icicle Spine on Heaven Piercer');
+    near(mult(on(['Icicle Spine']), blitz), 1, 'Icicle Spine on five arrows');
+    near(mult(on(['Blinding Light']), HP), 1.1, 'Blinding Light at 10 Blinded');
+    near(mult(on(['Heaven Piercer Proficiency']), HP), 1.3, 'three charges');
+    near(mult(on(['Heaven Piercer Proficiency']), blitz), 1, "Heaven Piercer's charges on another move");
+    eq([shoot.damage, move('Peacekeeper (Or)', 'Holy Seekers').scaling].join(), '7,ARC/75', 'the in-game cards');
+  });
+
+  it("Peacekeeper's tree changes its moves, and only its own", () => {
+    const run = (sup, nodes, charges, m) => new Function('superPicker', 'masteryState', 'dmgBonusPassives', 'dmgBonusActive', 'HEAVEN_CHARGES', 'counterValue', 'm',
+      fn('masteryMove') + '\nreturn masteryMove(m).damage;')({ value: sup }, nodes, [{ key: 'h', row: { name: 'h' } }], { h: charges > 0 }, 'h', () => charges, m);
+    const PK = 'Peacekeeper (Or)', all = { lm1: true, lm2: true, rm2: true };
+    const seek = { name: 'Holy Seekers', damage: '1.5x5' }, blitz = { name: 'Holy-Blitz', damage: '2.5x5' }, hp = { name: 'Heaven Piercer', damage: '12+6+6' };
+    eq([seek, blitz, hp].map(m => run(PK, {}, 0, m)).join(), '1.5x5,2.5x5,12+6+6', 'no mastery');
+    eq([seek, blitz, hp].map(m => run(PK, all, 3, m)).join(), '1.5x8,3x5,12+6+6+6+6+6', 'every mastery, 3 charges');
+    eq([seek, blitz, hp].map(m => run('Thaumaturge (N)', all, 3, m)).join(), '1.5x5,2.5x5,12+6+6', 'another super');
+    const T = site.masteryClassData[PK];
+    eq(JSON.stringify([T.branchStats, T.branchMultipliers]), '[{"shared":"end","red":"spd","green":"lck","blue":"arc"},{"blue":1.15}]', 'the branches');
+    site.masteryNodes.filter(n => n.type !== 'breakthrough').forEach(n => ok(T.nodes[n.id] && T.nodes[n.id].name, 'no node ' + n.id));
+  });
+
+  it('every arrow can be picked, shared, banked and traded', () => {
+    const arrows = Object.keys(site.offhandSeries.Arrows);
+    eq(arrows.length, 21, 'arrows');
+    eq(Object.keys(site.offhandSeries)[0], 'Shields', 'the shields must stay first: links store positions');
+    const base = share.unpack(OLD_LINK, 'x');
+    for (const a of arrows) {
+      eq(share.unpack(share.pack(Object.assign({}, base, { wo: a })), 'x').wo, a, 'a link with ' + a);
+      for (const f of ['js/encyclopedia.js', 'js/bank.js', 'js/trades.js']) ok(read(f).indexOf("'" + a + "'") !== -1, a + ' is not in ' + f);
+    }
+  });
+
   it('Permuth: +40% to one stat, +30% to a chosen one, +15% to all, with Venia only', () => {
     const at = src.indexOf("let permuthStat = '';");
     const code = src.slice(at, src.indexOf('function permuthMult', at));

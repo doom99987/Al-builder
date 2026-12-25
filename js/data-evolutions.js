@@ -146,10 +146,10 @@ const CLASS_MASTERY_NOTES = {
     { name: "Miracle Proficiency", desc: "Refunds half the NRG spent, rounded down, and the damage taken during it is +35% instead of +50%. Doesn't stack with Belief's refund; you get the higher one." },
   ],
   "Peacekeeper (Or)": [
-    { name: "Seekers", desc: "Your Holy Seeker cap goes up to 8. You also get a chance for additional Holy Seekers on attack: 50% per NRG the move costs." },
+    { name: "Seekers+++", desc: "Your Holy Seeker cap goes up to 8. Attacks have a 50% chance per NRG they cost to give an extra Seeker." },
     { name: "Holy-Blitz Proficiency", desc: "Each hit of Holy-Blitz gives 1 Holy Seeker, and its base damage goes up to 3." },
-    { name: "Resourceful Seekers", desc: "Whenever you detonate Holy Seekers, you may recover some: 33.3% per Seeker detonated." },
-    { name: "Sun Sigil Proficiency", desc: "If Sun Sigil is detonated with 4 or more Holy Seekers, a new Sigil is applied to the target at once." },
+    { name: "Resourceful Seekers", desc: "When you fire Seekers, you have a 33.3% chance per Seeker fired to get one back." },
+    { name: "Sun Sigil Proficiency", desc: "If Sun Sigil is detonated with 4 or more Holy Seekers, a new Sigil is placed on the target right away. It can go off from your next turn." },
     { name: "P-Seekers", desc: "The base proc coefficient of Holy Seekers goes from 0.5 to 0.75." },
     { name: "Heaven Piercer Proficiency", desc: "Heaven Piercer no longer fires at once. It charges up to 3 times, each charge adding 10% damage and 1 more bounce. The first charge comes from using it, the others from meditating. It fires at full charge, or early if you use the skill again." },
   ],

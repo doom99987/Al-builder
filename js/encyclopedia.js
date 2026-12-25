@@ -273,6 +273,29 @@
     ['Thoreo',                'Weapon',          ''],
     ['Ghostgrave Shield',     'Weapon',          ''],
 
+    /* ── ARROWS (off-hand, winter update) ────────────────────────────── */
+    ['Ferrus Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Blacksteel Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Corealloy Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Dragonbone Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Blightwood Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Sun Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Darkblood Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Sandstone Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Primordial Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Icerind Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Ivory Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Candykiller Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Ghostgrave Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Timelocked Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Wildcard Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Deathbloom Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Snowchime Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Ashreaped Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Cinderscorn Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Emberwrought Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+    ['Shadow Deathbloom Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
+
     /* ── HALLOWEEN WEAPONS ───────────────────────────────────────────── */
     ['Candy Corn Sword',      'Weapon',          ''],
     ['Pop Greatsword',        'Weapon',          ''],
@@ -389,7 +412,7 @@
     ['Slayer',         'Base Class',  'An aggressive fighter built for high single-target damage output. Cost: 200g.\n\nEvolves into: <button class="enc-desc-link" data-enc-nav="Saint (Or)">Saint (Or)</button>, <button class="enc-desc-link" data-enc-nav="Lancer (N)">Lancer (N)</button>, <button class="enc-desc-link" data-enc-nav="Impaler (Ch)">Impaler (Ch)</button>\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Tivek, The Slayer">Tivek, The Slayer</button>'],
     ['Marauder',       'Base Class',  'A heavy-hitting brawler that overpowers enemies with raw force. Skill costs: 125g each.\n\nEvolves into: <button class="enc-desc-link" data-enc-nav="Lionheart (N)">Lionheart (N)</button>, <button class="enc-desc-link" data-enc-nav="Apostate (Ch)">Apostate (Ch)</button>\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Geron, the Marauder">Geron, the Marauder</button>'],
     ['Sentry',         'Base Class',  'A defensive support class focused on protection and battlefield control. Cost: 500g.\n\nEvolves into: <button class="enc-desc-link" data-enc-nav="Citadel (Or)">Citadel (Or)</button>, <button class="enc-desc-link" data-enc-nav="Arbiter (N)">Arbiter (N)</button>\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Lagolt, the Sentry">Lagolt, the Sentry</button>'],
-    ['Marksman', 'Base Class', 'The bow class: ranged attacks that hit harder the healthier you are.\n\nEvolves into: <button class="enc-desc-link" data-enc-nav="Peacekeeper (Or)">Peacekeeper (Or)</button>, <button class="enc-desc-link" data-enc-nav="Thaumaturge (N)">Thaumaturge (N)</button>'],
+    ['Marksman', 'Base Class', 'The bow class: ranged attacks that crit more often the healthier you are. Cost: 500g (125g per skill).\n\nEvolves into: <button class="enc-desc-link" data-enc-nav="Peacekeeper (Or)">Peacekeeper (Or)</button>, <button class="enc-desc-link" data-enc-nav="Thaumaturge (N)">Thaumaturge (N)</button>'],
 
     /* ── SUPER CLASSES ────────────────────────────────────────────────── */
     ['Ranger (Or)',       'Super Class', '<button class="enc-desc-link" data-enc-nav="Thief">Thief (Base Class)</button> → Orthodox path. Cost: 2,000g.\n\nA mobile crit-and-speed-focused fighter with nature magic. Gains stacking damage buffs (up to +150%) and an outgoing healing buff on every dodge or crit. Strike scales with Arcane.\n\nTrainer: <button class="enc-desc-link" data-enc-nav="Orkin, Lifebound Archer">Orkin, Lifebound Archer</button>'],
@@ -842,6 +865,7 @@
     { label: 'Winter Update Sets', names: new Set(['Snowchime Weapon', 'Emberwrought Weapon', 'Ashreaped Weapon', 'Cinderscorn Weapon', 'Wildcard Weapon', 'Deathbloom Weapon', 'Shadow Deathbloom Weapon']), desc: 'Seven sets added in the Winter update. Each covers any weapon type.' },
     { label: 'Unique',      names: new Set(['Vastic Glaive', 'Star-Seeing Hammer']) },
     { label: 'Shields',     names: new Set(['Ferrus Towershield', 'Ivory Shield', 'Icerind Shield', 'Sandstone Shield', 'Primordial Shield', 'Dragonflame Shield', 'Slimy Buckler', 'Targe', 'Thoreo', 'Ghostgrave Shield']) },
+    { label: 'Arrows', names: new Set(['Ferrus Arrow', 'Blacksteel Arrow', 'Corealloy Arrow', 'Dragonbone Arrow', 'Blightwood Arrow', 'Sun Arrow', 'Darkblood Arrow', 'Sandstone Arrow', 'Primordial Arrow', 'Icerind Arrow', 'Ivory Arrow', 'Candykiller Arrow', 'Ghostgrave Arrow', 'Timelocked Arrow', 'Wildcard Arrow', 'Deathbloom Arrow', 'Snowchime Arrow', 'Ashreaped Arrow', 'Cinderscorn Arrow', 'Emberwrought Arrow', 'Shadow Deathbloom Arrow']), desc: 'Off-hand items for the bow classes: Marksman, Peacekeeper and Thaumaturge.' },
   ];
 
   /* Trainer categories — order defines display order */

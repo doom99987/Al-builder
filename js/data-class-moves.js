@@ -1936,9 +1936,9 @@ const classMoves = {
         cost: 1,
         moveType: "Physical",
         category: "Attack",
-        damage: 5,
+        damage: 7,
         scaling: "ARC/75",
-        effect: "Single Target.\n\nDeadeye replaces your Strike with this shot, which scales with Arcane. The base damage is Strike's: the patch notes only give the new scaling."
+        effect: "Single Target | Ranged.\n\nDeadeye replaces your Strike with this shot while you hold a bow. It scales with Arcane."
       },
       {
         slot: "Base Move",
@@ -1958,7 +1958,7 @@ const classMoves = {
         type: "Passive",
         name: "Deadeye",
         quote: "",
-        effect: "Replaces your Strike with Shoot, which scales at ARC/75.\n\nGrants up to 15% Crit Chance depending on your health: the full 15% at 100% health, falling evenly to nothing at 50% health or below."
+        effect: "While you hold a bow, Shoot replaces your Strike: 7 base damage, ARC/75, Ranged.\n\nGrants 10% more damage with bows.\n\nGrants up to 15% Crit Chance depending on your health: the full 15% at 100% health, falling evenly to nothing at 50% health or below."
       },
       {
         slot: "2nd Learn",
@@ -1980,7 +1980,7 @@ const classMoves = {
         category: "Attack",
         damage: 8,
         scaling: "ARC/75",
-        effect: "Single Target | Ranged | Blockable and Dodgeable. QTE difficulty 1.4.\n\nApplies 2 Vulnerable. Takes the element of your last move, apart from Physical and Poison.\n\nDeals a bonus hit for each elemental skill you cast in the last 3 turns. Each bonus hit has the element of the move it came from, 2 base damage with ARC/75, a proc coefficient of 0.5 and applies 1 Weakened. The bonus hits are not in the damage shown."
+        effect: "Single Target | Ranged | Blockable and Dodgeable. QTE difficulty 1.4.\n\nApplies 2 Vulnerable. Takes the element of your last move, apart from Physical and Poison.\n\nDeals a bonus hit for each elemental skill you cast in the last 3 turns, up to 3. Each bonus hit has the element of the move it came from, 2 base damage with ARC/75, a proc coefficient of 0.5 and applies 1 Weakened. The bonus hits are not in the damage shown."
       },
       {
         slot: "4th Learn",
@@ -2012,7 +2012,7 @@ const classMoves = {
         moveType: "Holy",
         category: "Attack",
         damage: "1.5x5",
-        scaling: "ARC/60",
+        scaling: "ARC/75",
         effect: "Passive. Each attack move you use creates a small Holy arrow above your head, up to 5. Any attack launches them.\n\nEach Seeker has 1 base damage and a proc coefficient of 0.5. With 5 or more they have 1.5 base damage each, which is the full volley shown here.\n\nYou can switch Seekers off and on as an extra action, as often as you like, to choose when they fire."
       },
       {
@@ -2041,7 +2041,7 @@ const classMoves = {
         category: "Attack",
         damage: 10,
         scaling: "ARC/60",
-        effect: "Single Target | Trap | Cannot be Blocked or Dodged. QTE difficulty 1.8. Proc coefficient 2.\n\nOnly the player who placed it can detonate it. Applies 4 Blinded, 3 Weakened and 1 Stunned, and gives you 2 Holy Seekers.\n\nThe move that sets it off gets +25% Crit Chance."
+        effect: "Single Target | Trap | Cannot be Blocked or Dodged. QTE difficulty 1.8. Proc coefficient 2.\n\nOnly the player who placed it can detonate it. Applies 4 Blinded, 3 Weakened and 1 Stunned (bosses: 4 Weakened and no Stun), and gives you 2 Holy Seekers.\n\nThe move that sets it off gets +25% Crit Chance."
       },
       {
         slot: "4th Learn",
@@ -2049,7 +2049,7 @@ const classMoves = {
         type: "Passive",
         name: "Blinding Light",
         quote: "",
-        effect: "Your arrows have a 50% chance to apply 2 Blinded.\n\n• Each Blinded on an enemy makes you deal 2% more damage to it, up to 10 stacks.\n• Each Blinded also raises Holy Seekers' proc coefficient by 0.01, up to +0.1.\n• Predation also gives you 3 Holy Seekers."
+        effect: "Your bow moves have a 50% chance to apply 2 Blinded, rolled once per move.\n\n• Each Blinded on an enemy makes you deal 1% more damage to it, up to 10%.\n• Each Blinded also raises Holy Seekers' proc coefficient by 0.01, up to +0.1.\n• Predation also gives you 3 Holy Seekers."
       },
       {
         slot: "5th Learn",
