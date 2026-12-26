@@ -371,6 +371,14 @@
       'Icerind Shield', 'Sandstone Shield', 'Primordial Shield', 'Ivory Shield',
       'Thoreo', 'Ghostgrave Shield',
     ]},
+    { group: 'Bows', items: [
+      'Ferrus Bow', 'Blacksteel Bow', 'Corealloy Bow', 'Dragonbone Bow',
+      'Blightwood Bow', 'Sun Bow', 'Darkblood Bow', 'Sandstone Bow',
+      'Primordial Bow', 'Icerind Bow', 'Ivory Bow', 'Candykiller Bow',
+      'Ghostgrave Bow', 'Timelocked Bow', 'Wildcard Bow', 'Deathbloom Bow',
+      'Snowchime Bow', 'Ashreaped Bow', 'Cinderscorn Bow', 'Emberwrought Bow',
+      'Shadow Deathbloom Bow',
+    ]},
     { group: 'Arrows', items: [
       'Ferrus Arrow', 'Blacksteel Arrow', 'Corealloy Arrow', 'Dragonbone Arrow',
       'Blightwood Arrow', 'Sun Arrow', 'Darkblood Arrow', 'Sandstone Arrow',

@@ -8357,6 +8357,30 @@ describe('winter update', () => {
     site.masteryNodes.filter(n => n.type !== 'breakthrough').forEach(n => ok(T.nodes[n.id] && T.nodes[n.id].name, 'no node ' + n.id));
   });
 
+  it('every arrow has its bow, with the set passive, tiers and bonuses', () => {
+    const bows = Object.keys(site.mainWeaponSeries.Bows);
+    eq(bows.join(), Object.keys(site.offhandSeries.Arrows).map(a => a.replace(/ Arrow$/, ' Bow')).join(), 'a bow for each arrow');
+    eq(Object.keys(site.mainWeaponSeries).pop(), 'Bows', 'the bows must stay last: links store positions');
+    const src = read('js/builder.js'), passive = n => (src.match(new RegExp('^  "' + n + '": *w\\((\\w+)\\)', 'm')) || [])[1];
+    const SAME = { Ferrus: 'Ferrus Spear', Blacksteel: 'Blacksteel Spear', Corealloy: 'Corealloy Manadagger', Dragonbone: 'Dragonbone Spear', Blightwood: 'Blightwood Staff',
+      Sun: 'Sun Spear', Candykiller: 'Lollistaff', Timelocked: 'Timelocked Sky', Darkblood: 'Darkblood Spear', Sandstone: 'Sandstone Spear', Primordial: 'Primordial Spear',
+      Icerind: 'Icerind Spear', Ivory: 'Ivory Spear', Ghostgrave: 'Ghostgrave Spear' };
+    const base = share.unpack(OLD_LINK, 'x');
+    for (const b of bows) {
+      const set = b.replace(/ Bow$/, ''), like = SAME[set] || set + ' Weapon';
+      ok(passive(b), b + ' has no moves entry');
+      eq(passive(b), passive(like), b + ' has the passive of ' + like);
+      eq(share.unpack(share.pack(Object.assign({}, base, { wm: b })), 'x').wm, b, 'a link with ' + b);
+      for (const f of ['js/encyclopedia.js', 'js/bank.js', 'js/trades.js']) ok(read(f).indexOf("'" + b + "'") !== -1, b + ' is not in ' + f);
+    }
+    const tiered = new Function(src.slice(src.indexOf('const TIERED_BOWS'), src.indexOf('};', src.indexOf('const TIERED_BOWS')) + 2) + ' return TIERED_BOWS;')();
+    const sets = new Function(src.match(/const TIERED_WEAPON_SERIES = .*/)[0] + ' return [...TIERED_WEAPON_SERIES];')();
+    eq(Object.values(tiered).sort().join(), sets.sort().join(), 'each set that rolls tiers names its bow');
+    ok(Object.keys(tiered).every(n => bows.indexOf(n) !== -1), 'a tiered bow that is not in the list');
+    ok(/"Ivory Bow": +\{ "crit-chance": 15 \}/.test(src) && /"Timelocked Bow": 3/.test(src), 'the Ivory crit chance and the Timelocked Unique Tiers');
+    ok(/_corealloyNames = .*"Corealloy Bow"/.test(src), "Corealloy's energy bonus goes by weapon name: the bow must be on that list");
+  });
+
   it('every arrow can be picked, shared, banked and traded', () => {
     const arrows = Object.keys(site.offhandSeries.Arrows);
     eq(arrows.length, 21, 'arrows');

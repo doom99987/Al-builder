@@ -401,6 +401,7 @@ const weaponBonuses = {
   "Ivory Axe":        { "crit-chance": 15 },
   "Ivory Hammer":     { "crit-chance": 15 },
   "Ivory Greatsword": { "crit-chance": 15 },
+  "Ivory Bow":        { "crit-chance": 15 },
 };
 
 // Rank-gated percentage bonuses unlocked at specific covenant ranks.
@@ -700,6 +701,11 @@ const TIERED_WEAPON_SERIES = new Set(["Dragon", "Blight", "Sun", "Sandstone", "P
 // offhandSeries groups everything under a flat "Shields" key, so the shields
 // belonging to the tiered families have to be named individually.
 const TIERED_OFFHAND_NAMES = ["Dragonflame Shield", "Sandstone Shield", "Primordial Shield", "Ghostgrave Shield"];
+// The bows sit in one "Bows" series, so the sets that roll tiers name theirs here.
+const TIERED_BOWS = {
+  "Dragonbone Bow": "Dragon", "Blightwood Bow": "Blight", "Sun Bow": "Sun", "Sandstone Bow": "Sandstone",
+  "Primordial Bow": "Primordial", "Candykiller Bow": "Candy", "Ghostgrave Bow": "Ghostgrave",
+};
 
 const weaponInstances = _weaponSlotIds.map(() => makeGearInstance(SPEC_WEAPON));
 
@@ -722,6 +728,7 @@ function tieredWeaponNames() {
   } catch (e) {
     return s;   // still in TDZ — don't cache
   }
+  Object.entries(TIERED_BOWS).forEach(([n, series]) => { s.add(n); caps[n] = WEAPON_SERIES_MAX_TIER[series] ?? MAX_WEAPON_TIER; });
   TIERED_OFFHAND_NAMES.forEach(n => { s.add(n); caps[n] = OFFHAND_MAX_TIER[n] ?? MAX_WEAPON_TIER; });
   _weaponTierCaps    = caps;
   _tieredWeaponNames = s;
@@ -780,6 +787,7 @@ function specForGearName(name) {
 const UNIQUE_TIER_MAX = {
   "Timelocked Steel": 3, "Timelocked Sanctuary": 3, "Timelocked Fragment": 3, "Timelocked Crater": 3,
   "Timelocked Sky": 3,   "Timelocked Moon": 3,      "Timelocked Epoch": 3,    "Timelocked Monolith": 3,
+  "Timelocked Bow": 3,
   "Broken Compass": 2, "Dark Diary": 2, "Nameless King's Coffin": 2, "Soul Collector": 2,
 };
 const UNIQUE_TIER_BITS = 3;   // share link: 0 = unset (fully upgraded), else U+1
@@ -3711,6 +3719,31 @@ const mainWeaponSeries = {
     "Deathbloom Weapon":         { type: "Any type" },
     "Shadow Deathbloom Weapon":  { type: "Any type" },
   },
+  // One bow for each set that has an arrow ("20 new bows and arrows"). Only the
+  // Wildcard Bow's name is confirmed; the others take their arrow's name.
+  "Bows": {
+    "Ferrus Bow":            { type: "Bow" },
+    "Blacksteel Bow":        { type: "Bow" },
+    "Corealloy Bow":         { type: "Bow" },
+    "Dragonbone Bow":        { type: "Bow" },
+    "Blightwood Bow":        { type: "Bow" },
+    "Sun Bow":               { type: "Bow" },
+    "Darkblood Bow":         { type: "Bow" },
+    "Sandstone Bow":         { type: "Bow" },
+    "Primordial Bow":        { type: "Bow" },
+    "Icerind Bow":           { type: "Bow" },
+    "Ivory Bow":             { type: "Bow" },
+    "Candykiller Bow":       { type: "Bow" },
+    "Ghostgrave Bow":        { type: "Bow" },
+    "Timelocked Bow":        { type: "Bow" },
+    "Wildcard Bow":          { type: "Bow" },
+    "Deathbloom Bow":        { type: "Bow" },
+    "Snowchime Bow":         { type: "Bow" },
+    "Ashreaped Bow":         { type: "Bow" },
+    "Cinderscorn Bow":       { type: "Bow" },
+    "Emberwrought Bow":      { type: "Bow" },
+    "Shadow Deathbloom Bow": { type: "Bow" },
+  },
 };
 
 const offhandSeries = {
@@ -3916,6 +3949,28 @@ const weaponMoves = {
   "Wildcard Weapon":         w(wildcardWepPassive),
   "Deathbloom Weapon":       w(deathbloomWepPassive),
   "Shadow Deathbloom Weapon":w(shadowDeathbloomWepPassive),
+  // Bows: each has its set's passive.
+  "Ferrus Bow":            w(null),
+  "Blacksteel Bow":        w(blacksteelPassive),
+  "Corealloy Bow":         w(corealloyPassive),
+  "Dragonbone Bow":        w(dragonPassive),
+  "Blightwood Bow":        w(blightPassive),
+  "Sun Bow":               w(sunPassive),
+  "Darkblood Bow":         w(darkbloodPassive),
+  "Sandstone Bow":         w(sandstoneWepPassive),
+  "Primordial Bow":        w(primordialWepPassive),
+  "Icerind Bow":           w(icerindWepPassive),
+  "Ivory Bow":             w(ivoryWepPassive),
+  "Candykiller Bow":       w(candyWepPassive),
+  "Ghostgrave Bow":        w(ghostgraveWepPassive),
+  "Timelocked Bow":        w(timelockedWepPassive),
+  "Wildcard Bow":          w(wildcardWepPassive),
+  "Deathbloom Bow":        w(deathbloomWepPassive),
+  "Snowchime Bow":         w(snowchimeWepPassive),
+  "Ashreaped Bow":         w(ashreapedWepPassive),
+  "Cinderscorn Bow":       w(cinderscornWepPassive),
+  "Emberwrought Bow":      w(emberwroughtWepPassive),
+  "Shadow Deathbloom Bow": w(shadowDeathbloomWepPassive),
   // Arrows: what one does by itself is not published, so none computes anything.
   "Ferrus Arrow":             w(arrowPassive),
   "Blacksteel Arrow":         w(arrowPassive),
@@ -6753,7 +6808,7 @@ function collectDmgBonusPassives() {
   // can show without knowing which move you are about to use. Per move,
   // dmgRowPct() subtracts that move's cost, because the passive says the
   // buff is "calculated after Energy consumption of moves".
-  const _corealloyNames = Object.keys((mainWeaponSeries || {}).Corealloy || {});
+  const _corealloyNames = Object.keys((mainWeaponSeries || {}).Corealloy || {}).concat("Corealloy Bow");
   if (_corealloyNames.indexOf(weaponMain) !== -1 || _corealloyNames.indexOf(weaponOff) !== -1) {
     const caKey = "passive:Corealloy";
     if (!seen.has(caKey)) {

@@ -276,6 +276,9 @@ which also reach the Luck row and crit chance).
   the notes never name the single weapons.
 - `GEAR_RENAMES` (builder) and `BK_RENAMED` (bank) carry renamed items in saved
   data: Lethal Blackjack is now Natural 21.
+- **Bows** are the last `mainWeaponSeries`: one per arrow, with its set's passive and
+  tiers (`TIERED_BOWS`). Only "Wildcard Bow" is a confirmed name; the others follow
+  their arrow, so Lost Lore leaves them out. Rename in place when the real ones are known.
 - **Arrows** are an `offhandSeries` of their own, after Shields. A new off-hand item
   (a shield too) goes in a new series after them: links store positions.
 - `masteryMove` (`js/builder.js`) is where a Peacekeeper mastery changes a move's

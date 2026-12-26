@@ -272,6 +272,7 @@
     /* weapons */
     const weapons = [];
     [S.mainWeaponSeries, S.offhandSeries].forEach(table => Object.keys(table).forEach(series => {
+      if (series === 'Bows') return;   // their names are not confirmed, so they are no quiz answers
       Object.keys(table[series]).forEach(name => {
         const type = table[series][name].type;
         // The winter sets are listed whole: the game's notes don't name their weapons.

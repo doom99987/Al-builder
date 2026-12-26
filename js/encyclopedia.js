@@ -273,6 +273,29 @@
     ['Thoreo',                'Weapon',          ''],
     ['Ghostgrave Shield',     'Weapon',          ''],
 
+    /* ── BOWS (winter update) ─────────────────────────────────────────── */
+    ['Ferrus Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Blacksteel Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Corealloy Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Dragonbone Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Blightwood Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Sun Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Darkblood Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Sandstone Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Primordial Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Icerind Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Ivory Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Candykiller Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Ghostgrave Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Timelocked Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Wildcard Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.'],
+    ['Deathbloom Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Snowchime Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Ashreaped Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Cinderscorn Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Emberwrought Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+    ['Shadow Deathbloom Bow', 'Weapon', 'Bow for Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nIts exact name in the game is not confirmed: it is named after its arrow here.'],
+
     /* ── ARROWS (off-hand, winter update) ────────────────────────────── */
     ['Ferrus Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
     ['Blacksteel Arrow', 'Weapon', 'Off-hand item for the bow classes: Marksman, Peacekeeper and Thaumaturge. Added in the Winter update.\n\nWhat it does by itself is not known yet.'],
@@ -865,7 +888,8 @@
     { label: 'Winter Update Sets', names: new Set(['Snowchime Weapon', 'Emberwrought Weapon', 'Ashreaped Weapon', 'Cinderscorn Weapon', 'Wildcard Weapon', 'Deathbloom Weapon', 'Shadow Deathbloom Weapon']), desc: 'Seven sets added in the Winter update. Each covers any weapon type.' },
     { label: 'Unique',      names: new Set(['Vastic Glaive', 'Star-Seeing Hammer']) },
     { label: 'Shields',     names: new Set(['Ferrus Towershield', 'Ivory Shield', 'Icerind Shield', 'Sandstone Shield', 'Primordial Shield', 'Dragonflame Shield', 'Slimy Buckler', 'Targe', 'Thoreo', 'Ghostgrave Shield']) },
-    { label: 'Arrows', names: new Set(['Ferrus Arrow', 'Blacksteel Arrow', 'Corealloy Arrow', 'Dragonbone Arrow', 'Blightwood Arrow', 'Sun Arrow', 'Darkblood Arrow', 'Sandstone Arrow', 'Primordial Arrow', 'Icerind Arrow', 'Ivory Arrow', 'Candykiller Arrow', 'Ghostgrave Arrow', 'Timelocked Arrow', 'Wildcard Arrow', 'Deathbloom Arrow', 'Snowchime Arrow', 'Ashreaped Arrow', 'Cinderscorn Arrow', 'Emberwrought Arrow', 'Shadow Deathbloom Arrow']), desc: 'Off-hand items for the bow classes: Marksman, Peacekeeper and Thaumaturge.' },
+    { label: 'Bows', names: new Set(['Ferrus Bow', 'Blacksteel Bow', 'Corealloy Bow', 'Dragonbone Bow', 'Blightwood Bow', 'Sun Bow', 'Darkblood Bow', 'Sandstone Bow', 'Primordial Bow', 'Icerind Bow', 'Ivory Bow', 'Candykiller Bow', 'Ghostgrave Bow', 'Timelocked Bow', 'Wildcard Bow', 'Deathbloom Bow', 'Snowchime Bow', 'Ashreaped Bow', 'Cinderscorn Bow', 'Emberwrought Bow', 'Shadow Deathbloom Bow']), desc: 'Has the passive of its weapon set.' },
+    { label: 'Arrows', names: new Set(['Ferrus Arrow', 'Blacksteel Arrow', 'Corealloy Arrow', 'Dragonbone Arrow', 'Blightwood Arrow', 'Sun Arrow', 'Darkblood Arrow', 'Sandstone Arrow', 'Primordial Arrow', 'Icerind Arrow', 'Ivory Arrow', 'Candykiller Arrow', 'Ghostgrave Arrow', 'Timelocked Arrow', 'Wildcard Arrow', 'Deathbloom Arrow', 'Snowchime Arrow', 'Ashreaped Arrow', 'Cinderscorn Arrow', 'Emberwrought Arrow', 'Shadow Deathbloom Arrow']) },
   ];
 
   /* Trainer categories — order defines display order */
